@@ -237,9 +237,17 @@ nav:
   # scripts/sync-source.py into stacks/SUMMARY.md.
   - Stacks: stacks/
 
+  - Community:
+    - Overview: community/index.md
+    - Contributing: community/contributing.md
+    - Code of Conduct: community/code-of-conduct.md
+    - FAQ: community/faq.md
+    - Support: community/support.md
+
   - Roadmap: roadmap/index.md
 
   - About:
+    - Overview: about/index.md
     - People: about/people.md
     - Logo: about/logo.md
     - Inspiration: about/inspiration.md

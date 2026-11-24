@@ -12,7 +12,7 @@ SUMMARY.md files and the roadmap page). Writes a lazysite content tree to OUT:
       follows a paragraph; `\\|` in a table cell -> &#124;; task lists -> ☐/☑;
       bare URLs -> <url>; MkDocs admonitions -> `::: note` boxes; Material
       icons and attribute lists removed;
-  - assets/tappaas/nav.json (the whole navigation tree, from mkdocs.yml's nav
+  - assets/tappaas/nav.json (the whole navigation tree, from nav.yml
     and the SUMMARY.md files) and assets/tappaas/search.json (full text);
   - the layout under lazysite/ (copied from lazysite-layout/).
 
@@ -432,12 +432,18 @@ def main():
         os.makedirs(os.path.dirname(dest), exist_ok=True)
         shutil.copy2(os.path.join(DOCS, rel), dest)
 
-    with open(os.path.join(ROOT, "mkdocs.yml"), encoding="utf-8") as fh:
-        cfg = yaml.load(fh, Loader=Loader)
+    with open(os.path.join(ROOT, "nav.yml"), encoding="utf-8") as fh:
+        nav = yaml.safe_load(fh)["nav"]
+    # While the MkDocs build runs, mkdocs.yml carries its own copy of the list.
+    mk = os.path.join(ROOT, "mkdocs.yml")
+    if os.path.isfile(mk):
+        with open(mk, encoding="utf-8") as fh:
+            if yaml.load(fh, Loader=Loader).get("nav") != nav:
+                print("warning: mkdocs.yml's nav differs from nav.yml (nav.yml is used)", file=sys.stderr)
     adir = os.path.join(out_dir, "assets", "tappaas")
     os.makedirs(adir, exist_ok=True)
     with open(os.path.join(adir, "nav.json"), "w", encoding="utf-8") as fh:
-        json.dump(nav_tree(cfg["nav"]), fh, ensure_ascii=False)
+        json.dump(nav_tree(nav), fh, ensure_ascii=False)
     with open(os.path.join(adir, "search.json"), "w", encoding="utf-8") as fh:
         json.dump(search, fh, ensure_ascii=False)
 
