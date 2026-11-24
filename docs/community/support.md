@@ -84,8 +84,8 @@ after an install; set it, as a day-two step, when you have a support contact:
 site-manager site modify --set supportEmail=<address>
 ```
 
-TAPPaaS support plans, with the address to use, are still to come; this page will name
-it then.
+Support subscriptions, with daily security fixes and an address to send bundles to, are
+offered at [tappaas.biz](https://tappaas.biz).
 
 To see what a bundle looks like, and that alert mails reach you at all, run
 `tappaas-support-bundle.sh --test` on the mothership: it sends a test alert with a bundle,

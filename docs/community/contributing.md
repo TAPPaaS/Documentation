@@ -19,9 +19,9 @@ Thank you for your interest in contributing to TAPPaaS! This guide will help you
 ### 1. Fork the Repository
 
 ```bash
-# Fork on GitHub, then clone your fork
-git clone https://github.com/YOUR-USERNAME/tappaas.git
-cd tappaas
+# Fork TAPPaaS/TAPPaaS on Codeberg, then clone your fork
+git clone https://codeberg.org/YOUR-USERNAME/TAPPaaS.git
+cd TAPPaaS
 ```
 
 ### 2. Create a Branch
@@ -49,6 +49,5 @@ All contributors must follow our [Code of Conduct](code-of-conduct.md).
 ## Questions?
 
 - Open an [Issue](https://codeberg.org/TAPPaaS/TAPPaaS/issues)
-- Join our community chat
 
 We appreciate your contributions!

@@ -24,7 +24,7 @@ TAPPaaS was founded by Lars Rossen and Erik van Busschbach to address the challe
 
 ## Governance
 
-TAPPaaS is developed openly on GitHub. Major decisions are made through community discussion and consensus.
+TAPPaaS is developed in the open on [Codeberg](https://codeberg.org/TAPPaaS). Major decisions are made through community discussion and consensus.
 
 ## Contact
 

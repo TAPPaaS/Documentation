@@ -35,4 +35,4 @@ TAPPaaS uses various open source components. See the individual repositories for
 
 ## Questions
 
-If you have questions about licensing, please open an issue on GitHub.
+If you have questions about licensing, please [open an issue on Codeberg](https://codeberg.org/TAPPaaS/TAPPaaS/issues).

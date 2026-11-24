@@ -52,7 +52,7 @@ contract, never by hand-wiring firewalls or DNS. The full design is under What â
    every file, field and convention of a module.
 
 Both are maintained with the template itself in the source repo
-(`src/apps/00-Template/`) and synced here at build time.
+(`src/misc/00-Template/`) and synced here at build time.
 
 ## Changing the shape of a config
 

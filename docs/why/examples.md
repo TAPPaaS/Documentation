@@ -157,7 +157,7 @@ multi-tenant setup in [Add an Environment](../generated/install-environment.md).
 ## Build your own
 
 Every module follows the same structure (the
-[`00-Template`](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/stable/src/apps/00-Template) app is
+[`00-Template`](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/stable/src/misc/00-Template) app is
 the starting point) — see the [module structure](../generated/module-template.md)
 documentation to package the app *you* need.
 

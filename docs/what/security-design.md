@@ -63,7 +63,7 @@ External access is controlled by three components:
 - A **reverse proxy** with access control — Caddy terminating TLS on the OPNsense firewall (the
   [`network`](../generated/design/network.md) `network:proxy` capability). For sites without a public
   IP, the [`satellite`](../generated/foundation/satellite.md) blind reverse-proxy publishes services
-  over a WireGuard tunnel (ADR-010).
+  over a WireGuard tunnel.
 - A **blocking firewall** filtering DNS and IPs against public block lists (Unbound DNSBL).
 - Participation in the **CrowdSec** network (planned).
 

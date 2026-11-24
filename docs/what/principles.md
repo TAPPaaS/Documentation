@@ -40,8 +40,8 @@ opposite.*
 
 ## 4. Open source — no vendor lock-in
 
-Fully open source (MPL 2.0). No subscriptions, no per-seat pricing, no egress fees,
-no cloud-provider dependency. You can inspect, audit, fork, or migrate at any time —
+Fully open source (MPL 2.0). No licence fees, no per-seat pricing, no egress fees,
+no cloud-provider dependency. Every release is free to run; paid support is optional. You can inspect, audit, fork, or migrate at any time —
 and it meets open-standard requirements for public-sector procurement.
 
 The same rule governs every component we curate into the platform. It must:
@@ -56,7 +56,7 @@ The same rule governs every component we curate into the platform. It must:
 
 Runs on commodity x86 hardware: new, old, or mixed. Existing machines can be
 repurposed instead of replaced, extending asset lifecycles and reducing capital
-expenditure. Combined with zero subscription cost, this points to a significantly
+expenditure. Combined with zero licence cost, this points to a significantly
 lower total cost of ownership than cloud or traditional enterprise platforms.
 *Honest nuance: older hardware draws more power — the net benefit depends on
 hardware age and workload.*

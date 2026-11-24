@@ -10,6 +10,6 @@ hide:
 ---
 
 <!--
-  The home page IS the landing (framework convergence, ADR-001 §5.5 revision):
-  rendered by overrides/home.html. This file only carries page metadata.
+  The home page is the landing page, rendered from overrides/home.html.
+  This file only carries the page's metadata.
 -->
