@@ -42,7 +42,10 @@
       if (contains(sec)) { a.className = "on"; cur = sec; }
       tabs.appendChild(a);
     });
-    if (cur && cur.children && cur.children.length) side.appendChild(tree(cur.children, 1));
+    if (cur && cur.children && cur.children.length) {
+      var t = document.createElement("p"); t.className = "side__title"; t.textContent = cur.label;
+      side.appendChild(t); side.appendChild(tree(cur.children, 1));
+    }
     else side.style.visibility = "hidden";
   });
 
