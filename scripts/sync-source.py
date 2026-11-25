@@ -99,7 +99,8 @@ ALLOW_LIST = [
     # What / Develop references. (src/README.md and src/foundation/README.md were
     # evaluated and skipped — they are 2-line stubs pointing back at tappaas.org.)
     ("GLOSSARY.md", "generated/ontology.md", "Glossary"),
-    ("docs/ADR/README.md", "generated/adrs.md", "Architecture Decision Records"),
+    # The design records (docs/ADR) are not published as pages: the site describes what
+    # TAPPaaS does, not how it was decided. Links to them go to the source repository.
     ("src/foundation/schemas/README.md", "generated/schemas.md", "Module Schemas"),
     ("@00-Template/DEVELOP.md", "generated/develop-a-module.md", "Develop a Module"),
     ("@00-Template/README.md", "generated/module-template.md", "Module Details"),
@@ -294,6 +295,51 @@ def link_issues(markdown):
     return "\n".join(out)
 
 
+# Published pages carry no project history: a parenthetical that only cites design records
+# or issues — "(ADR-021 R3)", "(#806)", "(ADR-006 §4 exception, #806)", "(see ADR-044 D4)" —
+# is dropped from every synced page, outside code. A sentence that names an ADR in its own
+# words stays as written.
+_QUAL = (r"(?:§\s*[\d.]+[a-z]?|[DRPQOC]\d+[a-z]?(?:[-–][DRPQOC]?\d+)?|Phase\s+[A-Z0-9]+"
+         r"|v\d+(?:\.\d+)*|step\s+\d+|exception|revision|rev)")
+_REF = (r"(?:(?:\[[^\]]*\]\([^)]*\)"                    # a link whose text is the reference
+        r"|ADR[- ]?\d+[a-z]?|(?:issue\s+)?#\d{1,5})(?:\s+" + _QUAL + r")*"
+        r"|" + _QUAL + r")")                               # "D5" after "ADR-044 D4,"
+HISTORY_RE = re.compile(r"[ \t]?\((?:see\s+|per\s+|from\s+|cf\.\s+)?(?=\[|ADR|#|issue)" + _REF +
+                        r"(?:\s*(?:[,;/]|and|&)\s*(?:see\s+)?" + _REF + r")*\)")
+
+
+def _history_only(m):
+    inner = m.group(0)
+    links = re.findall(r"\[([^\]]*)\]\(", inner)
+    # a link counts only when its text is itself a reference
+    if any(not re.fullmatch(r"(?:ADR[- ]?\d+.*|#\d+)", t.strip()) for t in links):
+        return inner
+    return ""
+
+
+def strip_history(markdown):
+    out, fence = [], None
+    for line in markdown.split("\n"):
+        m = FENCE_RE.match(line)
+        if fence:
+            if m and m.group(2) == fence:
+                fence = None
+            out.append(line)
+            continue
+        if m:
+            fence = m.group(2)
+            out.append(line)
+            continue
+        parts, last = [], 0
+        for c in re.finditer(r"(`+)(?:.+?)\1", line):          # code spans stay as they are
+            parts.append(HISTORY_RE.sub(_history_only, line[last:c.start()]))
+            parts.append(c.group(0))
+            last = c.end()
+        parts.append(HISTORY_RE.sub(_history_only, line[last:]))
+        out.append("".join(parts))
+    return "\n".join(out)
+
+
 def _issue_link(m):
     return "[#{0}]({1}/{2}/issues/{0})".format(m.group(1), LINK_FORGE, LINK_REPO)
 
@@ -313,7 +359,7 @@ def write_page(src, out, title, content, syncmap):
     out_path = os.path.join(DOCS_DIR, out)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
     with open(out_path, "w") as fh:
-        fh.write(banner + link_issues(rewrite_links(content, src, out, syncmap)))
+        fh.write(banner + link_issues(strip_history(rewrite_links(content, src, out, syncmap))))
     print("WS0 sync: {} -> docs/{}".format(src, out))
 
 
