@@ -1,6 +1,6 @@
 {#-
-  Landing / home page template (framework convergence, ADR-001 §5.5 revision).
-  Carries the approved Option-B visual design inside MkDocs Material: injected
+  Landing / home page template: explains what TAPPaaS is (the business pitch lives on
+  tappaas.biz). Carries the approved Option-B visual design inside MkDocs Material: injected
   via the `hero` block (full-bleed, directly under the single-line header).
   Styles: stylesheets/landing.css · behavior: javascripts/landing.js.
 -#}
@@ -9,7 +9,7 @@
 {% block hero %}
 <div class="tap-landing">
 
-  <!-- ============ Hero ============ -->
+  <!-- ============ Hero: what TAPPaaS is ============ -->
   <section class="tap-hero">
     <div class="tap-hero__bg" aria-hidden="true">
       <span class="tap-orb tap-orb--1" data-tap-parallax="30"></span>
@@ -18,82 +18,48 @@
       <span class="tap-gridlines"></span>
     </div>
     <p class="tap-kicker tap-enter">Trusted · Automated · Private · Platform as a Service</p>
-    <h1 class="tap-h1 tap-enter">Who is in control of<br><span class="tap-grad">your digital life?</span></h1>
-    <div class="tap-triad tap-enter" role="list">
-      <span role="listitem">Your data.</span>
-      <span role="listitem">Your costs.</span>
-      <span role="listitem">Your access.</span>
-    </div>
+    <h1 class="tap-h1 tap-enter">Your own cloud,<br><span class="tap-grad">on hardware you control.</span></h1>
     <p class="tap-lede tap-enter">
-      TAPPaaS is an open-source, self-hosted platform for digital sovereignty.
-      Enterprise-class cloud capabilities &mdash; identity, updates, backup, security &mdash;
-      pre-integrated on hardware you own, for small businesses, governments, NGOs,
-      communities and capable households.
+      TAPPaaS is an open-source platform that turns one or more servers into a private cloud:
+      identity, networking, backup, monitoring and updates come pre-integrated, and the apps you
+      choose run on top. It is installed and kept up to date by the platform itself.
     </p>
     <p class="tap-actions tap-enter">
-      <a class="tap-btn tap-btn--primary" href="{{ 'install/' | url }}">Get started</a>
-      <a class="tap-btn tap-btn--ghost" href="#why">Why TAPPaaS</a>
+      <a class="tap-btn tap-btn--primary" href="{{ 'install/' | url }}">Install</a>
+      <a class="tap-btn tap-btn--ghost" href="#blocks">How it is built</a>
       <a class="tap-btn tap-btn--ghost" href="https://codeberg.org/TAPPaaS/TAPPaaS">Source code</a>
     </p>
-  </section>
-
-  <!-- ============ The glass wall ============ -->
-  <section class="tap-section" id="why">
-    <div class="tap-wrap">
-      <h2 class="tap-h2 tap-reveal">Sovereignty is architecture,<br>not a contract.</h2>
-      <p class="tap-lede tap-reveal">
-        Every cloud sits somewhere on a continuum. On the far side of the glass wall your
-        digital life runs on someone else&rsquo;s terms &mdash; their datacenter, their prices,
-        their access policies. TAPPaaS moves you to <em>your</em> side of the wall: the same
-        convenience, but on your architecture. And because it is architecture, it is
-        <strong>resilient</strong> &mdash; your platform keeps running even when the internet doesn&rsquo;t.
-      </p>
-      <div class="tap-continuum tap-reveal" role="img"
-           aria-label="Continuum from public cloud on their terms, across the glass wall, to a TAPPaaS platform on your own hardware">
-        <div class="tap-side tap-side--theirs">
-          <span class="tap-side__label">Their terms</span>
-          <span class="tap-item">Public SaaS</span>
-          <span class="tap-item">Public cloud</span>
-        </div>
-        <div class="tap-wall" aria-hidden="true"><span>the glass wall</span></div>
-        <div class="tap-side tap-side--yours">
-          <span class="tap-side__label">Your terms</span>
-          <span class="tap-item tap-item--hot">TAPPaaS</span>
-          <span class="tap-item">Your hardware</span>
-        </div>
-      </div>
-    </div>
   </section>
 
   <!-- ============ Four building blocks ============ -->
   <section class="tap-section tap-section--tint" id="blocks">
     <div class="tap-wrap">
-      <h2 class="tap-h2 tap-reveal">A cloud is four building blocks.<br>Now they&rsquo;re yours.</h2>
+      <h2 class="tap-h2 tap-reveal">Four building blocks.</h2>
       <p class="tap-lede tap-reveal">
-        Hyperscalers won by <em>packaging complexity</em>: a site to run on, workloads to run,
-        people to serve, and environments to keep them apart. TAPPaaS packages the same four
-        blocks &mdash; pre-integrated and open source &mdash; on your side of the wall.
+        Every cloud is made of the same four parts: a site to run on, workloads to run, people
+        to serve, and environments to keep them apart. TAPPaaS provides each of them from proven
+        open-source components.
       </p>
       <div class="tap-cards">
         <div class="tap-card tap-reveal">
           <span class="tap-card__n">01</span>
           <h3>Site</h3>
-          <p>Proxmox cluster, storage, network and firewall &mdash; the ground your cloud stands on.</p>
+          <p>A Proxmox cluster with storage, network and an OPNsense firewall: the ground your cloud stands on.</p>
         </div>
         <div class="tap-card tap-reveal">
           <span class="tap-card__n">02</span>
           <h3>Workloads</h3>
-          <p>Apps and services installed, updated and backed up by the platform &mdash; not by hand.</p>
+          <p>Apps and services packaged as modules, installed, updated and backed up by the platform.</p>
         </div>
         <div class="tap-card tap-reveal">
           <span class="tap-card__n">03</span>
           <h3>People</h3>
-          <p>Identity, single sign-on and access control for households, teams and tenants.</p>
+          <p>One identity per person: single sign-on, MFA and access control for every app.</p>
         </div>
         <div class="tap-card tap-reveal">
           <span class="tap-card__n">04</span>
           <h3>Environments</h3>
-          <p>Clean separation for production, family, tenants and experiments &mdash; blast doors included.</p>
+          <p>Separate zones for production, tenants, family or experiments, each with its own network and rules.</p>
         </div>
       </div>
     </div>
@@ -107,59 +73,59 @@
         <div class="tap-pillar tap-reveal">
           <span class="tap-pillar__letter">T</span>
           <h3>Trusted</h3>
-          <p>Open source end to end (MPL&nbsp;2.0). Every component inspectable, every claim
-             checkable. No black boxes between you and your data.</p>
+          <p>Open source end to end (MPL&nbsp;2.0). Releases are signed, every module comes with an
+             SBOM, and known vulnerabilities are tracked per installation.</p>
         </div>
         <div class="tap-pillar tap-reveal">
           <span class="tap-pillar__letter">A</span>
           <h3>Automated</h3>
-          <p>One CICD mothership installs, updates, monitors and heals the whole platform.
-             Enterprise operations without an ops team.</p>
+          <p>A CICD mothership installs every module, applies updates on a schedule, tests them
+             and rolls back on failure.</p>
         </div>
         <div class="tap-pillar tap-reveal">
           <span class="tap-pillar__letter">P</span>
           <h3>Private</h3>
-          <p>Self-hosted by design. Your data never has to leave your building &mdash; and your
-             AI can run entirely on your own silicon.</p>
+          <p>Self-hosted by design: data, backups and even AI models stay on your own hardware,
+             and the platform keeps working without the internet.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- ============ Running today ============ -->
+  <!-- ============ What runs on it ============ -->
   <section class="tap-section tap-section--tint" id="examples">
     <div class="tap-wrap">
-      <h2 class="tap-h2 tap-reveal">Running today. Not a roadmap.</h2>
+      <h2 class="tap-h2 tap-reveal">What runs on it.</h2>
       <p class="tap-lede tap-reveal">
-        TAPPaaS systems are live with first adopters, running the tools people actually use:
+        Modules for collaboration, AI, development, the home and web hosting, among them:
       </p>
     </div>
     <div class="tap-marquee tap-reveal" aria-hidden="true">
       <div class="tap-marquee__track">
-        {% for app in ["Nextcloud", "Home Assistant", "OpenWebUI", "n8n", "LiteLLM", "vLLM",
-                       "EURO Office", "deCONZ", "Coturn", "Vaultwarden", "Proxmox", "OPNsense",
-                       "Nextcloud", "Home Assistant", "OpenWebUI", "n8n", "LiteLLM", "vLLM",
-                       "EURO Office", "deCONZ", "Coturn", "Vaultwarden", "Proxmox", "OPNsense"] %}
+        {% for app in ["Nextcloud", "Euro-Office", "Open WebUI", "LiteLLM", "vLLM", "n8n",
+                       "Forgejo", "Woodpecker", "Vaultwarden", "Home Assistant", "Immich", "Jellyfin",
+                       "Nextcloud", "Euro-Office", "Open WebUI", "LiteLLM", "vLLM", "n8n",
+                       "Forgejo", "Woodpecker", "Vaultwarden", "Home Assistant", "Immich", "Jellyfin"] %}
         <span class="tap-chip">{{ app }}</span>
         {% endfor %}
       </div>
     </div>
     <div class="tap-wrap">
       <p class="tap-center tap-reveal">
-        <a class="tap-btn tap-btn--ghost" href="{{ 'why/examples/' | url }}">See what you can run</a>
+        <a class="tap-btn tap-btn--ghost" href="{{ 'stacks/' | url }}">All stacks and modules</a>
       </p>
     </div>
   </section>
 
-  <!-- ============ Bridge into the docs ============ -->
+  <!-- ============ Into the docs ============ -->
   <section class="tap-section" id="explore">
     <div class="tap-wrap">
-      <h2 class="tap-h2 tap-reveal">Ready to go deeper?</h2>
-      <p class="tap-lede tap-reveal">
-        The documentation picks up where this page ends &mdash; same story, full detail.
-        Start wherever fits you:
-      </p>
+      <h2 class="tap-h2 tap-reveal">Where to start.</h2>
       <div class="tap-bridge">
+        <a class="tap-bridge__card tap-reveal" href="{{ 'what/principles/' | url }}">
+          <h3>Concepts <span aria-hidden="true">&rarr;</span></h3>
+          <p>The principles, capabilities and design behind the platform.</p>
+        </a>
         <a class="tap-bridge__card tap-reveal" href="{{ 'install/' | url }}">
           <h3>Install <span aria-hidden="true">&rarr;</span></h3>
           <p>Choose hardware, bootstrap the foundation, add the stacks you need.</p>
@@ -170,24 +136,17 @@
         </a>
         <a class="tap-bridge__card tap-reveal" href="{{ 'develop/' | url }}">
           <h3>Develop <span aria-hidden="true">&rarr;</span></h3>
-          <p>Build your own module &mdash; and let the CICD install, update and test it.</p>
+          <p>Package your own module and let the platform install, update and test it.</p>
         </a>
         <a class="tap-bridge__card tap-reveal" href="{{ 'roadmap/' | url }}">
           <h3>Roadmap <span aria-hidden="true">&rarr;</span></h3>
-          <p>Where TAPPaaS is heading, milestone by milestone.</p>
+          <p>What is being built next, wave by wave.</p>
+        </a>
+        <a class="tap-bridge__card tap-reveal" href="{{ 'community/' | url }}">
+          <h3>Community <span aria-hidden="true">&rarr;</span></h3>
+          <p>Ask questions, report issues and contribute.</p>
         </a>
       </div>
-    </div>
-  </section>
-
-  <!-- ============ Closing CTA ============ -->
-  <section class="tap-cta">
-    <div class="tap-wrap">
-      <h2 class="tap-cta__title tap-reveal">Who is in control? <span>You are.</span></h2>
-      <p class="tap-cta__signoff tap-reveal">Your data. Your costs. Your access. <strong>Your platform.</strong></p>
-      <p class="tap-reveal">
-        <a class="tap-btn tap-btn--invert" href="{{ 'install/' | url }}">Install TAPPaaS</a>
-      </p>
     </div>
   </section>
 
