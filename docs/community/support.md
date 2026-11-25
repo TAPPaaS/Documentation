@@ -57,11 +57,11 @@ Found a bug? Please report it on Codeberg Issues.
 ### What to Include
 
 !!! info "Bug Report Checklist"
-    - [ ] TAPPaaS version (`tappaas version`)
-    - [ ] Steps to reproduce the issue
-    - [ ] Expected vs actual behavior
-    - [ ] Error messages and logs
-    - [ ] Environment details (cloud provider, OS, etc.)
+    - TAPPaaS version (`tappaas version`)
+    - Steps to reproduce the issue
+    - Expected vs actual behavior
+    - Error messages and logs
+    - Environment details (cloud provider, OS, etc.)
 
 ### Support bundles from your site
 
@@ -85,7 +85,7 @@ site-manager site modify --set supportEmail=<address>
 ```
 
 Support subscriptions, with daily security fixes and an address to send bundles to, are
-offered at [tappaas.biz](https://tappaas.biz).
+being prepared; this page will name them when they are available.
 
 To see what a bundle looks like, and that alert mails reach you at all, run
 `tappaas-support-bundle.sh --test` on the mothership: it sends a test alert with a bundle,
@@ -113,7 +113,8 @@ Before submitting:
 !!! warning "Security Vulnerabilities"
     **Do not** report security vulnerabilities through public issues.
 
-    Please email security concerns to the maintainers for responsible disclosure.
+    Please email security concerns to **security@tappaas.org** for responsible disclosure.
+    We acknowledge a report within a few working days and agree a disclosure date with you.
 
 ---
 
