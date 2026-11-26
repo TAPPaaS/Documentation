@@ -1,133 +1,96 @@
 ---
 title: Why TAPPaaS
 description: >
-  Who is in control of your digital life? Why sovereignty is architecture, not a
-  contract — and how TAPPaaS packages a real cloud on your side of the glass wall.
+  Who is in control of your digital life? Why sovereignty is becoming the default,
+  why it is architecture rather than a contract, and where TAPPaaS fits.
 ---
 
 # Why TAPPaaS
 
-Let's start with a simple question: **who is actually in control of your digital life?**
+Start with a simple question: **who is in control of your digital life?**
 
-- **Your data** — where it lives, who can read it, whose law applies to it.
-- **Your costs** — the cloud bill that only ever goes up.
-- **Your access** — whether you could still reach your own systems if a provider,
-  a policy, or a geopolitical decision changed tomorrow.
+- **Your data**: where it lives, who can read it, and whose law applies to it.
+- **Your costs**: who sets the price, and whether you can leave when it rises.
+- **Your access**: whether you can still reach your own systems when a provider, a
+  policy or the internet connection lets you down.
 
-For most organisations the honest answer is: *someone else*. We've traded control for
-convenience — and in a world that is getting less stable, not more, that trade is
-starting to look expensive.
+For most organisations, and most households, the honest answer is *someone else*.
+Control was traded for convenience. TAPPaaS exists to give it back without giving up
+the convenience.
 
----
+## Sovereignty is becoming the default
 
-## The cloud is a continuum — and there's a glass wall
+In Europe this is no longer only a matter of taste. New rules ask organisations to
+know where their data lives, to be able to leave a provider, and to prove that their
+systems are kept secure:
+
+| Rule | What it asks |
+|---|---|
+| **NIS2** (in the Netherlands: Cbw) | Manage cyber risk and report incidents, and be able to show it |
+| **EU Data Act** | Switching and portability: lock-in becomes a liability |
+| **Cyber Resilience Act** | Products secure by design over their whole lifecycle |
+| **DORA** | Avoid piling critical workloads onto one foreign provider |
+
+Every one of them asks for evidence. A platform that patches, records and reports
+by itself makes that evidence cheap. Read more in [Digital Sovereignty](digital-sovereignty.md).
+
+## Sovereignty is architecture, not a contract
 
 ![The cloud continuum: from public hyperscalers, across the glass wall, to private cloud on your own hardware](../assets/marketing/slide-1.png)
 
-The cloud isn't one thing — it's a continuum. On the left, the public hyperscalers:
-fast, convenient, and outside your control. Moving right you gain sovereignty —
-sovereign controls, EU entities, EU clouds — and at the far end, **private cloud**:
-your hardware, your premises, your jurisdiction.
+Every cloud sits somewhere on a continuum. On one side the public hyperscalers: fast,
+convenient, and run on someone else's terms. They are adding "sovereign" offerings,
+but as long as the infrastructure is owned and operated under another jurisdiction,
+sovereignty is a promise in a contract. On the other side of the **glass wall** is
+your own platform: your hardware, your premises, your law.
 
-Notice the **glass wall**. The hyperscalers know sovereignty matters — they are all
-moving right, adding "sovereign" offerings. But they can never cross that wall: as long
-as your infrastructure is owned and operated under someone else's jurisdiction, your
-sovereignty is a promise in a contract — **not a fact of architecture**.
+It is also about **resilience**: on your side of the wall, systems keep running when
+the connection to the outside world does not.
 
-And this isn't only about jurisdiction. It's about **resilience**. On the right side of
-the wall your systems keep running even if the connection to the outside world doesn't:
-connected to the internet, but not dependent on it.
+## Why it is hard, and what TAPPaaS packages
 
-So if the right side is where control and resilience live… why isn't everyone there
-already?
+The hyperscalers earned their place by **packaging**: hundreds of services made easy,
+robust and automated. Running your own means providing the same four building blocks:
 
----
+1. **Site**: the hardware, storage, network and firewall.
+2. **Workloads**: the applications people use.
+3. **People**: identity, single sign-on and access.
+4. **Environments**: the boundaries, backups, patches and guardrails between them.
 
-## The hurdle: what a cloud really is
+Doing that by hand means becoming your own cloud provider. TAPPaaS packages all four
+from proven open-source components: **curated** (fewer, better choices),
+**integrated** (identity, network, backup and ingress work as one), and
+**automated** (installed, patched, backed up and monitored by the platform).
 
-![A real cloud is four building blocks: site, workloads, people, and environments](../assets/marketing/slide-2.png)
+## Where TAPPaaS fits
 
-Here's the uncomfortable truth: the hyperscalers *earned* their position. Their real
-product was never servers — it was **packaging**. They took hundreds of complicated
-services and wrapped them into something easy, robust and automated.
+| | Public cloud | EU sovereign cloud | Licensed private cloud | **TAPPaaS** | DIY open source |
+|---|:-:|:-:|:-:|:-:|:-:|
+| Your data stays under your control | ○ | ● | ● | **●** | ● |
+| Runs on your own site, also offline | ◐ | ◐ | ● | **●** | ● |
+| Ready-to-run applications | ○ | ○ | ○ | **●** | ○ |
+| Patched, monitored and secured for you | ◐ | ◐ | ◐ | **●** | ○ |
+| Your costs, yours to decide | ◐ | ◐ | ○ | **●** | ◐ |
+| You can change it, or leave | ○ | ◐ | ○ | **●** | ● |
 
-Because a real cloud platform comes down to **four building blocks**:
+● yes · ◐ partly, or with effort · ○ no. A category view, not a verdict on any single
+provider. The full comparison, domain by domain, is on
+[tappaas.biz](https://tappaas.biz/comparison).
 
-1. **Site** — where your data lives and your AI runs: cluster, storage, network, firewall.
-2. **Workloads** — the applications your organisation actually uses: files,
-   collaboration, automation, AI.
-3. **People** — identity, sign-on, who has access to what.
-4. **Environments** — the security boundaries, the backup, the patching, the guardrails.
+## Who it is for
 
-If you wanted to self-host all of that yourself, you would have to become your own cloud
-provider: integrate dozens of open-source components, keep them secure, patched and
-backed up. *That* is the hurdle — and why organisations that want sovereignty still end
-up on the left side of the glass wall.
+- **Small and medium organisations**: their own office platform without a growing
+  stack of subscriptions or a dedicated IT department.
+- **Public bodies, NGOs and critical services**: systems that follow local law and
+  keep working when connectivity does not.
+- **Communities and households**: shared or family services, photos, documents and
+  home automation under your own roof.
 
-**TAPPaaS removes that hurdle.** It packages the entire thing — all four building
-blocks, pre-integrated, automated and open source. The innovation isn't inventing new
-components; it's **curating, integrating and automating** proven ones — so self-hosting
-feels like the cloud:
-
-| Principle | What it means |
-|-----------|---------------|
-| **Curation** | Opinionated selection of mature, actively-maintained FOSS — fewer choices, better fits |
-| **Integration** | Components configured to work as one platform: identity, network, backup, ingress |
-| **Automation** | Install, patching, and backup handled by the platform — not by hand |
-
-!!! note "The same four blocks, all the way down"
-    The four building blocks aren't just marketing: they are the platform's actual
-    architectural taxonomy (in the technical docs: *Site · Apps · People ·
-    Environments*). The [Architecture section](../develop/index.md) is the same
-    model in full technical depth.
-
----
-
-## The vision: Trusted · Automated · Private
-
-![The TAPPaaS vision: trusted, automated, private — and resilient by design](../assets/marketing/slide-3.png)
-
-TAPPaaS stands for **Trusted, Automated, Private Platform as a Service** — self-hosted.
-
-- **Trusted** — security by design and fully open source (MPL 2.0): nothing you can't
-  inspect, no vendor that can lock you in.
-- **Automated** — installation, patching and backup are handled for you, matching the
-  cloud experience instead of fighting it.
-- **Private** — it runs on your own inexpensive hardware, under your roof and your law —
-  which also makes it remarkably cost-effective.
-
-And **resilient by design**: backed up, and ready to run off-grid when it has to.
-
-This isn't a slide-deck vision. TAPPaaS is [**running today**](examples.md) — serving
-files, running AI models locally, automating workflows — with its first adopters.
-
----
-
-## Who is it for?
-
-TAPPaaS serves those who need digital independence but not a dedicated IT department:
-
-- **Small and medium businesses** — reliable office infrastructure on hardware you own,
-  without the ever-growing subscription stack.
-- **Governments, NGOs and critical-infrastructure providers** — systems that must obey
-  local law and keep working when connectivity doesn't.
-- **Communities of homes** — shared, self-governed digital services for a
-  neighbourhood, cooperative or association.
-- **Technically-capable households** — family photos, documents and automation under
-  your own roof.
-
-!!! tip "Platform Democracy"
-    TAPPaaS is built on the principle that producers are also consumers of the system:
-    **we use what we build, and we build what we need.** All of it Free and Open Source
-    Software — no proprietary dependencies, mobile-accessible, and offline-capable.
-
----
+TAPPaaS is built by people who use it themselves, all of it free and open source.
 
 ## Go deeper
 
-- [Design Principles](../what/principles.md) — the seven rules everything is built by,
-  and what TAPPaaS deliberately is *not*.
-- [Digital Sovereignty](digital-sovereignty.md) — what sovereignty means, in plain terms.
-- [Examples](examples.md) — what people actually run on TAPPaaS today.
-- [Install TAPPaaS](../install/index.md) — choose hardware and bootstrap your platform.
-- [Architecture](../develop/index.md) — how the four building blocks are built.
+- [Digital Sovereignty](digital-sovereignty.md): what sovereignty means, in plain terms.
+- [Examples](examples.md): what people run on TAPPaaS today.
+- [Design Principles](../what/principles.md): the rules everything is built by.
+- [Install](../install/index.md): choose hardware and bring up your platform.

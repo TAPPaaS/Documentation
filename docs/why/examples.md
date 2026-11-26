@@ -10,7 +10,7 @@ description: >
 
 TAPPaaS systems are live with their first adopters. Every example below is a **real
 module** in the TAPPaaS source tree
-([`src/apps`](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/stable/src/apps)) — installed,
+(under [`src/`](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/stable/src), one directory per stack) — installed,
 updated and backed up by the platform.
 
 ## Your files and collaboration
