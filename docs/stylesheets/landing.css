@@ -377,15 +377,24 @@
 .tap-cta__signoff strong { color: #ffe9c4; }
 
 /* ---- Compact start page: headline, one-line menu, links ---------------------------------- */
-.tap-hero--compact { min-height: calc(100vh - 64px); padding: 56px 24px 40px; justify-content: flex-start; }
+.tap-hero--compact { min-height: calc(100vh - 64px); padding: 28px 24px 40px; justify-content: flex-start; }
 .tap-hero--compact .tap-h1 { font-size: clamp(34px, 5.6vw, 60px); margin-bottom: 14px; }
 .tap-hero--compact .tap-lede { margin-bottom: 28px; }
-.tap-menu {
+.tap-menus {
   position: relative;
-  margin: 0 auto;
-  padding: 18px 28px 18px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
   width: fit-content;
   max-width: 100%;
+  margin: 0 auto;
+}
+.tap-menus.tap-enter { animation-delay: 0.38s; }
+.tap-menu {
+  position: relative;
+  margin: 0;
+  padding: 18px 28px 18px 46px;
+  width: 100%;
   box-sizing: border-box;
   text-align: left;
   list-style: disc;
@@ -402,11 +411,6 @@
   .tap-menu { padding: 14px 16px 14px 34px; }
   .tap-menu__k { display: inline; min-width: 0; margin-right: 4px; }
 }
-.tap-links { position: relative; margin: 26px 0 0; font-size: 14px; color: var(--tap-text-dim); display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-.tap-links a { color: var(--tap-teal-deep); font-weight: 600; text-decoration: none; }
-.tap-links a:hover { text-decoration: underline; }
-.tap-menu.tap-enter { animation-delay: 0.38s; }
-.tap-links.tap-enter { animation-delay: 0.5s; }
 
 /* ---- Reduced motion & small screens ------------------------------------------------------ */
 @media (prefers-reduced-motion: reduce) {
