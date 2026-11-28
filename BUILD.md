@@ -141,6 +141,10 @@ mkdocs serve                      # live preview at http://127.0.0.1:8000
 ```
 
 Override the source branch with `TAPPAAS_SOURCE_REF=<branch>` before running
-`sync-source.py`. Diagram rendering needs a reachable Kroki server (the local
+`sync-source.py`. The source forge and repository are `TAPPAAS_SOURCE_FORGE` and
+`TAPPAAS_SOURCE_REPO`; a private source needs a read token in `TAPPAAS_SOURCE_TOKEN`. Where a
+reader is sent ("view source", images, `#N`) is `TAPPAAS_LINK_FORGE`, `TAPPAAS_LINK_REPO` and
+`TAPPAAS_LINK_REF`, which default to the source values: with a private source they name the
+public repository and its released branch. Diagram rendering needs a reachable Kroki server (the local
 `mkdocs.yml` points at `http://localhost:8000`); `docker-compose.yml` in this repo
 can bring one up.

@@ -21,11 +21,22 @@ The Roadmap page (scripts/roadmap_page.py) is built from roadmap/ROADMAP.public.
 repository when it exists — the published copy generated from Vikunja after the self-hosting
 cut-over (BUILD.md, *The roadmap*); TAPPAAS_ROADMAP_FILE names another file. Without it, from the
 source repo's ROADMAP.md, as before the cut-over.
-Pin override: TAPPAAS_SOURCE_REF env var. Default: main — since the ADR007→main
-promotion, main is the 2.0 manager/controller line; flip to `stable` when the
-tested 2.0 is promoted to stable (migration Phase 6).
+Where the source is read from, all overridable from the environment:
+  TAPPAAS_SOURCE_FORGE  default https://codeberg.org
+  TAPPAAS_SOURCE_REPO   default TAPPaaS/TAPPaaS
+  TAPPAAS_SOURCE_REF    default main
+  TAPPAAS_SOURCE_TOKEN  a read token, for a source repository that is private. It reaches git
+                        as an HTTP header through the environment: never in the clone URL, the
+                        command line, the log or a page.
+What a READER is sent to is separate, because the source may be private while the site is
+public: "view source" links, images that are not synced pages and `#N` issue links use
+  TAPPAAS_LINK_FORGE / TAPPAAS_LINK_REPO / TAPPAAS_LINK_REF
+which default to the source values. With a private source they name the public repository and
+its released branch (codeberg.org, TAPPaaS/TAPPaaS, stable): a file or image not released yet
+is then a dead link until its release, never a link into the private repository.
 """
 
+import base64
 import fnmatch
 import os
 import posixpath
@@ -38,9 +49,14 @@ import urllib.parse
 
 import roadmap_page  # scripts/roadmap_page.py: the Roadmap page, from ROADMAP.md
 
-FORGE = "https://codeberg.org"
-REPO = "TAPPaaS/TAPPaaS"
+FORGE = os.environ.get("TAPPAAS_SOURCE_FORGE", "https://codeberg.org").rstrip("/")
+REPO = os.environ.get("TAPPAAS_SOURCE_REPO", "TAPPaaS/TAPPaaS")
 REF = os.environ.get("TAPPAAS_SOURCE_REF", "main")
+TOKEN = os.environ.get("TAPPAAS_SOURCE_TOKEN", "").strip()
+# Where readers are sent (see the module docstring).
+LINK_FORGE = os.environ.get("TAPPAAS_LINK_FORGE", FORGE).rstrip("/")
+LINK_REPO = os.environ.get("TAPPAAS_LINK_REPO", REPO)
+LINK_REF = os.environ.get("TAPPAAS_LINK_REF", REF)
 
 # Exact files: (path in source repo, output under docs/, page title).
 # Paths follow the pinned ref (ADR007); the build fails if one goes missing.
@@ -189,7 +205,7 @@ title: "{title}"
 <!--
   GENERATED FROM SOURCE - do not edit here.
   Synced at build time from {src} in {repo}@{ref}
-  (https://codeberg.org/{repo}/src/branch/{ref}/{src_quoted}).
+  ({link}).
   Changes belong upstream; edits to this page will be overwritten.
 -->
 
@@ -220,9 +236,9 @@ def rewrite_links(markdown, src_path, out_path, syncmap):
             return "{}[{}]({}{}{})".format(bang, text, target_out, ("#" + frag) if frag else "", title)
         quoted = urllib.parse.quote(resolved, safe="/")
         base = (
-            "{}/{}/raw/branch/{}/{}".format(FORGE, REPO, REF, quoted)
+            "{}/{}/raw/branch/{}/{}".format(LINK_FORGE, LINK_REPO, LINK_REF, quoted)
             if bang
-            else "{}/{}/src/branch/{}/{}".format(FORGE, REPO, REF, quoted)
+            else "{}/{}/src/branch/{}/{}".format(LINK_FORGE, LINK_REPO, LINK_REF, quoted)
         )
         if frag:
             base += "#" + frag
@@ -279,7 +295,7 @@ def link_issues(markdown):
 
 
 def _issue_link(m):
-    return "[#{0}]({1}/{2}/issues/{0})".format(m.group(1), FORGE, REPO)
+    return "[#{0}]({1}/{2}/issues/{0})".format(m.group(1), LINK_FORGE, LINK_REPO)
 
 
 def pretty_name(component):
@@ -292,7 +308,7 @@ def pretty_name(component):
 def write_page(src, out, title, content, syncmap):
     banner = BANNER.format(
         title=title, src=src, repo=REPO, ref=REF,
-        src_quoted=urllib.parse.quote(src, safe="/"),
+        link="{}/{}/src/branch/{}/{}".format(LINK_FORGE, LINK_REPO, LINK_REF, urllib.parse.quote(src, safe="/")),
     )
     out_path = os.path.join(DOCS_DIR, out)
     os.makedirs(os.path.dirname(out_path), exist_ok=True)
@@ -311,11 +327,27 @@ def clone_source(dest):
     minutes — and is far more reliable.
     """
     url = "{}/{}.git".format(FORGE, REPO)
-    print("WS0 sync: shallow-cloning {}@{} ...".format(REPO, REF))
-    subprocess.run(
+    print("WS0 sync: shallow-cloning {}@{} from {}{} ...".format(
+        REPO, REF, FORGE, " with a read token" if TOKEN else ""))
+    env = dict(os.environ)
+    if TOKEN:
+        # The token as a request header, set through git's environment configuration: it is
+        # in no URL, no argument list and no remote's config. Forgejo reads the password of
+        # a Basic header as an access token, whatever the user name.
+        basic = base64.b64encode("token:{}".format(TOKEN).encode()).decode()
+        n = int(env.get("GIT_CONFIG_COUNT", "0") or 0)
+        env["GIT_CONFIG_KEY_{}".format(n)] = "http.{}/.extraHeader".format(FORGE)
+        env["GIT_CONFIG_VALUE_{}".format(n)] = "Authorization: Basic {}".format(basic)
+        env["GIT_CONFIG_COUNT"] = str(n + 1)
+        env["GIT_TERMINAL_PROMPT"] = "0"
+    r = subprocess.run(
         ["git", "clone", "--depth", "1", "--branch", REF, url, dest],
-        check=True,
+        env=env,
     )
+    if r.returncode != 0:
+        sys.exit("WS0 sync FAILED: could not clone {}@{} from {} (exit {}){}".format(
+            REPO, REF, FORGE, r.returncode,
+            "" if TOKEN else " — a private source needs TAPPAAS_SOURCE_TOKEN"))
 
 
 def resolve_module_paths(paths):

@@ -29,7 +29,12 @@ import html
 import os
 import re
 
-FORGE_REPO = "https://codeberg.org/TAPPaaS/TAPPaaS"
+# Where readers are sent for a file of the source repository: the public repository and its
+# branch (scripts/sync-source.py reads the same variables). Codeberg `main` until it is gone;
+# the site's pipeline names `stable`.
+FORGE_REPO = "{}/{}".format(os.environ.get("TAPPAAS_LINK_FORGE", "https://codeberg.org").rstrip("/"),
+                            os.environ.get("TAPPAAS_LINK_REPO", "TAPPaaS/TAPPaaS"))
+LINK_REF = os.environ.get("TAPPAAS_LINK_REF", os.environ.get("TAPPAAS_SOURCE_REF", "main"))
 ROADMAP_PUBLIC_REPO = os.environ.get("TAPPAAS_ROADMAP_PUBLIC_REPO", "https://forgejo.tappaas.org/TAPPaaS/Roadmap").rstrip("/")
 ROADMAP_ARCHIVE_ORG = os.environ.get("TAPPAAS_ROADMAP_ARCHIVE_ORG", "https://codeberg.org/TAPPaaS").rstrip("/")
 PUBLIC_LIST = "Roadmap"            # the repo name a published row cites: Roadmap#N
@@ -83,8 +88,8 @@ def link(url):
     if re.match(r"^[a-z][a-z0-9+.-]*:", url):
         return url
     if url.startswith("#"):
-        return "{}/src/branch/main/ROADMAP.md{}".format(FORGE_REPO, url)
-    return "{}/src/branch/main/{}".format(FORGE_REPO, url)
+        return "{}/src/branch/{}/ROADMAP.md{}".format(FORGE_REPO, LINK_REF, url)
+    return "{}/src/branch/{}/{}".format(FORGE_REPO, LINK_REF, url)
 
 
 def first_paragraph(lines):
@@ -265,18 +270,18 @@ def build(text, published=False):
         label = "What it carried, by group" if r["groups"] else "What it delivered"
         cards.append(card("release", date_label(r["when"]), "TAPPaaS {}".format(html.escape(version)),
                           inline(lead), tag, more, label))
-    return PAGE.format(cards="\n".join(cards), repo=FORGE_REPO,
-                       source=SOURCE_PUBLISHED if published else SOURCE_FILE.format(repo=FORGE_REPO),
+    return PAGE.format(cards="\n".join(cards), repo=FORGE_REPO, ref=LINK_REF,
+                       source=SOURCE_PUBLISHED if published else SOURCE_FILE.format(repo=FORGE_REPO, ref=LINK_REF),
                        plan=PLAN_PUBLISHED.format(public=ROADMAP_PUBLIC_REPO) if published
-                       else PLAN_FILE.format(repo=FORGE_REPO),
+                       else PLAN_FILE.format(repo=FORGE_REPO, ref=LINK_REF),
                        details=DETAILS_PUBLISHED.format(public=ROADMAP_PUBLIC_REPO, archive=ROADMAP_ARCHIVE_ORG)
                        if published else DETAILS_FILE.format(repo=FORGE_REPO))
 
 
-SOURCE_FILE = "ROADMAP.md in TAPPaaS/TAPPaaS\n  ({repo}/src/branch/main/ROADMAP.md). Change the roadmap there."
+SOURCE_FILE = "ROADMAP.md in TAPPaaS/TAPPaaS\n  ({repo}/src/branch/{ref}/ROADMAP.md). Change the roadmap there."
 SOURCE_PUBLISHED = ("roadmap/ROADMAP.public.md in this repository, the published copy of the roadmap in\n"
                     "  the project's Vikunja (TAPPaaS release/roadmap-generate.py --public). Change the roadmap there.")
-PLAN_FILE = ("- **The order comes from one plan**, [ROADMAP.md]({repo}/src/branch/main/ROADMAP.md) in the\n"
+PLAN_FILE = ("- **The order comes from one plan**, [ROADMAP.md]({repo}/src/branch/{ref}/ROADMAP.md) in the\n"
              "  source repository: every open issue in a wave and a group, why they come in that order, and what\n"
              "  each release carried. This page is built from it.")
 PLAN_PUBLISHED = ("- **The order comes from one plan**, kept in the project's backlog and published here: every open\n"
@@ -321,8 +326,8 @@ their issues.
 
 {plan}
 - **Which version reached which channel, and when**, is in
-  [RELEASES.md]({repo}/src/branch/main/RELEASES.md).
+  [RELEASES.md]({repo}/src/branch/{ref}/RELEASES.md).
 - **Decisions are written down first**, as
-  [ADRs in the source repository]({repo}/src/branch/main/docs/ADR).
+  [ADRs in the source repository]({repo}/src/branch/{ref}/docs/ADR).
 {details}
 """
