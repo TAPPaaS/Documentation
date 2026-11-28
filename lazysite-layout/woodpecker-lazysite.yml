@@ -15,7 +15,14 @@
 #   - the lazysite instance with repoBranch=live and repoPushUser=true;
 #   - the Woodpecker secret site_push_token: the token forgejo:repo wrote to
 #     ~/secrets/forgejo-push.<module>.token on the mothership;
-#   - SITE_REPO and SITE_USER below naming that instance.
+#   - SITE_REPO and SITE_USER below naming that instance;
+#   - the Woodpecker secret source_read_token: a read-only token of a forge
+#     account that may read tappaas/TAPPaaS and nothing else.
+#
+# Source: the site is built from the forge's private tappaas/TAPPaaS main, so it
+# shows documents before their release. What a reader is sent to ("view source",
+# images, #N) is the public repository's released branch, never the forge: a
+# file not released yet is a dead link until its release.
 # On two sites (hosting design §5): a second publish step with the other site's
 # repository and token.
 #
@@ -31,6 +38,14 @@ steps:
     image: python:3.12-slim
     environment:
       KROKI_URL: http://kroki:8000
+      TAPPAAS_SOURCE_FORGE: ${CI_FORGE_URL}
+      TAPPAAS_SOURCE_REPO: tappaas/TAPPaaS
+      TAPPAAS_SOURCE_REF: main
+      TAPPAAS_SOURCE_TOKEN:
+        from_secret: source_read_token
+      TAPPAAS_LINK_FORGE: https://codeberg.org
+      TAPPAAS_LINK_REPO: TAPPaaS/TAPPaaS
+      TAPPAAS_LINK_REF: stable
     commands:
       - apt-get update && apt-get install -y --no-install-recommends git curl && rm -rf /var/lib/apt/lists/*
       - pip install --no-cache-dir pyyaml
