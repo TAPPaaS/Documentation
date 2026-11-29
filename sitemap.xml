@@ -353,6 +353,10 @@
          <lastmod>2026-11-29</lastmod>
     </url>
     <url>
+         <loc>https://tappaas.org/generated/install/devops/woodpecker-tester/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
          <loc>https://tappaas.org/generated/install/devops/woodpecker/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
@@ -562,6 +566,10 @@
     </url>
     <url>
          <loc>https://tappaas.org/generated/modules/woodpecker-builder/</loc>
+         <lastmod>2026-11-29</lastmod>
+    </url>
+    <url>
+         <loc>https://tappaas.org/generated/modules/woodpecker-tester/</loc>
          <lastmod>2026-11-29</lastmod>
     </url>
     <url>
