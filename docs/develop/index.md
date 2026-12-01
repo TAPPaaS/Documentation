@@ -10,7 +10,7 @@ description: >
 This is the **Develop** track: everything you need to bring your own application onto
 TAPPaaS. If you're *running* a system, you want [Operate](../operate/index.md); if you
 want the platform's concepts and design, that's What ([capabilities](../what/capabilities.md),
-[principles](../what/principles.md), [design](../what/design.md), [design records](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/main/docs/ADR)).
+[principles](../what/principles.md), [design](../what/design.md), [design records](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/stable/docs/ADR)).
 
 If instead you want to understand how TAPPaaS *itself* is built — the release process,
 images and CI behind the platform — see [TAPPaaS Build Process](../generated/build.md).
