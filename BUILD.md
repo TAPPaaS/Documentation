@@ -10,7 +10,7 @@ retired.
   orphan `pages` branch.
 - **Source content:** a build-time sync pulls docs *out of the TAPPaaS source
   repo* — see [§ Source-sync](#source-sync). The upstream side of this contract
-  is [TAPPaaS/BUILD.md](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/main/BUILD.md).
+  is [TAPPaaS/BUILD.md](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/stable/BUILD.md).
 
 ```mermaid
 flowchart LR

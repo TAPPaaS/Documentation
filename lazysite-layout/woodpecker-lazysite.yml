@@ -58,7 +58,7 @@ steps:
   publish:
     image: alpine:3.20
     environment:
-      SITE_REPO: https://forgejo.tappaas.hrossen.dk/websites/lazysite-tappaas.git
+      SITE_REPO: https://forgejo.tappaas.org/websites/lazysite-tappaas.git
       SITE_USER: push-lazysite-tappaas
       SITE_BRANCH: live
       SITE_PUSH_TOKEN:
