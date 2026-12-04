@@ -103,32 +103,32 @@ release is fixed forward.
 
 ## At a glance
 
-Per group: its scores, and where its rows are. *released* = shipped in a release (the release sections say which); *done for 2.6* = done on `main`, ships at the next boundary; *open* = still to do.
+Per group: its scores, and where its rows are. *released* = shipped in a release (the release sections say which); *done for 2.7* = done on `main`, ships at the next boundary; *open* = still to do.
 
-| Wave | Group | Ease | Risk | released | done for 2.6 | open |
+| Wave | Group | Ease | Risk | released | done for 2.7 | open |
 |------|-------|:-:|:-:|---:|---:|---:|
 | 8 | G8.1 Containers as modules | H | M | – | – | 3 |
 | 8 | G8.2 Module contract for many instances | M | M | 2 | – | 5 |
 | 8 | G8.3 Install from anywhere | M | L | – | – | 3 |
 | 7 | G7.1 DevOps stack | H | M | 5 | – | 6 |
 | 7 | G7.2 New and reworked app modules | H | M | 4 | – | 1 |
-| 6 | G6.1 Switching fabric, WAN, ISP & site operations | H | H | 18 | 5 | 15 |
+| 6 | G6.1 Switching fabric, WAN, ISP & site operations | H | H | 23 | – | 15 |
 | 6 | G6.2 User interface & physical view | H | L | 10 | – | 2 |
-| 6 | G6.3 Data model | M | M | 9 | 2 | 2 |
-| 5 | G5.1 Satellite & off-site | H | M | 9 | 1 | 6 |
+| 6 | G6.3 Data model | M | M | 11 | – | 2 |
+| 5 | G5.1 Satellite & off-site | H | M | 10 | – | 6 |
 | 5 | G5.2 Test coverage & conventions | H | L | – | – | 6 |
 | 5 | G5.3 Enterprise scale | H | M | – | – | 3 |
 | 4 | G4.4 Storage & physical devices | H | L | 5 | – | 3 |
 | 4 | G4.5 Governance, CI & sign-offs | M | L | 7 | – | 2 |
 | 4 | G4.6 Backup operations & buddy health | M | M | 7 | – | 5 |
-| 3 | G3.1 cluster:vm lifecycle & capacity | L | M | 36 | 7 | 4 |
+| 3 | G3.1 cluster:vm lifecycle & capacity | L | M | 43 | – | 4 |
 | 3 | G3.2 Identity & SSO wiring | M | L | 17 | – | 1 |
-| 3 | G3.3 App module fixes | L | L | 15 | 1 | 9 |
+| 3 | G3.3 App module fixes | L | L | 16 | – | 9 |
 | 3 | G3.4 AI stack maturity | M | M | 5 | – | 7 |
 | 3 | G3.5 Installer UX | L | L | 3 | – | 1 |
-| 3 | G3.6 Update speed | M | M | – | 3 | 2 |
-| 2 | G2.1 Firewall exposure & rule order | M | H | 28 | 5 | 6 |
-| 2 | G2.2 DNS resolver robustness | L | M | 8 | 4 | 1 |
+| 3 | G3.6 Update speed | M | M | 3 | – | 2 |
+| 2 | G2.1 Firewall exposure & rule order | M | H | 33 | – | 6 |
+| 2 | G2.2 DNS resolver robustness | L | M | 12 | – | 1 |
 
 ## Planning items still open
 
@@ -283,7 +283,7 @@ New and reworked app modules: a Markdown website, N.O.M.A.D. for the home stack,
 The physical site and how an operator sees and runs it. Not ordered by upgrade risk like Waves 0–4:
 these two groups are designed together — the fabric is what the physical view shows and changes.
 
-### G6.1 Switching fabric, WAN, ISP & site operations — Ease H · Risk H · released: 18 · done for 2.6: 5 · open: 15
+### G6.1 Switching fabric, WAN, ISP & site operations — Ease H · Risk H · released: 23 · open: 15
 
 The links a site stands on: node uplinks bonded under `lan`, switch ports and trunks kept in line with the zones, and the WAN and the ISP — public DNS that follows the WAN, mail when the ISP blocks port 25. Switch setup needs a systematic model, at install and on day 2. Operating the site belongs here too: a service desk and a SIEM (ADR-050: detection on the logging stack, Wazuh later as an option). Linked to G6.2: the physical view shows and later changes it.
 
@@ -300,15 +300,10 @@ The links a site stands on: node uplinks bonded under `lan`, switch ports and tr
 | Roadmap#49 | RADIUS MAC Auth Bypass: a device's VLAN from its MAC, on Wi-Fi and wired ports | H | M | Future idea; depends on how switch ports and APs are managed (this group) |
 | Roadmap#50 | Service desk tooling spike | M | L | |
 | Roadmap#88 | debianhost: ship logs and audit records to the logging module | M | M | **Opened 2026-11-18** from #843: a `debianhost` declares no `logging:logs` and the Debian log client is for guests, so its audit records reach nothing. A log client for machines (Alloy, own push credential), the guest audit rules, a live test on a real `debianhost` (none on a test site yet). The Wazuh module (ADR-050 layer 2) would also cover it |
-| ✅ #883 | A debug bundle for support: the log and an anonymized `~/config`, attached to the failure mail | M | L | **Opened 2026-10-26.** PII removed from the configs; the mail suggests forwarding it to a support address. First trigger: a failed update |
 | Roadmap#51 | A repository that fails to sync stops the nightly update with no alert that names it | M | L | **Waiting on @ErikDaniel007 (2026-11-06).** The failure mail already goes out every failed night, so it is open why none arrived on the reported site; the likeliest cause is that the notifier scripts were among the files a hard stop emptied (#920). Asked to check `~/config/update-tappaas.failures`. Still to do either way: the mail names the repository and the last git error |
 | Roadmap#89 | update-tappaas: switch firmware upgrades are not gated or declared | H | H | **Opened 2026-11-22** (@ErikDaniel007, from an incident on his site: the UniFi controller's own auto-upgrade rebooted both switches, both nodes lost quorum and reset, two VMs stayed down 4.5 days). Proposal: optional `firmware` policy and per-controller `autoUpgrade` (default false) in the switch schema, a `firmware` controller capability, and a disruptive firmware step in the sweep, one device at a time, deferred unless HA is drained or every lan uplink is redundant. Related: #914, #590, #40, Community#36. hrossen: auto-upgrade already off |
 | Roadmap#90 | switch-manager: STP settings are not declared or drift-checked | M | M | **Opened 2026-11-22** (@ErikDaniel007): no STP field anywhere; on his site the controller said `stp`, the switches ran `rstp`, equal default priorities. Proposal: optional `stp {version, root, edgeDetection}` per fabric, read and drift-checked; health warns on mixed versions or equal priorities with no root. health-manager already reads STP priority for MikroTik MLAG peers (`mlag.ts`). hrossen: consistent `rstp` |
 | Roadmap#93 | unifi-os: install leaves controller auto-upgrade on and unmanaged | L | L | **Opened 2026-11-23** (@ErikDaniel007): `install.sh` never sets `mgmt.auto_upgrade` (it was true on his install); the plugin cannot read settings or firmware (capabilities `vlans, lag, park, ap`). Fix: set it false at install and test it; then `settings`/`firmware` capabilities for #962/#963 |
-| ✅ #982 | health: a module that is not backed up on purpose is reported critical | L | L | **Closed 2026-11-25** (`9c1cd096a`): `backup-manager modify --enabled false --reason …`; with a reason health passes it as "not backed up on purpose". Proven on hrossen with deconz-test |
-| ✅ #983 | health: a suspended module still counts in HostSilent, probes, DNS targets and CVE scans | M | L | **Closed 2026-11-25** (`e534029ba`): suspended modules leave HostSilent, the route probes and the CVE scan; suspend/resume re-apply the alert rules. Alert rules proven on hrossen against a config copy; dns-no-target is not caused by suspension |
-| ✅ #986 | switch-manager interrogate fails: jq argument list too long | L | L | **Closed 2026-11-26** (`bf8f774b3`): the controller's state reaches jq as a file, not one argument (128 KiB cap). Unit test with a 1.2 MiB state; not live-tested (no UniFi controller on hrossen) |
-| ✅ #1001 | mikrotik: Ansible logs every task call into the update journal | L | L | **Closed 2026-11-28** (Community `7b5a506`): the playbooks run with `ANSIBLE_NO_TARGET_SYSLOG`, so a module's task calls no longer reach the journal; failures still come back in the run's output. Proven on hrossen: `update mikrotik` and a switch read wrote 0 "Invoked with" lines (the nightly had 56), and a read of an unreachable address still reported its timeout |
 
 ### G6.2 User interface & physical view — Ease H · Risk L · released: 10 · open: 2
 
@@ -319,7 +314,7 @@ A general TAPPaaS user experience, starting with a physical view of the site: no
 | Roadmap#52 | console: agents act through the identity gate | M | M | **Opened 2026-10-26** from #839 P4: a service identity per agent in Authentik, a group limiting its jobs, every job recorded under its name. Builds on (private) |
 | Roadmap#53 | console: a status page and badges for the site's users | M | L | **Opened 2026-10-26** from #839 P4: `status.<domain>` with each published app up or down, and badges; needs gated `proxyRoutes` |
 
-### G6.3 Data model — Ease M · Risk M · released: 9 · done for 2.6: 2 · open: 2
+### G6.3 Data model — Ease M · Risk M · released: 11 · open: 2
 
 The meta model of the configuration, written down in [`src/DATAMODEL.md`](src/DATAMODEL.md): every JSON, which field names which object, and the places where the model says one thing twice, fixed or parked. Where a thing is becomes two things, a location and a placement (ADR-036). Linked to G6.2: the console's Physical view draws what this group models.
 
@@ -327,14 +322,12 @@ The meta model of the configuration, written down in [`src/DATAMODEL.md`](src/DA
 |---|-------|:-:|:-:|------|
 | Roadmap#54 | Data model: parked simplifications (backup cascade, module placement, `module:service`) | – | – | **Parked** (operator, 2026-10-23): findings 5–7 of `src/DATAMODEL.md`, recorded so they are not lost |
 | Roadmap#55 | Asset lifecycle and CMDB: the actual state of the site (assets, nodes, guests, modules, zones, environments, people) in a CMDB along the IT4IT backbone; an asset from procured to disposed, whether or not it is a node, switch or device at the time; ports and Wi-Fi on the asset; an asset-manager beside or replacing position-manager | H | M | **Opened 2026-10-29.** ADR-040 **Accepted v1.0 2026-10-29**; mostly built and live-tested on hrossen (cmdb-controller on PostgreSQL, asset-manager, the sweep, the console's Assets and Physical views); alerts carry no CI id yet: assets as resources beside the CIs, an asset reused and a CI never; a module is a node of its kind with software in it; a class hierarchy with inheritance, cmdb-controller a 24/7 API with the CLI in front, the metamodel as data in PostgreSQL, OpenTelemetry identity on every CI; build cmdb-controller, borrow IT4IT, UCMDB, CIM, NetBox models; event management a later ADR |
-| ✅ #985 | compose-fields: the same field in two modules fails the compose | L | M | **Closed 2026-11-26** (`0120c2590`): two modules may define the same field when only example and description differ (Community `devices` in sonos and reolink); a real clash still fails and names the field and both files, and the schema-cache warning prints that reason. Proven against Community main offline |
-| ✅ #1000 | CMDB: change reports and route reports refused when two instances share a service name | M | M | **Closed 2026-11-28** (`fd7ba9ea0`, `12a437a6d`, `c2e8dcb0c`, `5ae3e61bd`): change reports merge by ref and name only the verb's own instances; a refusal names the store's first problem; the store resolves `{class, name, onNode}` and network-manager refers to the service on the route instance's node. Proven on hrossen: no serves refusals after cmdb-refresh, each forgejo route serves its own instance's services, forgejo and forgejo-tappaas updated side by side with no refusal, the three `forgejo-tappaas:*` placeholders retired |
 
 ## Wave 5 — enterprise scale and tests
 
 What a site needs beyond one node, and the tests, proofs and sign-offs on real systems, kept apart from development and bug fixes: what is built and waits for a real VPS, a real buddy, a second disk or a real failure, and the test conventions themselves.
 
-### G5.1 Satellite & off-site — Ease H · Risk M · released: 9 · done for 2.6: 1 · open: 6
+### G5.1 Satellite & off-site — Ease H · Risk M · released: 10 · open: 6
 
 Everything the satellite and the off-site copy still have to prove: the satellite as a module on a real VPS, makerfloss's satellite converted, the site-liveness watchers in a real outage, the buddy tunnel and relay, the SSH port passthrough, a mail module's ports and outbound mail through the satellite, and the hardening sign-off.
 
@@ -345,7 +338,6 @@ Everything the satellite and the off-site copy still have to prove: the satellit
 | Roadmap#31 | backup: a buddy's WireGuard tunnel set up with the peer (`peer add … --tunnel`) | H | M | **Built 2026-10-07** on `buddy-tunnel-796`: `peer add … --tunnel serve\|dial` creates and removes the PBS-only tunnel; `peer check`; serving side live-tested on hrossen 2026-10-08, dialling side needs a second site |
 | Roadmap#32 | satellite: relay a buddy's WireGuard tunnel to the home firewall | M | M | **Opened 2026-10-07** from BUDDY.md: a `buddy-relay` role relaying declared UDP ports (the admin VPN's P5 pattern), so a site reached only through its satellite can serve a buddy |
 | Roadmap#33 | ADR-010 P7 hardening + sign-off | H | L | |
-| ✅ #762 | satellite: build the `sshPort` SSH passthrough to `tappaas-cicd` (ADR-010 §4.4.2) | M | L | Designed in ADR-010, never built: a TCP relay satellite `:sshPort` → tunnel → mothership `:22` for sites with no public inbound address. Decide how to limit it; live test needs #671 |
 | Roadmap#85 | satellite: forward a mail module's ports to OPNsense, and send its outbound SMTP through the satellite | M | M | **Built 2026-11-21, on main** (`8e24aba85`..`eaa99d79c`): a `mail-relay` role (`mailRelay.modules`), combinable on a managed satellite, refused on a locked-down vault; the module's `natRules` forward from the tunnel without source NAT, outbound 25 leaves under the satellite's IPv4; ADR-010 §8.4.11. **Open until the live test on a VPS** (with #671): unconfirmed OPNsense API fields, real client IP, SPF/PTR mail test. Same pattern as #795 |
 
 ### G5.2 Test coverage & conventions — Ease H · Risk L · open: 6
@@ -410,7 +402,7 @@ The backup server's own housekeeping and the weekly window it runs in: garbage c
 
 Low upgrade risk. Build continuously, in any order within a group.
 
-### G3.1 cluster:vm lifecycle & capacity — Ease L · Risk M · released: 36 · done for 2.6: 7 · open: 4
+### G3.1 cluster:vm lifecycle & capacity — Ease L · Risk M · released: 43 · open: 4
 
 Guests sized, placed, started and stopped right: memory defaults from measurement, moving a running guest to another node, a readiness wait that skips UDP ports, hardware drift, shutdown and boot order, storage growth and placement, a composite-module ADR, a sweep that survives a guest restarting itself, a capacity pre-flight before the sweep, and size changes a legacy site can see.
 
@@ -419,14 +411,7 @@ Guests sized, placed, started and stopped right: memory defaults from measuremen
 | Roadmap#5 | ADR needed: resource allocation — pools consumed by allocations (storage, RAM, CPU, addresses, VLANs) | H | M | **Opened 2026-10-29** from ADR-040 O10: IT4IT's Resource is consumed; ADR-040 leaves `pool` and `allocated-to` in the CMDB's model for it. Related: #838, #884, #833 |
 | Roadmap#6 | A composite-module ADR: `cluster`, `kubernetes`, and modules that only provide artefacts | H | M | ADR-022d and ADR-026 defer `cluster`/`kubernetes` to an ADR that does not exist, and `templates` fits no `kind`; interim values in ADR-022d v1.2. With @ErikDaniel007 |
 | Roadmap#75 | Retention of pre-update snapshots | L | L | **Opened 2026-11-22** (@AndreasJe, from his mail module). **Answered 2026-11-22:** keep the newest `snapshotRetention` (site.json, default 5) per guest, by count only. Gap: no age limit — a module not updated keeps old snapshots indefinitely — and no per-module setting. Next: a per-module count and a maximum age enforced by the sweep |
-| ✅ #998 | Full disk during the nightly update empties module configs, and the update then deletes their services | M | H | **Closed 2026-11-28** (`2bccfb5e8`): config and baseline writes are staged beside the file and checked before the rename, so a failed write replaces nothing; an empty config is refused instead of read as "no dependencies"; no module update below 256 MiB free; a config that lost all of several dependencies rolls back instead of deleting them. Real ENOSPC proven on Linux; not live-tested |
 | Roadmap#76 | Replication freeze at the 02:00 nightly hung the mothership; a node upgrade was cut off; 5 days without DNS, backups or alerts | M | H | **Opened 2026-11-30** from the makerfloss outage (11-25 → 11-30). Four fixes: keep the nightly off the */15 replication slots and thaw a guest left frozen; no fsfreeze for the firewall; node upgrades detached on the node, with a dpkg check first; a heartbeat checked from outside the mothership |
-| ✅ #976 | live-ok: approves an Intel to AMD live move that crashes a Linux guest | M | H | **Closed 2026-11-25** (`261dccb21`): nodes' address bits are recorded; live-ok and the matrix refuse a move across vendors or to fewer address bits; phys-bits is set to the cluster minimum only below 40; haCpu common on mixed vendors stops and starts. hrossen (all AMD, 48 bits): inventory gains only the new fields, no cpu line changes, live-ok answers as before |
-| ✅ #977 | snapshot-vm: restored snapshot of a running DB VM keeps a stale lock | M | M | **Closed 2026-11-25** (`6647a1f4b`): opt-in `snapshotMode: shutdown` takes the pre-update snapshot of a cleanly stopped guest; set on no module yet; not live-tested |
-| ✅ #978 | cluster:ha: adds failback 1 before it defers an unsafe move | L | H | **Closed 2026-11-25** (`1437096f0`): placement is decided before the HA add; failback 0 and no primary-preferring rule while a move is deferred; leftover migration snapshots reported, not deleted; HA stop/start wait out a move. Not live-tested (no safe deferred move on hrossen) |
-| ✅ #979 | auto-grow: a VM without SSH, such as HAOS, is never checked | L | L | **Closed 2026-11-25** (`2e972f5e1`): auto-grow falls back to the guest agent and the largest writable file system; warns once. Not live-tested (no VM without SSH on hrossen) |
-| ✅ #981 | module-manager resume fails when the guest is already running | L | L | **Closed 2026-11-25** (`2791c5e49`): starting a guest that already runs succeeds, so resume clears the marks; `86553b7e6` also accepts it when the cluster view lags a start made a moment ago (found in the live test). Proven on hrossen with deconz-test |
-| ✅ #972 | A guest that opts out of backup stays in the shared PBS job | L | M | **Closed 2026-11-24** (`ef7992e98`): `backup-manager reconcile` takes a disabled, opted-out or archived module out of the managed job (new `pbs-controller remove-from-job`), its backups kept; a vmid no module owns is reported, not removed; the backup module's update no longer re-adds a disabled guest. Proven on hrossen with deconz-test (out, 4 snapshots kept, back in) |
 
 ### G3.2 Identity & SSO wiring — Ease M · Risk L · released: 17 · open: 1
 
@@ -436,7 +421,7 @@ Every app wired to the identity provider the same way: OIDC for Nextcloud and fo
 |---|-------|:-:|:-:|------|
 | Roadmap#77 | A dmz module with an LDAP outpost can read the whole Authentik directory | M | M | **Opened 2026-11-22** (@AndreasJe, from his mail module): his module runs its own LDAP outpost (verbs on his fork); its lookup account lists every account and group, and the outpost token reaches the same by API. Options: a foundation LDAP outpost next to Authentik over LDAPS, or push the group's members and bind per user. Group-scoped search in Authentik is to verify. **Needs a decision** |
 
-### G3.3 App module fixes — Ease L · Risk L · released: 15 · done for 2.6: 1 · open: 9
+### G3.3 App module fixes — Ease L · Risk L · released: 16 · open: 9
 
 The known rough edges of the app modules, fixed and tested so they stay fixed: Nextcloud Talk end to end, Home Assistant (maintainer-owned fixes, locale from the site, OIDC staging), Nextcloud and euro-office, litellm consumers, windows-server, forgejo, in-guest backups and container stop timeouts.
 
@@ -451,7 +436,6 @@ The known rough edges of the app modules, fixed and tested so they stay fixed: N
 | Roadmap#13 | Nextcloud-hub revisited: Talk never worked end to end; races, retries and tests hid real failures | H | M | Talk stack and Nextcloud 35 on `main` (`c998ca5f`). Open: how @AndreasJe's branch lands, one `/etc/secrets` mode, rotating early OIDC secrets — until an off-network Talk call works |
 | Roadmap#14 | windows-server: `deploy-instances.sh` missing | L | L | **Verified open 2026-09-26** (low-risk sweep): the script does not exist; writing it is the work |
 | Roadmap#15 | In-guest backup timers: drop for PBS or say why they stay | L | L | **2026-10-14:** identity, coturn, euro-office, vaultwarden dropped (three had produced empty archives every night). **litellm and openwebui assigned to @ErikDaniel007** — openwebui's `restore.sh` reads `/var/backup` |
-| ✅ #980 | deconz: update cannot attach the USB stick from the controller VM | L | L | **Closed 2026-11-25** (`1f5e1fa3e`): the ConBee is attached through the VM's own node; quiet when already attached. Proven on hrossen with deconz-test |
 
 ### G3.4 AI stack maturity — Ease M · Risk M · released: 5 · open: 7
 
@@ -475,17 +459,14 @@ A first install that is easier to get through: a first node that can be run agai
 |---|-------|:-:|:-:|------|
 | Roadmap#78 | Install plan: say which modules need the operator, and what; restructure INSTALL.md | M | L | Opened 2026-11-19: every module shows "INSTALL.md has steps for you" (template heading); `afterInstall` in module JSON, new INSTALL.md layout |
 
-### G3.6 Update speed — Ease M · Risk M · done for 2.6: 3 · open: 2
+### G3.6 Update speed — Ease M · Risk M · released: 3 · open: 2
 
 A site update that spends its time on what changed: builds, restarts and re-applies only on change, modules side by side. Left for 2.7: a site cache and parallel guest builds, a cheaper foundation phase and pre-update test.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ #942 | update: NixOS builds only when needed, through a local cache and published systems | M | M | **Done 2026-11-27:** builds and reboots only on change; quiet update 54:00 → 13:42, a pin move 18:20 (24 guests built, no reboot). Cache, parallel builds, Attic → #995 |
-| ✅ #943 | update: restart and wait only on change, and settle modules in the background by dependency | H | M | **Done 2026-11-25:** restarts and re-applies only on change, apps four at a time by `dependsOn`, nodes side by side, provider locks. Quiet update 54:00 → 13:42 on hrossen |
 | Roadmap#79 | update: a site build cache (ncps), parallel guest builds, systems in Attic | M | M | **Opened 2026-11-27**, planned for 2.7, split from #942: a pin move costs ~4½ min over a quiet update. Cross-site publishing stays with #931 |
 | Roadmap#80 | update: foundation applies compare before writing; the pre-update test reused from the last update | M | M | **Opened 2026-11-27**, planned for 2.7: options 3 and 4 of `docs/plans/update-tests-and-foundation.md`; 4 changes what counts as a known failure, design note first |
-| ✅ #999 | identity test: a lost ssh reads as a consumer without OIDC config; known_hosts rewritten without a lock | L | M | **Closed 2026-11-28** (`65d2a7667`, `c0bc00df1`): the cause was litellm:models' test dropping the consumer's host key while identity:identity's test, run beside it, read over ssh. Service scripts now drop a key only when it changed; known_hosts writers take a lock and prune banner lines; `UpdateHostKeys no` for guests; a lost ssh reads "NOT verified". Proven on hrossen: known_hosts 0 banner lines (was 1743), `update karakeep` passed pre-update twice, the lock test passed in the unit's context |
 
 ---
 
@@ -493,7 +474,7 @@ A site update that spends its time on what changed: builds, restarts and re-appl
 
 Changes to live firewall and DNS behaviour on every installation. Restrictive defaults get harder to introduce the longer users rely on permissive ones, so they come early; every change shows its dry-run diff before `--apply`.
 
-### G2.1 Firewall exposure & rule order — Ease M · Risk H · released: 28 · done for 2.6: 5 · open: 6
+### G2.1 Firewall exposure & rule order — Ease M · Risk H · released: 33 · open: 6
 
 Tighter firewall defaults that keep what modules need: the gateway, GUI/SSH and anti-spoofing rules, pinholes that nothing shadows, IPv6 in every zone policy, a reviewed tier model and rule creation, a rules manager that reports overlaps, covered pinholes and rule order, IP blocklists from `site.json`, a module's egress narrower than its zone's, and CrowdSec's community list as an opt-in. The NetBird rules are low priority until the NetBird decision.
 
@@ -501,27 +482,18 @@ Tighter firewall defaults that keep what modules need: the gateway, GUI/SSH and 
 |---|-------|:-:|:-:|------|
 | Roadmap#1 | Persist the NetBird OPT1 pass rule | L | M | **Low priority this sprint (2026-10-12)**, pending the NetBird decision (*Decisions*). Land with #222 |
 | Roadmap#2 | NetBird → srv floating rule is fragile | L | M | **Low priority this sprint (2026-10-12)**, pending the NetBird decision. The #816 review found no code that creates NetBird rules |
-| ✅ #925 | IP blocklists from `site.json`: URL-table alias, blocked in and out | M | M | **Opened 2026-11-09** from #157: `ipBlocklists` (Spamhaus DROP as the example, empty by default) as an alias, a WAN inbound and zone outbound block; lists stay their publishers' |
 | Roadmap#3 | network:rules: `egressPolicy: restricted`, a module's egress below its zone's `access-to` | M | M | Worth building; the proposal needs four changes. Module egress (band 7) runs before the zone baseline (band 8), so the block must come with passes for the gateway's DNS, NTP, DHCP and ICMP. Slots may be shared because all rules are passes, so the block needs a reserved last position and a pass through `rule_overlap.py`. Traffic within a zone probably never reaches the firewall, so sites in one zone may still reach each other, and `to: hosting` in the same zone would have no effect: test that first. IPv4 and IPv6 both; an unresolved host alias makes the block fail open; a restricted NixOS guest loses its package source. From @AndreasJe (hosting) |
 | Roadmap#4 | CrowdSec community blocklist as an opt-in per site | L | L | **Opened 2026-11-09.** Off by default: enrolling sends each local ban (attacker IP, scenario, time) to CrowdSec SAS, and shared reputation can block CGNAT and VPN users. #925 covers known-bad networks without sharing |
 | Roadmap#72 | Do IDS and bans cover traffic arriving through a mail-relay satellite tunnel? | M | M | **Opened 2026-11-22** (@AndreasJe, from his mail module). **Answered 2026-11-22:** Suricata watches the WAN only (tunnel not inspected); CrowdSec's pf bans apply on every interface, the tunnel included; nothing bans on mail logins yet — next: module-supplied CrowdSec acquisitions (Postfix/Dovecot from Loki), like module alert rules |
 | Roadmap#73 | network:nat: two modules can forward the same WAN port without a warning | L | M | **Opened 2026-11-24** (from the #964 discussion): forwards are matched by module description only, so a second module on the same port and interface is added silently and never matches; also a natRule on 80/443 would take the WAN traffic from Caddy. Fix: refuse a held port at install/update naming its owner, refuse 80/443 on the WAN, and flag it in `module-manager validate`. Needed before a second mail server |
-| ✅ #975 | backup: an external PBS does not trust the site CA, so metrics fail | L | L | **Closed 2026-11-25** (`f5ab0c987`): a PBS TAPPaaS manages gets the site CA before its metric server is set; an external PBS is skipped with a message; the checks name an untrusted certificate. hrossen (PBS on a node): backup update and its logging:metrics check pass; a PBS on a separate machine not tested |
-| ✅ #971 | Site CA never reaches a container without SSH, so its journal client cannot push | L | L | **Closed 2026-11-24** (`ad28a7c61`): the site CAs go onto a container through its node before the journal client; proven on hrossen (vllm-amd trusts Loki's certificate) |
-| ✅ #984 | network:proxy test reports an attached access list as missing | L | L | **Closed 2026-11-26** (`cc57d2917`): the test finds the access list in a handler's flags wherever it stands (`[http1 acl:…]`); only the test was wrong, the route was restricted. Unit-tested; not live-tested |
-| ✅ #990 | network:rules: pinhole check reports MISSING when firewall read fails | L | M | **Closed 2026-11-26** (`6f94bd214`): a failed firewall read is reported with its cause and returns 2, never as MISSING; `rules-manager list-rules` reads the filter once instead of once per prefix; side-by-side service tests run at most four at a time (`TAPPAAS_TEST_JOBS`, 1–8). Unit-tested; not live-tested. The rules-manager part reaches a site with the next cicd update |
 
-### G2.2 DNS resolver robustness — Ease L · Risk M · released: 8 · done for 2.6: 4 · open: 1
+### G2.2 DNS resolver robustness — Ease L · Risk M · released: 12 · open: 1
 
 A resolver that holds up: a working Unbound restart, a written IPv6 stance, DNSSEC with split horizon, and DNS blocklists kept fresh, with one threat-only list on by default for new sites.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ #923 | DNS blocklists: refresh them daily, drop `atf`, skip an unknown list code | L | M | **Opened 2026-11-09** from #157: no cron refreshes the lists; OPNsense 26.7.8 drops `atf`, which our docs and tests use. Before sites move to 26.7. Guide rewritten here |
-| ✅ #924 | A threat-only DNS blocklist on by default for new sites | L | M | **Opened 2026-11-09** from #157: hagezi `hgz011` for home and guest zones on fresh installs; existing sites untouched. After #923 |
 | Roadmap#74 | Inside-only DNS records use Unbound's 1-hour default TTL | L | M | **Opened 2026-11-29** (@AndreasJe; a phone leaving the Wi-Fi keeps the inside address for up to an hour). **Analysed 2026-11-30:** OPNsense has a per-record `ttl`, but the Ansible host module cannot set it, so `add` must write it through the API. The patch must also bring existing records to the TTL, plus the AAAA records and the per-name records that replaced the wildcard. Andreas offers the patch; NAT reflection for mail and public IPv6 noted as later steps |
-| ✅ #974 | The published-name check misses the zone's nameservers below a sub-domain | L | M | **Closed 2026-11-24** (`d9e8750b8`, `acad09230`), live on hrossen: `public_a_record` and `network-manager split-horizon-target` ask the zone's authoritative servers first, found by walking up the labels, so a public resolver's negative cache no longer rolls back a new name's first update; lazysite's test accepts the gate's redirect |
-| ✅ #964 | A non-HTTP service cannot be reached by its public name from inside a wildcard site | M | M | **Closed 2026-11-24** (`7a722e610`..`f041fed55`), live on hrossen: no `*` record any more; every published name gets its own inside record and everything else is answered by public DNS, so TXT/MX/SOA and DNS-01 work inside. `unbound-manager retire-wildcard` migrates a site with no gap (proven on a scratch subdomain); `network:nat` `natDomain` points a non-HTTP module's name at its VM. Several mail servers per site: a later design |
 
 ---
 
@@ -532,10 +504,94 @@ someone deciding whether to upgrade. The release-train boundary turns it into th
 summary (`release/roadmap-cut.py`) and leaves this block empty again.
 
 <!-- next-release summary -->
-Site updates now spend their time on what changed: a guest is rebuilt only when its inputs change and rebooted only for a new kernel, services restart and dependencies re-apply only on change, and modules update four at a time — a quiet update of a 37-module site takes about 14 minutes instead of 54, one that moves the nixpkgs pin about 18. Inside DNS no longer answers every name under a wildcard domain with the proxy: each published name has its own record and everything else comes from public DNS, so mail and other non-HTTP services work by their public name from inside, and SPF/DKIM/DNS-01 lookups work on site VMs. Containers without SSH now get the site CAs, so their logs reach Loki. A guest whose backup is turned off now leaves the PBS backup job at the next reconcile, keeping its backups. Live moves now check CPU vendor and address width; a guest started outside the platform can be resumed; a module can mark its backup as off on purpose; suspended modules no longer raise host-silent alerts or failed probes. Two modules may now share a field such as `devices`, and switch-manager reads large UniFi sites. A firewall that answers slowly no longer shows up as missing pinholes after an update.
+
 <!-- /next-release summary -->
 
-## Release 2.5 — staging 2026-11-24 · production at the next boundary
+## Release 2.6 — staging 2026-12-04 · production at the next boundary
+
+Tag `v2.6`, cut into staging 2026-12-04 by a release-train boundary.
+
+Site updates now spend their time on what changed: a guest is rebuilt only when its inputs change and rebooted only for a new kernel, services restart and dependencies re-apply only on change, and modules update four at a time — a quiet update of a 37-module site takes about 14 minutes instead of 54, one that moves the nixpkgs pin about 18. Inside DNS no longer answers every name under a wildcard domain with the proxy: each published name has its own record and everything else comes from public DNS, so mail and other non-HTTP services work by their public name from inside, and SPF/DKIM/DNS-01 lookups work on site VMs. Containers without SSH now get the site CAs, so their logs reach Loki. A guest whose backup is turned off now leaves the PBS backup job at the next reconcile, keeping its backups. Live moves now check CPU vendor and address width; a guest started outside the platform can be resumed; a module can mark its backup as off on purpose; suspended modules no longer raise host-silent alerts or failed probes. Two modules may now share a field such as `devices`, and switch-manager reads large UniFi sites. A firewall that answers slowly no longer shows up as missing pinholes after an update.
+
+The rows below are what it carried, by the wave and group they came from.
+
+### Wave 2 — network behaviour hardening
+
+#### G2.1 Firewall exposure & rule order — Ease M · Risk H
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #925 | IP blocklists from `site.json`: URL-table alias, blocked in and out | M | M | **Opened 2026-11-09** from #157: `ipBlocklists` (Spamhaus DROP as the example, empty by default) as an alias, a WAN inbound and zone outbound block; lists stay their publishers' |
+| ✅ #975 | backup: an external PBS does not trust the site CA, so metrics fail | L | L | **Closed 2026-11-25** (`f5ab0c987`): a PBS TAPPaaS manages gets the site CA before its metric server is set; an external PBS is skipped with a message; the checks name an untrusted certificate. hrossen (PBS on a node): backup update and its logging:metrics check pass; a PBS on a separate machine not tested |
+| ✅ #971 | Site CA never reaches a container without SSH, so its journal client cannot push | L | L | **Closed 2026-11-24** (`ad28a7c61`): the site CAs go onto a container through its node before the journal client; proven on hrossen (vllm-amd trusts Loki's certificate) |
+| ✅ #984 | network:proxy test reports an attached access list as missing | L | L | **Closed 2026-11-26** (`cc57d2917`): the test finds the access list in a handler's flags wherever it stands (`[http1 acl:…]`); only the test was wrong, the route was restricted. Unit-tested; not live-tested |
+| ✅ #990 | network:rules: pinhole check reports MISSING when firewall read fails | L | M | **Closed 2026-11-26** (`6f94bd214`): a failed firewall read is reported with its cause and returns 2, never as MISSING; `rules-manager list-rules` reads the filter once instead of once per prefix; side-by-side service tests run at most four at a time (`TAPPAAS_TEST_JOBS`, 1–8). Unit-tested; not live-tested. The rules-manager part reaches a site with the next cicd update |
+
+#### G2.2 DNS resolver robustness — Ease L · Risk M
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #923 | DNS blocklists: refresh them daily, drop `atf`, skip an unknown list code | L | M | **Opened 2026-11-09** from #157: no cron refreshes the lists; OPNsense 26.7.8 drops `atf`, which our docs and tests use. Before sites move to 26.7. Guide rewritten here |
+| ✅ #924 | A threat-only DNS blocklist on by default for new sites | L | M | **Opened 2026-11-09** from #157: hagezi `hgz011` for home and guest zones on fresh installs; existing sites untouched. After #923 |
+| ✅ #974 | The published-name check misses the zone's nameservers below a sub-domain | L | M | **Closed 2026-11-24** (`d9e8750b8`, `acad09230`), live on hrossen: `public_a_record` and `network-manager split-horizon-target` ask the zone's authoritative servers first, found by walking up the labels, so a public resolver's negative cache no longer rolls back a new name's first update; lazysite's test accepts the gate's redirect |
+| ✅ #964 | A non-HTTP service cannot be reached by its public name from inside a wildcard site | M | M | **Closed 2026-11-24** (`7a722e610`..`f041fed55`), live on hrossen: no `*` record any more; every published name gets its own inside record and everything else is answered by public DNS, so TXT/MX/SOA and DNS-01 work inside. `unbound-manager retire-wildcard` migrates a site with no gap (proven on a scratch subdomain); `network:nat` `natDomain` points a non-HTTP module's name at its VM. Several mail servers per site: a later design |
+
+### Wave 3 — stability & correctness
+
+#### G3.1 cluster:vm lifecycle & capacity — Ease L · Risk M
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #998 | Full disk during the nightly update empties module configs, and the update then deletes their services | M | H | **Closed 2026-11-28** (`2bccfb5e8`): config and baseline writes are staged beside the file and checked before the rename, so a failed write replaces nothing; an empty config is refused instead of read as "no dependencies"; no module update below 256 MiB free; a config that lost all of several dependencies rolls back instead of deleting them. Real ENOSPC proven on Linux; not live-tested |
+| ✅ #976 | live-ok: approves an Intel to AMD live move that crashes a Linux guest | M | H | **Closed 2026-11-25** (`261dccb21`): nodes' address bits are recorded; live-ok and the matrix refuse a move across vendors or to fewer address bits; phys-bits is set to the cluster minimum only below 40; haCpu common on mixed vendors stops and starts. hrossen (all AMD, 48 bits): inventory gains only the new fields, no cpu line changes, live-ok answers as before |
+| ✅ #977 | snapshot-vm: restored snapshot of a running DB VM keeps a stale lock | M | M | **Closed 2026-11-25** (`6647a1f4b`): opt-in `snapshotMode: shutdown` takes the pre-update snapshot of a cleanly stopped guest; set on no module yet; not live-tested |
+| ✅ #978 | cluster:ha: adds failback 1 before it defers an unsafe move | L | H | **Closed 2026-11-25** (`1437096f0`): placement is decided before the HA add; failback 0 and no primary-preferring rule while a move is deferred; leftover migration snapshots reported, not deleted; HA stop/start wait out a move. Not live-tested (no safe deferred move on hrossen) |
+| ✅ #979 | auto-grow: a VM without SSH, such as HAOS, is never checked | L | L | **Closed 2026-11-25** (`2e972f5e1`): auto-grow falls back to the guest agent and the largest writable file system; warns once. Not live-tested (no VM without SSH on hrossen) |
+| ✅ #981 | module-manager resume fails when the guest is already running | L | L | **Closed 2026-11-25** (`2791c5e49`): starting a guest that already runs succeeds, so resume clears the marks; `86553b7e6` also accepts it when the cluster view lags a start made a moment ago (found in the live test). Proven on hrossen with deconz-test |
+| ✅ #972 | A guest that opts out of backup stays in the shared PBS job | L | M | **Closed 2026-11-24** (`ef7992e98`): `backup-manager reconcile` takes a disabled, opted-out or archived module out of the managed job (new `pbs-controller remove-from-job`), its backups kept; a vmid no module owns is reported, not removed; the backup module's update no longer re-adds a disabled guest. Proven on hrossen with deconz-test (out, 4 snapshots kept, back in) |
+
+#### G3.3 App module fixes — Ease L · Risk L
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #980 | deconz: update cannot attach the USB stick from the controller VM | L | L | **Closed 2026-11-25** (`1f5e1fa3e`): the ConBee is attached through the VM's own node; quiet when already attached. Proven on hrossen with deconz-test |
+
+#### G3.6 Update speed — Ease M · Risk M
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #942 | update: NixOS builds only when needed, through a local cache and published systems | M | M | **Done 2026-11-27:** builds and reboots only on change; quiet update 54:00 → 13:42, a pin move 18:20 (24 guests built, no reboot). Cache, parallel builds, Attic → #995 |
+| ✅ #943 | update: restart and wait only on change, and settle modules in the background by dependency | H | M | **Done 2026-11-25:** restarts and re-applies only on change, apps four at a time by `dependsOn`, nodes side by side, provider locks. Quiet update 54:00 → 13:42 on hrossen |
+| ✅ #999 | identity test: a lost ssh reads as a consumer without OIDC config; known_hosts rewritten without a lock | L | M | **Closed 2026-11-28** (`65d2a7667`, `c0bc00df1`): the cause was litellm:models' test dropping the consumer's host key while identity:identity's test, run beside it, read over ssh. Service scripts now drop a key only when it changed; known_hosts writers take a lock and prune banner lines; `UpdateHostKeys no` for guests; a lost ssh reads "NOT verified". Proven on hrossen: known_hosts 0 banner lines (was 1743), `update karakeep` passed pre-update twice, the lock test passed in the unit's context |
+
+### Wave 5 — enterprise scale and tests
+
+#### G5.1 Satellite & off-site — Ease H · Risk M
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #762 | satellite: build the `sshPort` SSH passthrough to `tappaas-cicd` (ADR-010 §4.4.2) | M | L | Designed in ADR-010, never built: a TCP relay satellite `:sshPort` → tunnel → mothership `:22` for sites with no public inbound address. Decide how to limit it; live test needs #671 |
+
+### Wave 6 — site fabric and user experience
+
+#### G6.1 Switching fabric, WAN, ISP & site operations — Ease H · Risk H
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #883 | A debug bundle for support: the log and an anonymized `~/config`, attached to the failure mail | M | L | **Opened 2026-10-26.** PII removed from the configs; the mail suggests forwarding it to a support address. First trigger: a failed update |
+| ✅ #982 | health: a module that is not backed up on purpose is reported critical | L | L | **Closed 2026-11-25** (`9c1cd096a`): `backup-manager modify --enabled false --reason …`; with a reason health passes it as "not backed up on purpose". Proven on hrossen with deconz-test |
+| ✅ #983 | health: a suspended module still counts in HostSilent, probes, DNS targets and CVE scans | M | L | **Closed 2026-11-25** (`e534029ba`): suspended modules leave HostSilent, the route probes and the CVE scan; suspend/resume re-apply the alert rules. Alert rules proven on hrossen against a config copy; dns-no-target is not caused by suspension |
+| ✅ #986 | switch-manager interrogate fails: jq argument list too long | L | L | **Closed 2026-11-26** (`bf8f774b3`): the controller's state reaches jq as a file, not one argument (128 KiB cap). Unit test with a 1.2 MiB state; not live-tested (no UniFi controller on hrossen) |
+| ✅ #1001 | mikrotik: Ansible logs every task call into the update journal | L | L | **Closed 2026-11-28** (Community `7b5a506`): the playbooks run with `ANSIBLE_NO_TARGET_SYSLOG`, so a module's task calls no longer reach the journal; failures still come back in the run's output. Proven on hrossen: `update mikrotik` and a switch read wrote 0 "Invoked with" lines (the nightly had 56), and a read of an unreachable address still reported its timeout |
+
+#### G6.3 Data model — Ease M · Risk M
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #985 | compose-fields: the same field in two modules fails the compose | L | M | **Closed 2026-11-26** (`0120c2590`): two modules may define the same field when only example and description differ (Community `devices` in sonos and reolink); a real clash still fails and names the field and both files, and the schema-cache warning prints that reason. Proven against Community main offline |
+| ✅ #1000 | CMDB: change reports and route reports refused when two instances share a service name | M | M | **Closed 2026-11-28** (`fd7ba9ea0`, `12a437a6d`, `c2e8dcb0c`, `5ae3e61bd`): change reports merge by ref and name only the verb's own instances; a refusal names the store's first problem; the store resolves `{class, name, onNode}` and network-manager refers to the service on the route instance's node. Proven on hrossen: no serves refusals after cmdb-refresh, each forgejo route serves its own instance's services, forgejo and forgejo-tappaas updated side by side with no refusal, the three `forgejo-tappaas:*` placeholders retired |
+
+## Release 2.5 — staging 2026-11-24 · production 2026-12-04
 
 Tag `v2.5`, cut into staging 2026-11-24 by a release-train boundary.
 
