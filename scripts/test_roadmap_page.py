@@ -88,6 +88,8 @@ def main():
           page.count("https://forgejo.tappaas.org/TAPPaaS/Roadmap/issues/3") >= 2)
     check("the published copy says so", "roadmap/ROADMAP.public.md in this repository" in page
           and "public roadmap list" in page and "ROADMAP.md in TAPPaaS/TAPPaaS" not in page)
+    check("a release card links to its tag's page, which Codeberg has (it has no release pages)",
+          '/src/tag/v' in page and '/releases/tag/' not in page, page)
     waves, releases = rp.parse(SAMPLE)
     check("every row is read, whatever it cites", len(waves[0]["groups"][0]["issues"]) == 3
           and releases[0]["groups"][0]["issues"][0]["num"] == "900")

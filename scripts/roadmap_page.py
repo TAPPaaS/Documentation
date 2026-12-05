@@ -256,7 +256,7 @@ def build(text, published=False):
     for r in releases:
         version = r["version"]
         tagname = "v" + version
-        tag = '<a class="tap-rm__tag" href="{}/releases/tag/{}">{}</a>'.format(FORGE_REPO, tagname, tagname)
+        tag = '<a class="tap-rm__tag" href="{}/src/tag/{}">{}</a>'.format(FORGE_REPO, tagname, tagname)
         if "production" in r["when"] and not re.search(r"production \d{4}-", r["when"]):
             tag += ' <span class="tap-rm__tag">in staging</span>'
         summary = r["prose"]
