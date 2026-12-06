@@ -382,6 +382,18 @@ def plain_text(md):
 
 # ---------------------------------------------------------------- main
 
+def section_aliases(pages):
+    """A section's address without its trailing slash (/install) answers 301 to /install/."""
+    return {"/" + rel[: -len("/index.md")]: "/" + rel[: -len("index.md")]
+            for rel in sorted(pages) if rel.endswith("/index.md")}
+
+
+def write_aliases(out_dir, pages):
+    # lazysite answers a path that is no page from lazysite/aliases.json.
+    with open(os.path.join(out_dir, "lazysite", "aliases.json"), "w", encoding="utf-8") as fh:
+        json.dump(section_aliases(pages), fh, indent=1, sort_keys=True)
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -463,6 +475,7 @@ def main():
     for fn in os.listdir(os.path.join(LAYOUT_SRC, "assets")):
         src = os.path.join(LAYOUT_SRC, "assets", fn)
         (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, os.path.join(adir, fn))
+    write_aliases(out_dir, pages)
 
     print(json.dumps(STATS, indent=1))
     if UNRESOLVED:
