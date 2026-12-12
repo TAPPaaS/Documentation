@@ -1,70 +1,48 @@
 # TAPPaaS Roadmap
 
-What we are building, in the order we build it, and what each release has delivered. The open
-work is at the top; the further down you read, the more of it has already shipped. The bottom of
-this file is the first release.
+What we are building next, in the order we build it, and what each release has delivered. The open
+work is at the top; the releases follow, newest first.
 
-The current plan is **security and stability**: order the backlog so that the changes that break
-or migrate an existing installation land first, while there are still few installations and few
-community modules depending on today's names, schemas and layouts. It is built in **waves** — make
-upgrades safe (0), make the breaking changes (1), harden the network (2), stability (3), new
-capabilities (4) — each made of **groups** of related issues. Two waves stand beside that order:
-**enterprise scale and tests (5)** — placement and resources beyond one node, and tests and
-sign-offs on real systems, kept apart from development and fixes — **site fabric and user
-experience (6)**, the switching fabric designed together with the physical view of the UI — and
-**enhance the stacks (7)**: new modules and significant upgrades — and **hosting and community
-modules (8)**: many instances of one module, modules from outside TAPPaaS, and a first install from
-anywhere.
+The plan is made in **waves of two weeks**: one wave is one sprint between two release-train
+boundaries, with one theme and about 12–15 rows. Five waves are planned ahead; everything else
+waits in **Future**, sorted by theme. At each boundary the first wave closes — what is left of it
+moves to the next wave or back to Future — the other waves move up by one, and a new fifth wave is
+filled from Future. New bugs land in the current wave when they are urgent, otherwise in triage,
+and from there in a wave or in Future at the next boundary.
 
-This file replaces the security & stability plan (2026-10-06) — kept, closed, as
-[docs/plans/security-and-stability-plan.md](docs/plans/security-and-stability-plan.md) — which was compiled
-on 2026-09-14 from the forge milestones *Release 2.0: Build out Stacks*, *Release 2.0
-Documentation*, *Release 2.1: Security and stability release* and *Future Work*. The forge
-milestone keeps its old name. Which version reached which channel on which day is in
-[RELEASES.md](RELEASES.md); this file says what each version carried.
+Which version reached which channel on which day is in [RELEASES.md](RELEASES.md); this file says
+what each version carried.
 
 ## How to read it
 
 From the top:
 
 1. **Planning items still open** — decisions, gates and ADRs the waves wait on.
-2. **Parked** — known work deliberately not planned, each with what would bring it back.
-3. **The waves, latest first** — Wave 8 down to Wave 0, each group with its open issues.
-4. **Next release** — what the next release will deliver, kept current as work lands.
-5. **The releases, newest first** — what shipped, grouped by the wave and group it came from.
+2. **The waves, in order** — Wave 1 is the sprint under way, Wave 5 the last one planned.
+3. **Future** — the rest, by theme.
+4. **Parked** — known work deliberately not planned, each with what would bring it back.
+5. **Next release** — what the next release will deliver, kept current as work lands.
+6. **The releases, newest first** — what shipped. The releases cut before the recast
+   (2026-12-12) are grouped by the old waves and groups they came from.
 
 Markers:
 
-- **✅** in front of a row means done: the issue is closed on the forge, or the question in the
-  row is answered. A ✅ row still in a wave is done on `main` and ships with the **next release**.
-- A group heading says where its rows are: `released: 8 · done for 2.2: 1 · open: 3` — *released*
-  counts every release; the release sections say which one carried what. A
-  group, or a whole wave, that a release carried completely is no longer listed above the
-  releases — it lives only in the section of the release that carried it.
-- A row with no tick is still to do. Planning the next step is reading down a wave and stopping at
+- **✅** in front of a row means done: the issue is closed on the forge. A ✅ row still in a wave
+  is done on `main` and ships with the **next release**.
+- A heading says where its rows are: `done for 2.8: 3 · open: 12`.
+- A row with no tick is still to do. Planning the next step is reading down Wave 1 and stopping at
   the first unticked line.
-- A group opens with **what it is for and what it still intends to do**, in at most three lines.
-  How it got there — status logs, measurements, decisions on the way — is on the issues and in
-  git; the full group text as it was is [ROADMAP.md at `a23ca653`](https://codeberg.org/TAPPaaS/TAPPaaS/src/commit/a23ca653d20996314f473beee1e9b07db8b3304c/ROADMAP.md).
-- An issue's note is **at most two lines** (200 characters): its status, the date, the commit and the
-  one fact that matters. The detail — investigation, decision, how it was proven — belongs on the
-  issue. Notes were cut to this on 2026-10-06; the full text as it was is
-  [ROADMAP.md at `a6f7074f`](https://codeberg.org/TAPPaaS/TAPPaaS/src/commit/a6f7074f778fb2877b1c22026301327a8ae9ff3a/ROADMAP.md) and the closed
-  [plan](docs/plans/security-and-stability-plan.md).
+- An issue's note is **at most two lines** (200 characters): its status, the date, the commit and
+  the one fact that matters. The detail belongs on the issue.
 
-**When a release is cut**, the release-train boundary does it — `release/roadmap-cut.py`, run just
-before `main` is promoted to staging, so the new version's tag already holds its own roadmap.
-Every ✅ row in a wave or in Future Work moves into a new `## Release <version>` section, under the
-same wave and group heading; the group counts are updated; a group or wave with nothing left leaves
-the waves, *At a glance* included; and **`## Next release` becomes the release's summary** — keep it
-current as work lands, since nobody edits ROADMAP.md during a boundary. ([ADR-028](docs/ADR/ADR-028%20-%20Release%20Cadence%20and%20Patching.md) D13)
+**When a release is cut**, the release-train boundary does it: every ✅ row moves into a new
+`## Release <version>` section, under its wave or Future group, and **`## Next release` becomes the
+release's summary** — keep it current as work lands. ([ADR-028](docs/ADR/ADR-028%20-%20Release%20Cadence%20and%20Patching.md) D13)
 
 ### The scores
 
 Every issue and every group has two scores, each **L**ow, **M**edium or **H**igh. A group's **Risk
-is its riskiest item**, not an average. **Wave** follows from the risk: Wave 1 holds the high-risk
-changes that rename, re-schema or rebuild; the things that make them survivable go before it
-(Wave 0).
+is its riskiest item**, not an average.
 
 **Ease** — how much work it is to build. *Low is easy, High is complicated.*
 
@@ -103,32 +81,26 @@ release is fixed forward.
 
 ## At a glance
 
-Per group: its scores, and where its rows are. *released* = shipped in a release (the release sections say which); *done for 2.8* = done on `main`, ships at the next boundary; *open* = still to do.
+Per wave and Future group: *done for 2.8* = done on `main`, ships at the next boundary; *open* = still to do.
 
-| Wave | Group | Ease | Risk | released | done for 2.8 | open |
-|------|-------|:-:|:-:|---:|---:|---:|
-| 8 | G8.1 Containers as modules | H | M | – | – | 3 |
-| 8 | G8.2 Module contract for many instances | M | M | 2 | – | 5 |
-| 8 | G8.3 Install from anywhere | M | L | – | – | 3 |
-| 7 | G7.1 DevOps stack | H | M | 6 | – | 5 |
-| 7 | G7.2 New and reworked app modules | H | M | 4 | – | 1 |
-| 6 | G6.1 Switching fabric, WAN, ISP & site operations | H | H | 24 | – | 14 |
-| 6 | G6.2 User interface & physical view | H | L | 10 | – | 2 |
-| 6 | G6.3 Data model | M | M | 11 | – | 2 |
-| 5 | G5.1 Satellite & off-site | H | M | 11 | – | 5 |
-| 5 | G5.2 Test coverage & conventions | H | L | 3 | – | 3 |
-| 5 | G5.3 Enterprise scale | H | M | – | – | 3 |
-| 4 | G4.4 Storage & physical devices | H | L | 5 | – | 3 |
-| 4 | G4.5 Governance, CI & sign-offs | M | L | 7 | – | 2 |
-| 4 | G4.6 Backup operations & buddy health | M | M | 8 | – | 4 |
-| 3 | G3.1 cluster:vm lifecycle & capacity | L | M | 44 | – | 3 |
-| 3 | G3.2 Identity & SSO wiring | M | L | 17 | – | 1 |
-| 3 | G3.3 App module fixes | L | L | 16 | – | 9 |
-| 3 | G3.4 AI stack maturity | M | M | 8 | – | 4 |
-| 3 | G3.5 Installer UX | L | L | 3 | – | 1 |
-| 3 | G3.6 Update speed | M | M | 3 | – | 2 |
-| 2 | G2.1 Firewall exposure & rule order | M | H | 33 | – | 6 |
-| 2 | G2.2 DNS resolver robustness | L | M | 12 | – | 1 |
+| Wave | Theme | done for 2.8 | open |
+|------|-------|---:|---:|
+| 1 | finish and fix (14–27 Dec) | – | 20 |
+| 2 | access and identity (28 Dec – 10 Jan) | – | 11 |
+| 3 | updates, backup and disks (11–24 Jan) | – | 12 |
+| 4 | network fabric (25 Jan – 7 Feb) | – | 13 |
+| 5 | modules and AI (8–21 Feb) | – | 15 |
+| Future | Security foundations | – | 1 |
+| Future | Data model and architecture ADRs | – | 11 |
+| Future | Satellite and off-site | – | 6 |
+| Future | Containers and scale | – | 5 |
+| Future | Install from anywhere | – | 5 |
+| Future | DevOps stack | – | 7 |
+| Future | Storage | – | 2 |
+| Future | Network extras | – | 2 |
+| Future | Console | – | 1 |
+| Future | Tests and governance | – | 6 |
+| old G4.6 | Backup operations & buddy health | 1 | – |
 
 ## Planning items still open
 
@@ -147,49 +119,280 @@ met gates are recorded in the releases that carried their waves.
 
 | Wave · group | Still open |
 |--------------|------------|
-| 1 · G1.6 | (private) RFC outcome; a *Secrets management* ADR only once (private) comes back from Future Work |
-| 2 | Entry: ADR-014 amended for the `all` sentinel (#375, built), `serves` as an array (#576), anti-spoofing always on (#159, built) and mDNS in zones.json (#257); ADR-021 amended for DNSSEC with split horizon (#263); `site.json` `ipv6` (#149) — the IPv6 stance is its own ADR (#26). Exit: a lockout check on each site — mgmt and the admin VPN reach 8443 and 22, other zones do not; done on hrossen 2026-10-02. NetBird only if the NetBird decision keeps it server-side |
-| 3 | Met 2026-10-13: ADR-019 Accepted (v1.0), verified by `cluster/test.sh --deep` — live migrate to the HANode and back. Open from it: HA's automatic failback to a node with an older CPU (#827) |
-| 4 | ADR-023 Accepted and built (#642, #643, #656; done 2026-10-15); ADR-015 Draft → Accepted (#486); ADR-011 Proposed → Accepted (#143 built); ADR-010 P7 sign-off (#406); ADR-008 amended (#236); ADR-019 amended for the bonded lan uplink (#40) and the migrate verb (#429); ADR-007e amended for logging v2 (#165), or a new ADR if Zabbix is chosen; ADR-029 Proposed → Accepted (#772); #154 closed or kept; #430 decided before #170 |
+| ✅ 1 · G1.6 (#1030) | (private) RFC outcome; a *Secrets management* ADR only once (private) comes back from Future Work |
+| ✅ 2 (#1031) | Entry: ADR-014 amended for the `all` sentinel (#375, built), `serves` as an array (#576), anti-spoofing always on (#159, built) and mDNS in zones.json (#257); ADR-021 amended for DNSSEC with split horizon (#263); `site.json` `ipv6` (#149) — the IPv6 stance is its own ADR (#26). Exit: a lockout check on each site — mgmt and the admin VPN reach 8443 and 22, other zones do not; done on hrossen 2026-10-02. NetBird only if the NetBird decision keeps it server-side |
+| ✅ 3 (#1032) | Met 2026-10-13: ADR-019 Accepted (v1.0), verified by `cluster/test.sh --deep` — live migrate to the HANode and back. Open from it: HA's automatic failback to a node with an older CPU (#827) |
+| ✅ 4 (#1033) | ADR-023 Accepted and built (#642, #643, #656; done 2026-10-15); ADR-015 Draft → Accepted (#486); ADR-011 Proposed → Accepted (#143 built); ADR-010 P7 sign-off (#406); ADR-008 amended (#236); ADR-019 amended for the bonded lan uplink (#40) and the migrate verb (#429); ADR-007e amended for logging v2 (#165), or a new ADR if Zabbix is chosen; ADR-029 Proposed → Accepted (#772); #154 closed or kept; #430 decided before #170 |
 
 ### ADRs still to write
 
 | ADR | Covers | Gates |
 |-----|--------|-------|
-| Controller pattern for app modules | #430 → ADR-035 (Proposed v0.8; P1–P3 live on hrossen 2026-10-20, P4 built (#847, live test pending hardware); P5 = #170): controllers and managers live in modules, registered by module-manager; then #731 (P3), #847 (P4), #170 (P5) | G1.7, then G6.1 |
-| Composite modules | #761: `cluster`, `kubernetes`, and modules that only provide artefacts (`templates`) — a `kind` for them; with @ErikDaniel007 | G3.1 |
-| Control-plane extension | #675 | — |
-| Secrets management | (private) (in Future Work since 2026-10-02): one secrets-access helper every module uses instead of reading `/etc/secrets`, OpenBao behind it later | G1.6, when (private) returns |
-| VMID convention | #294 — only if it is adopted | Future Work |
-| Legal/processor | #359 | Wave 4 |
-| IPv6 | #26 — [ADR-030](docs/ADR/ADR-030%20-%20IPv6.md) **Accepted v1.0 2026-10-13**: built and on `main`; inbound verified from a phone over IPv6 via the public AAAA. Remaining outside it: public DNS that follows a dynamic WAN (#383). **2026-11-05:** `site-manager site modify --wanIpv6Mode static …` sets the static WAN the schema had (`4b94257c`); hrossen moved to its ISP's static allocation (WAN `::2`, a routed `/48`) after a firewall restart cost the dynamic address and prefix; its public AAAA records point at `::2` since 2026-11-06 | #26 closable |
-| Locations and placement | [ADR-036](docs/ADR/ADR-036%20-%20Locations%20and%20Placement.md) **Accepted, built 2026-10-23** (#869–#873, migrations 0019–0022): site-manager owns locations with a primary one, every device names its location, rack-manager becomes position-manager owning every placement, the nodes are `pvehost` machines and `site.hardware.nodes` goes; steps #869–#873 | G6.3 |
-| Asset lifecycle and CMDB | #906 — [ADR-040](docs/ADR/ADR-040%20-%20Asset%20Lifecycle%20and%20CMDB.md) **Accepted v1.0 2026-10-29**, mostly built and live-tested on hrossen ([plan](docs/plans/adr-040-live-test-plan.md)); alerts carry no CI id yet (its implementation plan step 5): the IT4IT 3.0.1 Digital Product Backbone end to end, checked against the standard; resources (assets) beside the CIs with two lifecycles; the actual state as a CMDB kept by cmdb-controller and fed by every manager; physical assets with a lifecycle of their own as one kind of CI | G6.3 |
-| Scaled deployment sizes | #917 — [ADR-044](docs/ADR/ADR-044%20-%20Scaled%20Deployment%20Sizes.md) **Accepted v1.0 2026-11-06**, built and live on hrossen, and the 32 GB install at small passed 2026-11-06: a site and each environment are small, medium or large, and a module's small/large values size its guest | #917 closed |
-| Resource allocation | #907: pools consumed by allocations — RAM, CPU, storage, addresses, VLANs — with limits and breach; builds on ADR-040's `pool` class | G3.1 |
-| Health in the CMDB | [ADR-041](docs/ADR/ADR-041%20-%20Health%20in%20the%20CMDB%2C%20Root%20Cause%20and%20the%20Health%20View.md) **Accepted v1.4 2026-10-31** (every open question decided), built and live-tested on hrossen ([plan](docs/plans/adr-041-live-test-plan.md)): conditions on every CMDB object, health-manager split into assess and emit, root cause derived along relations, a Health view in the console; #908 | G6.2, G6.3 |
-| Security monitoring (SIEM) | ✅ #843 (closed 2026-11-18) — [ADR-050](docs/ADR/ADR-050%20-%20Security%20Monitoring.md) **Accepted, v1.3 2026-11-18: layer 1 (P0–P4) built** and live-tested on hrossen, at medium and large, off at small; `debianhost` audit moved to #934; the Wazuh module is future work | G6.1 |
-| Disk encryption at rest | (private) — [ADR-051](docs/ADR/ADR-051%20-%20Disk%20Encryption%20at%20Rest.md) (Proposed v0.7, 2026-11-14): LUKS2 under ZFS on the nodes, a setting per site, node and pool, off at small; a volume opens by TPM alone, TPM plus an alternative key (tappaas-cicd or a LAN device), or the recovery key by hand (escrow and key backup); disk keys apart from backup keys | G1.6 |
-| Disks as assets | [ADR-042](docs/ADR/ADR-042%20-%20Disks%20as%20Assets%20and%20CIs.md) **Accepted v1.0 2026-10-31** (ADR-040 O4): a disk is an asset identified by its serial, placed in a bay of a server, with a `disk` CI built on by the pools; implementation steps 1–4 built (metamodel, site-manager, health, console); step 5, `disk adopt` and a sweep on the test system, not yet recorded | G6.3 |
-| Site certificates | [ADR-043](docs/ADR/ADR-043%20-%20Site%20Certificates.md) **Accepted — implemented v1.0 2026-11-06**: one internal CA per site for `<module>.<zone>.internal`, one more per domain tree without public certificates; `ca-manager` owns every certificate and the DNS providers. Steps 1–6 built (progress 2026-11-03), proven on lab2; on hrossen the internal CA, logging's and the firewall's syslog certificates are live. Still to verify: step 7 (a fresh lab2), a real DNS provider, O1–O3, O5 | (private), (private), #771 |
-| Install | #403, #377 — [ADR-037](docs/ADR/ADR-037%20-%20Install.md) **Accepted v1.2 2026-10-27**: ZFS on the boot disk by default, a module's `storage` a preference with the boot pool last (P1, live on the spare machine as a mirrored tappaas4); adding a node is two verbs — `node add` stands it up (joined, patched, rebooted), `node storage add` gives it pools; boot disks by size, model or serial, the MAC learned from the switch port, the console's Add node wizard (D4, P4a–P4d built, not yet run in a real node add); a hosted server on one IP (P2); the bootstrap ends at the console (P3). Next: Stage 2 on the spare machine, then P2 | G3.1, G3.5 |
-| User interface | #844 — [ADR-034](docs/ADR/ADR-034%20-%20TAPPaaS%20User%20Interface.md) **Accepted v1.0 2026-10-18**, built: the console at `console.<domain>` | #844 closed |
-| Service exposure | #845 — [ADR-032](docs/ADR/ADR-032%20-%20Service%20Exposure.md) **Accepted v1.0, built** (2026-10-17): the gate authenticates machine callers (service accounts, client-credentials JWT); a module without `network:proxy` is unpublished by design, in the DMZ when it runs third-party code without user data (ADR-021 R1 amended); Jellyfin published without the gate for friends and family, hardened. all phases built (P0–P4); rate limiting is #851 | #845 closed |
-| Component declarations | #899 — [ADR-038](docs/ADR/ADR-038%20-%20Component%20Declarations.md) (Proposed v0.4, on hold for the manager/controller redesign; amends ADR-035 D11): a controller's or manager's own `<name>.json` (or a module's `declarations.json`) validated by `module-manager` against a JSON Schema subset, a copy per instance in `config/declarations/`, changed by `module-manager declaration set` under its change class, shown in the console. The module JSON stays the platform's | G4.6 |
-| Module alerting | #904 — [ADR-039](docs/ADR/ADR-039%20-%20Module%20Alerting.md) (**Accepted v1.0** 2026-10-29): a module ships line patterns and mail templates, never LogQL; the platform builds the query over the module's own hosts and provisions one Grafana rule group per module; the foundation's rules move into module files (the test of the format); open alerts per module, machine and cluster **2026-11-05/06:** many hosts silent at once is one mail; maintenance windows hold HostSilent and QuorumLost while an update restarts a guest or upgrades a node's cluster packages; VM log shippers push over HTTP/1.1 (`b357533b`..`4b299f20`, live on hrossen) | G4.6 |
-| Performance monitoring | #927, #929 — [ADR-046](docs/ADR/ADR-046%20-%20Performance%20Monitoring.md) (Accepted v1.0, implemented 2026-11-18; P1–P6 on `main` since 2026-11-11; #929 (closed 2026-11-17): published web services measured by default on medium and large sites, their traffic on a module's Performance tab; traces from Caddy (#932) and authentik (#933) wait on upstream; Grafana annotations for CMDB changes done 2026-11-18 (ADR-046 v1.1, D4.2), their deploy on the test site after 2026-11-21): metrics beside logs and events in `logging:metrics` (Prometheus; guests push via Alloy, Proxmox and PBS via their metric server, with the CI's OTel identity), an idle `logging:traces`; USE for resources, RED for published services; `performance.level` off/basic/service/trace per site, environment and module (`small` off, else `service`), `trace` timed only; a Performance menu in the console; a `performance` condition and `source: metrics` rules for ADR-041 and ADR-039 | #927 closed 2026-11-18 |
+| Controller pattern for app modules (#1034) | #430 → ADR-035 (Proposed v0.8; P1–P3 live on hrossen 2026-10-20, P4 built (#847, live test pending hardware); P5 = #170): controllers and managers live in modules, registered by module-manager; then #731 (P3), #847 (P4), #170 (P5) | G1.7, then G6.1 |
+| Composite modules (#761) | #761: `cluster`, `kubernetes`, and modules that only provide artefacts (`templates`) — a `kind` for them; with @ErikDaniel007 | G3.1 |
+| Control-plane extension (#675) | #675 | — |
+| VMID convention (#294) | #294 — only if it is adopted | Future Work |
+| Legal/processor (#359) | #359 | Wave 4 |
+| ✅ IPv6 (#26) | #26 — [ADR-030](docs/ADR/ADR-030%20-%20IPv6.md) **Accepted v1.0 2026-10-13**: built and on `main`; inbound verified from a phone over IPv6 via the public AAAA. Remaining outside it: public DNS that follows a dynamic WAN (#383). **2026-11-05:** `site-manager site modify --wanIpv6Mode static …` sets the static WAN the schema had (`4b94257c`); hrossen moved to its ISP's static allocation (WAN `::2`, a routed `/48`) after a firewall restart cost the dynamic address and prefix; its public AAAA records point at `::2` since 2026-11-06 | #26 closable |
+| ✅ Locations and placement (#869) | [ADR-036](docs/ADR/ADR-036%20-%20Locations%20and%20Placement.md) **Accepted, built 2026-10-23** (#869–#873, migrations 0019–0022): site-manager owns locations with a primary one, every device names its location, rack-manager becomes position-manager owning every placement, the nodes are `pvehost` machines and `site.hardware.nodes` goes; steps #869–#873 | G6.3 |
+| Asset lifecycle and CMDB (#906) | #906 — [ADR-040](docs/ADR/ADR-040%20-%20Asset%20Lifecycle%20and%20CMDB.md) **Accepted v1.0 2026-10-29**, mostly built and live-tested on hrossen ([plan](docs/plans/adr-040-live-test-plan.md)); alerts carry no CI id yet (its implementation plan step 5): the IT4IT 3.0.1 Digital Product Backbone end to end, checked against the standard; resources (assets) beside the CIs with two lifecycles; the actual state as a CMDB kept by cmdb-controller and fed by every manager; physical assets with a lifecycle of their own as one kind of CI | G6.3 |
+| ✅ Scaled deployment sizes (#917) | #917 — [ADR-044](docs/ADR/ADR-044%20-%20Scaled%20Deployment%20Sizes.md) **Accepted v1.0 2026-11-06**, built and live on hrossen, and the 32 GB install at small passed 2026-11-06: a site and each environment are small, medium or large, and a module's small/large values size its guest | #917 closed |
+| Resource allocation (#907) | #907: pools consumed by allocations — RAM, CPU, storage, addresses, VLANs — with limits and breach; builds on ADR-040's `pool` class | G3.1 |
+| ✅ Health in the CMDB (#908) | [ADR-041](docs/ADR/ADR-041%20-%20Health%20in%20the%20CMDB%2C%20Root%20Cause%20and%20the%20Health%20View.md) **Accepted v1.4 2026-10-31** (every open question decided), built and live-tested on hrossen ([plan](docs/plans/adr-041-live-test-plan.md)): conditions on every CMDB object, health-manager split into assess and emit, root cause derived along relations, a Health view in the console; #908 | G6.2, G6.3 |
+| ✅ Security monitoring (SIEM) (#843) | ✅ #843 (closed 2026-11-18) — [ADR-050](docs/ADR/ADR-050%20-%20Security%20Monitoring.md) **Accepted, v1.3 2026-11-18: layer 1 (P0–P4) built** and live-tested on hrossen, at medium and large, off at small; `debianhost` audit moved to #934; the Wazuh module is future work | G6.1 |
+| ✅ Disks as assets (#1035) | [ADR-042](docs/ADR/ADR-042%20-%20Disks%20as%20Assets%20and%20CIs.md) **Accepted v1.0 2026-10-31** (ADR-040 O4): a disk is an asset identified by its serial, placed in a bay of a server, with a `disk` CI built on by the pools; implementation steps 1–4 built (metamodel, site-manager, health, console); step 5, `disk adopt` and a sweep on the test system, not yet recorded | G6.3 |
+| ✅ Site certificates (#1036) | [ADR-043](docs/ADR/ADR-043%20-%20Site%20Certificates.md) **Accepted — implemented v1.0 2026-11-06**: one internal CA per site for `<module>.<zone>.internal`, one more per domain tree without public certificates; `ca-manager` owns every certificate and the DNS providers. Steps 1–6 built (progress 2026-11-03), proven on lab2; on hrossen the internal CA, logging's and the firewall's syslog certificates are live. Still to verify: step 7 (a fresh lab2), a real DNS provider, O1–O3, O5 | (private), (private), #771 |
+| ✅ Install (#403) | #403, #377 — [ADR-037](docs/ADR/ADR-037%20-%20Install.md) **Accepted v1.2 2026-10-27**: ZFS on the boot disk by default, a module's `storage` a preference with the boot pool last (P1, live on the spare machine as a mirrored tappaas4); adding a node is two verbs — `node add` stands it up (joined, patched, rebooted), `node storage add` gives it pools; boot disks by size, model or serial, the MAC learned from the switch port, the console's Add node wizard (D4, P4a–P4d built, not yet run in a real node add); a hosted server on one IP (P2); the bootstrap ends at the console (P3). Next: Stage 2 on the spare machine, then P2 | G3.1, G3.5 |
+| ✅ User interface (#844) | #844 — [ADR-034](docs/ADR/ADR-034%20-%20TAPPaaS%20User%20Interface.md) **Accepted v1.0 2026-10-18**, built: the console at `console.<domain>` | #844 closed |
+| ✅ Service exposure (#845) | #845 — [ADR-032](docs/ADR/ADR-032%20-%20Service%20Exposure.md) **Accepted v1.0, built** (2026-10-17): the gate authenticates machine callers (service accounts, client-credentials JWT); a module without `network:proxy` is unpublished by design, in the DMZ when it runs third-party code without user data (ADR-021 R1 amended); Jellyfin published without the gate for friends and family, hardened. all phases built (P0–P4); rate limiting is #851 | #845 closed |
+| Component declarations (#899) | #899 — [ADR-038](docs/ADR/ADR-038%20-%20Component%20Declarations.md) (Proposed v0.4, on hold for the manager/controller redesign; amends ADR-035 D11): a controller's or manager's own `<name>.json` (or a module's `declarations.json`) validated by `module-manager` against a JSON Schema subset, a copy per instance in `config/declarations/`, changed by `module-manager declaration set` under its change class, shown in the console. The module JSON stays the platform's | G4.6 |
+| ✅ Module alerting (#904) | #904 — [ADR-039](docs/ADR/ADR-039%20-%20Module%20Alerting.md) (**Accepted v1.0** 2026-10-29): a module ships line patterns and mail templates, never LogQL; the platform builds the query over the module's own hosts and provisions one Grafana rule group per module; the foundation's rules move into module files (the test of the format); open alerts per module, machine and cluster **2026-11-05/06:** many hosts silent at once is one mail; maintenance windows hold HostSilent and QuorumLost while an update restarts a guest or upgrades a node's cluster packages; VM log shippers push over HTTP/1.1 (`b357533b`..`4b299f20`, live on hrossen) | G4.6 |
+| ✅ Performance monitoring (#927) | #927, #929 — [ADR-046](docs/ADR/ADR-046%20-%20Performance%20Monitoring.md) (Accepted v1.0, implemented 2026-11-18; P1–P6 on `main` since 2026-11-11; #929 (closed 2026-11-17): published web services measured by default on medium and large sites, their traffic on a module's Performance tab; traces from Caddy (#932) and authentik (#933) wait on upstream; Grafana annotations for CMDB changes done 2026-11-18 (ADR-046 v1.1, D4.2), their deploy on the test site after 2026-11-21): metrics beside logs and events in `logging:metrics` (Prometheus; guests push via Alloy, Proxmox and PBS via their metric server, with the CI's OTel identity), an idle `logging:traces`; USE for resources, RED for published services; `performance.level` off/basic/service/trace per site, environment and module (`small` off, else `service`), `trace` timed only; a Performance menu in the console; a `performance` condition and `source: metrics` rules for ADR-041 and ADR-039 | #927 closed 2026-11-18 |
 
 ### Housekeeping
 
-- **Merge pairs** the issues themselves say belong together: #385 + #222, #800 + #828,
+- **Merge pairs** (#1037) the issues themselves say belong together: #385 + #222, #800 + #828,
   #160 + #256, #642 + #643, #119 / #120 / #121.
-- **Close or park:** #154 → *Parking lot* (#223 parked 2026-10-13) (#284 went to Future Work 2026-10-06). The forge's *Release 2.0: Build out Stacks* milestone still has 4 open issues —
+- **Close or park:** (#1038) #154 → *Parking lot* (#223 parked 2026-10-13) (#284 went to Future Work 2026-10-06). The forge's *Release 2.0: Build out Stacks* milestone still has 4 open issues —
   move them per this plan and close it.
-- **Parked, half of #656:** a proxy access list kept current from a provider's published feed (an
+- **Parked, half of #656:** (#1039) a proxy access list kept current from a provider's published feed (an
   Azure service tag, say) is a subsystem, not a field — an outbound fetch on a schedule, a trust
   decision about a third party deciding who reaches a site, and a defined behaviour when the feed
   is unreachable or changes shape. It needs its own decision in ADR-023. The static CIDR half is in
   G4.2.
+
+---
+
+## Wave 1 — finish and fix (14–27 Dec) · open: 20
+
+Christmas, kept light: finish what is in flight, then the CMDB, cluster and DNS bugs, the module review bugs of 9 Dec, the docs build and the roadmap.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #1042 | Hardware drift and spiral discovery: the CMDB finds swapped, removed and new hardware (disks, ports, switches, devices by MAC) by comparing the asset records with what discovery sees, exploring from servers to their parts, switches to their ports, ports to what is behind them, and every zone's ARP table | L | M | **Opened 2026-12-12.** ADR-058 **Accepted v1.0 2026-12-12**; implementation started the same day. Test case: hrossen tappaas3, whose backup disk swap of 20 Nov the CMDB never saw. |
+| #935 | Switch to self-hosted TAPPaaS development: final tests and cut-over from Codeberg | M | H | Opened 2026-11-18: final tests and the cut-over checklist; rollback = Codeberg stays a mirror. Needs backup (tappaas3 PBS), Hetzner and tappaas.org DNS first; not before 2026-11-23 |
+| #1014 | Node NIC names pinned by MAC, and node hand changes into code | – | – | |
+| #1015 | CMDB: disposing of a device leaves its ports live | – | – | |
+| #1006 | Replication freeze at the 02:00 nightly hung the mothership; a node upgrade was cut off; 5 days without DNS, backups or alerts | M | H | **Opened 2026-11-30** from the makerfloss outage (11-25 → 11-30). Four fixes: keep the nightly off the */15 replication slots and thaw a guest left frozen; no fsfreeze for the firewall; node upgrades detached on the node, with a dpkg check first; a heartbeat checked from outside the mothership |
+| #918 | A repository that fails to sync stops the nightly update with no alert that names it | M | L | **Waiting on @ErikDaniel007 (2026-11-06).** The failure mail already goes out every failed night, so it is open why none arrived on the reported site; the likeliest cause is that the notifier scripts were among the files a hard stop emptied (#920). Asked to check `~/config/update-tappaas.failures`. Still to do either way: the mail names the repository and the last git error |
+| #1002 | Inside-only DNS records use Unbound's 1-hour default TTL | L | M | **Opened 2026-11-29** (@AndreasJe; a phone leaving the Wi-Fi keeps the inside address for up to an hour). **Analysed 2026-11-30:** OPNsense has a per-record `ttl`, but the Ansible host module cannot set it, so `add` must write it through the API. The patch must also bring existing records to the TTL, plus the AAAA records and the per-name records that replaced the wildcard. Andreas offers the patch; NAT reflection for mail and public IPv6 noted as later steps |
+| #1026 | proxy-domain guard cannot fail under a wildcard DNS zone | – | – | |
+| #1017 | alfen:nat install-service.sh reports success without verifying apply | – | – | |
+| #1020 | unifi-os: install leaves controller auto-upgrade on and unmanaged | L | L | Moved from Community#36 (2026-11-23). install.sh never sets mgmt.auto_upgrade; fix: set it false at install and test it, then settings/firmware capabilities |
+| #1024 | unifi-os: module declares no tier, so validate warns on every run | – | – | |
+| #1025 | unifi-os: remote logging stays disabled, device events go nowhere | – | – | |
+| #1022 | smlight hardcodes one machine's checkout path in location | – | – | |
+| #1023 | install docs name a foundation script and one machine's path | – | – | |
+| #1028 | Console wizards start with the previous run's answers (user, name, e-mail) | – | – | |
+| #1019 | a file moved upstream breaks the docs build, in another repo | – | – | |
+| #1018 | Update the roadmap page to show release 2.1 and its waves | – | – | |
+| #1037 | Roadmap housekeeping: Merge pairs | – | – | |
+| #1038 | Roadmap housekeeping: Close or park | – | – | |
+| #1039 | Roadmap housekeeping: Parked, half of #656 | – | – | |
+
+---
+
+## Wave 2 — access and identity (28 Dec – 10 Jan) · open: 11
+
+The Environment Console and identity: a second factor, roles, users and groups per Environment, agents through the identity gate. Then the firewall rules.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #1009 | identity: require a second factor on the Environment Console's route | – | – | |
+| #968 | A dmz module with an LDAP outpost can read the whole Authentik directory | M | M | **Opened 2026-11-22** (@AndreasJe, from his mail module): his module runs its own LDAP outpost (verbs on his fork); its lookup account lists every account and group, and the outpost token reaches the same by API. Options: a foundation LDAP outpost next to Authentik over LDAPS, or push the group's members and bind per user. Group-scoped search in Authentik is to verify. **Needs a decision** |
+| #885 | console: agents act through the identity gate | M | M | **Opened 2026-10-26** from #839 P4: a service identity per agent in Authentik, a group limiting its jobs, every job recorded under its name. Builds on (private) |
+| #892 | console: differentiated roles (viewer, environment operator, user editor, network operator) | H | M | the second step after #878: TAPPaaS roles with their own console profiles and API scopes, the existing-site migration, the per-role Authentik policy, the assistant honouring the role |
+| #991 | Review how users are assigned to Environments | – | – | |
+| #1010 | console: show an Environment's own groups apart from its teams | – | – | |
+| #222 | NetBird → srv floating rule is fragile | L | M | **Low priority this sprint (2026-10-12)**, pending the NetBird decision. The #816 review found no code that creates NetBird rules |
+| #385 | Persist the NetBird OPT1 pass rule | L | M | **Low priority this sprint (2026-10-12)**, pending the NetBird decision (*Decisions*). Land with #222 |
+| #973 | network:nat: two modules can forward the same WAN port without a warning | L | M | **Opened 2026-11-24** (from the #964 discussion): forwards are matched by module description only, so a second module on the same port and interface is added silently and never matches; also a natRule on 80/443 would take the WAN traffic from Caddy. Fix: refuse a held port at install/update naming its owner, refuse 80/443 on the WAN, and flag it in `module-manager validate`. Needed before a second mail server |
+| #911 | network:rules: `egressPolicy: restricted`, a module's egress below its zone's `access-to` | M | M | Worth building; the proposal needs four changes. Module egress (band 7) runs before the zone baseline (band 8), so the block must come with passes for the gateway's DNS, NTP, DHCP and ICMP. Slots may be shared because all rules are passes, so the block needs a reserved last position and a pass through `rule_overlap.py`. Traffic within a zone probably never reaches the firewall, so sites in one zone may still reach each other, and `to: hosting` in the same zone would have no effect: test that first. IPv4 and IPv6 both; an unresolved host alias makes the block fail open; a restricted NixOS guest loses its package source. From @AndreasJe (hosting) |
+| #967 | Do IDS and bans cover traffic arriving through a mail-relay satellite tunnel? | M | M | **Opened 2026-11-22** (@AndreasJe, from his mail module). **Answered 2026-11-22:** Suricata watches the WAN only (tunnel not inspected); CrowdSec's pf bans apply on every interface, the tunnel included; nothing bans on mail logins yet — next: module-supplied CrowdSec acquisitions (Postfix/Dovecot from Loki), like module alert rules |
+
+---
+
+## Wave 3 — updates, backup and disks (11–24 Jan) · open: 12
+
+Faster, narrower updates and a weekly maintenance window; the backup buddy's health and idle backup disks; then disks and install fixes.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #995 | update: a site build cache (ncps), parallel guest builds, systems in Attic | M | M | **Opened 2026-11-27**, planned for 2.7, split from #942: a pin move costs ~4½ min over a quiet update. Cross-site publishing stays with #931 |
+| #997 | update: foundation applies compare before writing; the pre-update test reused from the last update | M | M | **Opened 2026-11-27**, planned for 2.7: options 3 and 4 of `docs/plans/update-tests-and-foundation.md`; 4 changes what counts as a known failure, design note first |
+| #996 | Deep test speed: the site's deep suites side by side | M | M | **Opened 2026-11-27**, planned for 2.7. Landed: VM suite 3 at a time, offline suites alongside, step times; tappaas-cicd 66 → 52 min. `docs/plans/deep-test-speed.md` |
+| #988 | update-tappaas: a weekly maintenance window for deferred reboots and node kernel reboots | M | H | **Opened 2026-11-26:** `maintenanceWindow` in `site.json`: deferred guest reboots, nodes with a kernel gap rebooted one at a time, the weekly backup jobs, an alert window over it; the mothership never reboots itself |
+| #989 | backup: the pulling buddy reports its copy's health to the source operator | M | L | **Opened 2026-11-26:** no read or audit grant on a buddy's copy (a pinhole a 0-day could use); the puller prunes, and mails both operators on a failed sync or prune, a bad verify, or a copy older than `maxAge`. Alert rule for failed PBS tasks; the pulse reports down only after two consecutive failed polls |
+| #961 | Backup key compromise protection: the buddy detects a changed encryption key | M | M | **Opened 2026-11-22:** a hacked tappaas-cicd can swap the backup key, fake the #874 warnings and wait half a year. The buddy pins the key fingerprint at `peer add`, checks each pulled snapshot and alerts through its own mail. Open: the fingerprint is likely forgeable, so a master key or an offline-key restore drill from the buddy copy |
+| #863 | backup: spin down the tankb/tankc backup disks when idle | L | L | **Opened 2026-10-20:** the backup pools' spinning disks run 24/7 for about 30 minutes of writes a night; nothing sets a standby timer. Fewer heavy nights (#987) give the disks idle time |
+| #864 | cluster: check SSD wear, and place the boot and Loki disks on purpose | M | L | **Opened 2026-10-20:** the PVE boot disk writes more than the VM pool (about 100 GB a day measured on hrossen) and nothing watches wear. ADR-042's disk CIs give wear a home |
+| #922 | Boot mirror: health check for an unregistered ESP, and the mirror drills | M | L | **Opened 2026-11-09** from #403: health reports an `rpool` member with no registered ESP; boot with either disk detached; a disk replaced by the runbook |
+| #134 | Installation - HA: ha-manager groupadd syntax changed in Proxmox VE 9.x | – | – | |
+| #176 | StorageDesign.md says tanks mount in /mnt, but all scripts and modules assume /<poolname> | – | – | |
+| #410 | logging: verify update.sh forwarder loop against retired configuration.json | – | – | |
+
+---
+
+## Wave 4 — network fabric (25 Jan – 7 Feb) · open: 13
+
+Switch ports and zones, DHCP and lookups, DNS and firewall rules, and debianhost's logs.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #668 | A machine's zone is recorded, not enforced | H | M | A machine's `zone0` says which network its physical NIC is cabled to, and nothing checks the switch port. Record switch and port per NIC, report VLAN drift. Decide with #697 |
+| #697 | Node `lan` trunks and their switch ports are set once at install, maintained by nothing | M | H | Node trunks and switch ports are set at install and maintained by nothing; untagged mgmt survives on PVID 1 by accident. Five candidate fixes on the issue — **decide with #668** |
+| #962 | update-tappaas: switch firmware upgrades are not gated or declared | H | H | **Opened 2026-11-22** (@ErikDaniel007, from an incident on his site: the UniFi controller's own auto-upgrade rebooted both switches, both nodes lost quorum and reset, two VMs stayed down 4.5 days). Proposal: optional `firmware` policy and per-controller `autoUpgrade` (default false) in the switch schema, a `firmware` controller capability, and a disruptive firmware step in the sweep, one device at a time, deferred unless HA is drained or every lan uplink is redundant. Related: #914, #590, #40, Community#36. hrossen: auto-upgrade already off |
+| #963 | switch-manager: STP settings are not declared or drift-checked | M | M | **Opened 2026-11-22** (@ErikDaniel007): no STP field anywhere; on his site the controller said `stp`, the switches ran `rstp`, equal default priorities. Proposal: optional `stp {version, root, edgeDetection}` per fabric, read and drift-checked; health warns on mixed versions or equal priorities with no root. health-manager already reads STP priority for MikroTik MLAG peers (`mlag.ts`). hrossen: consistent `rstp` |
+| #706 | A wireless device zone cannot be checked against its SSID | M | L | **Scored 2026-10-13:** an attachment field (`port`/`ssid`) for `kind: device` and the #668 check extended to SSIDs. Additive check; after #668 (the wired half, open). Moved from G2.1 2026-10-13: it needs #668's attachment record first |
+| #1021 | Firewall: sonos, shelly-fleet and synology rules will need a zone change | – | – | |
+| #444 | network-manager: no verb resolves an IP to the device holding it | – | – | |
+| #582 | dhcp-manager: static reservations cannot be read back, only written | – | – | |
+| FW #158 | Multi-NIC module firewall rules | M | L | Optional roll-in |
+| #383 | Keep wildcard public DNS current on dynamic WAN | M | L | |
+| #830 | `environment-manager`: no verb creates the public DNS record | M | L | **Deferred (operator, 2026-10-15).** A name under an environment's domain gets a certificate and a route only once it resolves publicly, and nothing creates that record: an environment added after bootstrap needs the A record by hand at the DNS provider. Related to #383. Reported by @ErikDaniel007 |
+| #1008 | network: an apex proxyDomain hides the domain's TXT records from clients inside the site | – | – | |
+| #934 | debianhost: ship logs and audit records to the logging module | M | M | **Opened 2026-11-18** from #843: a `debianhost` declares no `logging:logs` and the Debian log client is for guests, so its audit records reach nothing. A log client for machines (Alloy, own push credential), the guest audit rules, a live test on a real `debianhost` (none on a test site yet). The Wazuh module (ADR-050 layer 2) would also cover it |
+
+---
+
+## Wave 5 — modules and AI (8–21 Feb) · open: 15
+
+The AI stack (LiteLLM, vllm-amd), Home Assistant, and other module fixes.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #121 | litellm production-grade | M | L | Renamed backups: old backup files must still restore |
+| #553 | litellm:models cannot reach an appliance consumer | M | L | |
+| #758 | vllm-amd: the models bind mount is in no backup | M | L | The 33 GB `/tanka1/vllm-models` bind mount is in no backup, so a restored container has no models. Maintainer @ErikDaniel007: re-download, back it up, or call it cache |
+| #812 | vllm-amd: privileged LXC, unauthenticated vLLM API, sshd password auth | M | L | **Opened 2026-10-09** from the #788 triage of its Debian LXC: root in ct312 is root on tappaas2 (Docker inside, GPU devices); vLLM :8000 on all interfaces with no `--api-key`, bypassing LiteLLM; `PasswordAuthentication yes` |
+| #846 | vllm-amd: a new API key does not reach LiteLLM; its tests stay green | M | L | **Opened 2026-10-16:** the sweep updated LiteLLM before vllm-amd, so its consumers kept `none` for about 30 hours and `module test litellm` passed. Maintainer @ErikDaniel007 |
+| #345 | hass: appliance-aware OIDC staging | M | L | Moved from G3.2 2026-11-09 (operator). |
+| #348 | hass locale from site master data | M | L | **Parked 2026-09-21:** no test site runs hass. The fix is written on the issue — `core_config` at `lib/config.sh:158` plus a converge for onboarded instances, from `.location`. Moved from G1.7 2026-11-09 (operator). |
+| #552 | hass: a lost LLAT blocks every update | L | L | **Assigned to @ErikDaniel007 — do not fix (operator, 2026-09-26).** `ha-llat.sh` has no recovery path, so a lost token blocks every update |
+| #568 | hass: backup freeze leaves Frigate unhealthy | M | L | |
+| #571 | hassanova has no release baseline | L | M | Fix exists unmerged (`ed8a9799`), but landing it makes the merge reconcile a Production module for the first time (Risk M). **Needs its owner or a decision** |
+| #347 | hass: add structured install-step logging (model on install-module.sh) | – | – | |
+| #754 | In-guest backup timers: drop for PBS or say why they stay | L | L | **2026-10-14:** identity, coturn, euro-office, vaultwarden dropped (three had produced empty archives every night). **litellm and openwebui assigned to @ErikDaniel007** — openwebui's `restore.sh` reads `/var/backup` |
+| #411 | windows-server: `deploy-instances.sh` missing | L | L | **Verified open 2026-09-26** (low-risk sweep): the script does not exist; writing it is the work |
+| #413 | deconz: zone conflict (json iotCloud vs srvHome everywhere else) and firewall:* dependency naming | – | – | |
+| #1027 | unifi cannot be built reliably on the nix-compiled-mongodb path | – | – | |
+
+---
+
+## Future · open: 46
+
+Everything not in a sprint wave, by theme. At each boundary a new Wave 5 is filled from here.
+
+### F.security Security foundations · open: 1
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #926 | CrowdSec community blocklist as an opt-in per site | L | L | **Opened 2026-11-09.** Off by default: enrolling sends each local ban (attacker IP, scenario, time) to CrowdSec SAS, and shared reputation can block CGNAT and VPN users. #925 covers known-bad networks without sharing |
+
+### F.architecture Data model and architecture ADRs · open: 11
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #906 | Asset lifecycle and CMDB: the actual state of the site (assets, nodes, guests, modules, zones, environments, people) in a CMDB along the IT4IT backbone; an asset from procured to disposed, whether or not it is a node, switch or device at the time; ports and Wi-Fi on the asset; an asset-manager beside or replacing position-manager | H | M | **Opened 2026-10-29.** ADR-040 **Accepted v1.0 2026-10-29**; mostly built and live-tested on hrossen (cmdb-controller on PostgreSQL, asset-manager, the sweep, the console's Assets and Physical views); alerts carry no CI id yet: assets as resources beside the CIs, an asset reused and a CI never; a module is a node of its kind with software in it; a class hierarchy with inheritance, cmdb-controller a 24/7 API with the CLI in front, the metamodel as data in PostgreSQL, OpenTelemetry identity on every CI; build cmdb-controller, borrow IT4IT, UCMDB, CIM, NetBox models; event management a later ADR |
+| #866 | Data model: parked simplifications (backup cascade, module placement, `module:service`) | – | – | **Parked** (operator, 2026-10-23): findings 5–7 of `src/DATAMODEL.md`, recorded so they are not lost |
+| #907 | ADR needed: resource allocation — pools consumed by allocations (storage, RAM, CPU, addresses, VLANs) | H | M | **Opened 2026-10-29** from ADR-040 O10: IT4IT's Resource is consumed; ADR-040 leaves `pool` and `allocated-to` in the CMDB's model for it. Related: #838, #884, #833 |
+| #761 | A composite-module ADR: `cluster`, `kubernetes`, and modules that only provide artefacts | H | M | ADR-022d and ADR-026 defer `cluster`/`kubernetes` to an ADR that does not exist, and `templates` fits no `kind`; interim values in ADR-022d v1.2. With @ErikDaniel007 |
+| #1034 | ADR needed: Controller pattern for app modules | – | – | |
+| #675 | a managed repository cannot extend the mothership's configuration | – | – | |
+| #899 | schemas: module-owned config fields that validate | H | M | [ADR-038](docs/ADR/ADR-038%20-%20Component%20Declarations.md) Proposed v0.4, on hold: waits for the redesign of managers and controllers; questions 1–3 answered 2026-11-10, @AndreasJe's gaps (questions 4–9) parked as input to that design |
+| #153 | tappaas-cicd.nix: opnsense-controller tightly coupled to baseline — breaks composability and increases attack surface on all importing VMs | – | – | |
+| #294 | Zone-aligned VMID ranges | M | L | Renumbering means backup/restore to a new VMID, so the new scheme is for new installs and variants only, never in place. Settle with #895 |
+| #250 | `dependsOn` ownership for community modules | M | L | Option D, `dependsOn.sh`. Out of G1.3 since 2026-09-20 (operator) |
+| #895 | Catalogue `vmidRange` for multi-instance modules | L | L | Proposal on the issue (2026-10-29): the range bounds `next_free_vmid`, which today counts upward into other modules' blocks. Settle with #294. From @AndreasJe (hosting) |
+
+### F.satellite Satellite and off-site · open: 6
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #795 | satellite: relay a buddy's WireGuard tunnel to the home firewall | M | M | **Opened 2026-10-07** from BUDDY.md: a `buddy-relay` role relaying declared UDP ports (the admin VPN's P5 pattern), so a site reached only through its satellite can serve a buddy |
+| #796 | backup: a buddy's WireGuard tunnel set up with the peer (`peer add … --tunnel`) | H | M | **Built 2026-10-07** on `buddy-tunnel-796`: `peer add … --tunnel serve\|dial` creates and removes the PBS-only tunnel; `peer check`; serving side live-tested on hrossen 2026-10-08, dialling side needs a second site |
+| #953 | satellite: forward a mail module's ports to OPNsense, and send its outbound SMTP through the satellite | M | M | **Built 2026-11-21, on main** (`8e24aba85`..`eaa99d79c`): a `mail-relay` role (`mailRelay.modules`), combinable on a managed satellite, refused on a locked-down vault; the module's `natRules` forward from the tunnel without source NAT, outbound 25 leaves under the satellite's IPv4; ADR-010 §8.4.11. **Open until the live test on a VPS** (with #671): unconfirmed OPNsense API fields, real client IP, SPF/PTR mail test. Same pattern as #795 |
+| #406 | ADR-010 P7 hardening + sign-off | H | L | |
+| #671 | Deep test: satellite as a module on a real VPS | H | L | **Test plan written 2026-10-05** (`docs/plans/satellite-test-plan.md`): six phases on hrossen, each with a teardown. Waits for the operator's VPS and a `sat-test` DNS record |
+| #125 | Mail relay via M365 Graph API | M | L | |
+
+### F.containers Containers and scale · open: 5
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #898 | cluster:lxc linked clones (`ctclone`) | M | L | Ties a clone to the template's node and storage, against #900 and migration. An optimisation, not a need: @AndreasJe's narrow version is linked clones only on the template's node and storage, a full clone elsewhere, never with `cluster:ha` (hosting) |
+| #894 | cluster:lxc: volume mount points (`volumes`) for LXC modules | M | M | A volume (`mpN: <storage>:<size>`) instead of a bind mount, so a container with separate data keeps snapshot rollback in `module update`; size grow-only, storage from the module's placement. Small. From @AndreasJe (hosting) |
+| #900 | cluster:ha for containers | H | M | `ct:` resources, restart-mode migration only, `pvesr` replication; refused with `bindMounts` or passthrough. From @AndreasJe (hosting) |
+| #893 | Memory ballooning as an opt-in per module | M | M | A minimum memory per module (`balloon`), counted by the capacity check; not for passthrough VMs. First: is free-page reporting on? Opened 2026-10-27 |
+| #838 | Dynamic placement of workloads (PVE 9.2 CRS load balancer) | H | M | **Opened 2026-10-15.** Opt-in next to the fixed default: `HANode` as a list, an empty list = dynamic; CPU level (#827), capable nodes (#836). From #884: fall back to small values under constraint. ADR first |
+
+### F.install Install from anywhere · open: 5
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #915 | First node's LAN uplink chosen on Day 1, not guessed; Hetzner design | M | L | The unattended install guesses the LAN port (first other port, no link check). Day 1's first-node step gets the LAN uplink: a physical port (link dots, Rescan) or "this machine alone". Hetzner: install over SSH and a routed or virtual-MAC WAN for one machine; several machines need an overlay over the vSwitch (MTU 1400) and an ADR |
+| #916 | Install from a Windows PC: the first node's install media and network boot | H | L | `bootstrap-tappaas.sh` runs on macOS and Linux only. Start with WSL2 + Docker Desktop for the build, the install and its log, the stick written by a Windows tool, no network boot on Windows; try WSL2 mirrored networking for PXE; a PowerShell port only if needed |
+| FW #83 | Reuse already-downloaded images | L | L | Out of G3.5 2026-11-09 (operator). The img download lives in a temp dir deleted on exit; reuse needs a cache location and a staleness policy for moving tags, a decision first |
+| #941 | Install plan: say which modules need the operator, and what; restructure INSTALL.md | M | L | Opened 2026-11-19: every module shows "INSTALL.md has steps for you" (template heading); `afterInstall` in module JSON, new INSTALL.md layout |
+| #281 | install-module: --activate-zone flag for HITL just-in-time zone activation | – | – | |
+
+### F.devops DevOps stack · open: 7
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #931 | Self-hosting TAPPaaS: develop and distribute from a TAPPaaS site, open-source and paid daily-patched channels side by side | M | M | The `tappaas` env on hrossen runs Forgejo, Woodpecker, Artifact Keeper (2026-11-18). Design: `docs/design/tappaas-org-hosting.md`. Docs: #937; push access #938; aliases and gate #939 |
+| #930 | devops: a generic artifact repository module (OCI, files, Nix, language packages) — Artifact Keeper or Zot | M | M | Spike 2026-11-17 (`spike/930/RESULTS.md`); `artifact-keeper` and `nix-cache` modules on main, `artifact-keeper-tappaas` live. Open: an `artifact-keeper:repo` service, the mothership on ncps |
+| #284 | forgejo: SQLite → PostgreSQL | M | M | Out of G3.3 2026-10-06 (operator): SQLite stays the default until load says otherwise |
+| #415 | Self-hosted KVM Woodpecker runners | H | L | After 2.6: the template and firewall images build here, so an image tag no longer has to reach GitHub (ADR-048 D3 rule 7) |
+| #414 | Move build images off GitHub Releases (post-2.0 cutover) | – | – | |
+| #170 | LiteLLM declarative control plane | H | M | Decide with #430 (G1.7); an app controller per ADR-035 (P5) |
+| #1013 | Docs on lazysite: a second instance on the Hetzner system | – | – | |
+
+### F.storage Storage · open: 2
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #772 | ADR-029 NFS: remaining work packages from #766 | M | L | Export backup, NAS servers, storage zone, LXC consumers, quota health, `show`/`purge`. **2026-10-05:** ADR-029 v0.8 (shares by name, pending mounts, `subdir`) built, smoke-tested |
+| #771 | NFS over TLS for `pvehost:nfs` | H | M | ADR-029 v0.7: OpenZFS `sharenfs` cannot carry `xprtsec` |
+
+### F.network Network extras · open: 2
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #236 | RADIUS MAC Auth Bypass: a device's VLAN from its MAC, on Wi-Fi and wired ports | H | M | Future idea; depends on how switch ports and APs are managed (this group) |
+| #897 | network:proxy: extra hostnames, redirects, wildcard routes | H | M | Design agreed on the issue (2026-10-30), no blockers, large. `proxyRoutes` entries take `name` or `domain`, with `aliases` (`mirror`, `redirect`); the environment's aliases applied by the same code. Certificates for a second DNS zone are the hard part, and hosting's preview needs them. First: does os-caddy have a redirect handler? Path routes to another module rejected. From @AndreasJe (hosting) |
+
+### F.console Console · open: 1
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #887 | console: a status page and badges for the site's users | M | L | **Opened 2026-10-26** from #839 P4: `status.<domain>` with each published app up or down, and badges; needs gated `proxyRoutes` |
+
+### F.tests Tests and governance · open: 6
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #499 | `test` verbs on managers | H | L | |
+| #658 | nextcloud test 12 probes the browser URL from wherever it runs | L | L | Maintainer-owned (@ErikDaniel007). Not "403 = pass": skip with a reason when the test host is outside the route's `proxyAllowedZones` (exit 77), as Test 9z does |
+| #359 | legal/processor ADR | M | L | |
+| #486 | ADR-015 community-health files | L | L | |
+| #63 | Service desk tooling spike | M | L | |
+| #715 | Nextcloud-hub revisited: Talk never worked end to end; races, retries and tests hid real failures | H | M | Talk stack and Nextcloud 35 on `main` (`c998ca5f`). Open: how @AndreasJe's branch lands, one `/etc/secrets` mode, rotating early OIDC secrets — until an off-network Talk call works |
+
+---
+
+## From the old waves
+
+Rows from before the recast (2026-12-12) that are still under an old group. A done one ships
+with the next release; an open one needs a wave: `release/roadmap-edit.py set #N --wave …`.
+
+### ✅ G4.6 Backup operations & buddy health — Ease M · Risk M · released: 8 · done for 2.8: 1
+
+The backup server's own housekeeping and the weekly window it runs in: garbage collection and re-verify weekly instead of every night, the backup disks idle in between, deferred reboots and node kernel reboots in a planned weekly run, and a buddy that pulls a site's backups owning its copy and telling that site's operator when something goes wrong, a changed encryption key included. Related backup rows stay where they are: the buddy tunnel and the outside heartbeat (#796, #776) in G5.1.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #1029 | backup: off-site key copy for cloud-hosted sites (console download and ssh) | M | L | |
 
 ---
 
@@ -210,279 +413,6 @@ A ✅ row is done and ships with the next release.
 | #933 | Traces from identity: authentik OpenTelemetry (OTLP) export (ADR-046) | authentik exports OTLP; upstream already has it confirmed for a future release (goauthentik/authentik#25280, after authentik goes single-process); our asks (continue `traceparent`, `trace_id` in logs) go there as a comment |
 | #39 | Power saving | someone takes on the documentation |
 | #89 | Manage binaries for TAPPaaS | its scope is written down |
-
----
-
-## Wave 8 — hosting and community modules
-
-What a site needs to run many instances of one module and modules written outside TAPPaaS — hosting
-first — and a first install from wherever the operator sits. Not ordered by upgrade risk: a group
-lands when its first user needs it.
-
-### G8.1 Containers as modules — Ease H · Risk M · open: 3
-
-Containers as full modules: volumes that keep snapshot rollback, linked clones where they help, and high availability for containers.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#61 | cluster:lxc: volume mount points (`volumes`) for LXC modules | M | M | A volume (`mpN: <storage>:<size>`) instead of a bind mount, so a container with separate data keeps snapshot rollback in `module update`; size grow-only, storage from the module's placement. Small. From @AndreasJe (hosting) |
-| Roadmap#62 | cluster:lxc linked clones (`ctclone`) | M | L | Ties a clone to the template's node and storage, against #900 and migration. An optimisation, not a need: @AndreasJe's narrow version is linked clones only on the template's node and storage, a full clone elsewhere, never with `cluster:ha` (hosting) |
-| Roadmap#63 | cluster:ha for containers | H | M | `ct:` resources, restart-mode migration only, `pvesr` replication; refused with `bindMounts` or passthrough. From @AndreasJe (hosting) |
-
-### G8.2 Module contract for many instances — Ease M · Risk M · released: 2 · open: 5
-
-One contract for many instances of a module and for modules from outside TAPPaaS: a VMID range per module, zone-aligned ranges on new installs, who owns a module's dependencies, a module's own validated configuration, and proxy routes with extra hostnames, redirects and wildcards.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#64 | Catalogue `vmidRange` for multi-instance modules | L | L | Proposal on the issue (2026-10-29): the range bounds `next_free_vmid`, which today counts upward into other modules' blocks. Settle with #294. From @AndreasJe (hosting) |
-| Roadmap#65 | Zone-aligned VMID ranges | M | L | Renumbering means backup/restore to a new VMID, so the new scheme is for new installs and variants only, never in place. Settle with #895 |
-| Roadmap#66 | `dependsOn` ownership for community modules | M | L | Option D, `dependsOn.sh`. Out of G1.3 since 2026-09-20 (operator) |
-| Roadmap#67 | schemas: module-owned config fields that validate | H | M | [ADR-038](docs/ADR/ADR-038%20-%20Component%20Declarations.md) Proposed v0.4, on hold: waits for the redesign of managers and controllers; questions 1–3 answered 2026-11-10, @AndreasJe's gaps (questions 4–9) parked as input to that design |
-| Roadmap#68 | network:proxy: extra hostnames, redirects, wildcard routes | H | M | Design agreed on the issue (2026-10-30), no blockers, large. `proxyRoutes` entries take `name` or `domain`, with `aliases` (`mirror`, `redirect`); the environment's aliases applied by the same code. Certificates for a second DNS zone are the hard part, and hosting's preview needs them. First: does os-caddy have a redirect handler? Path routes to another module rejected. From @AndreasJe (hosting) |
-
-### G8.3 Install from anywhere — Ease M · Risk L · open: 3
-
-A first install from wherever the operator sits: the first node's LAN uplink chosen on Day 1 instead of guessed, an install from a Windows PC, and downloaded images reused instead of fetched again.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#69 | First node's LAN uplink chosen on Day 1, not guessed; Hetzner design | M | L | The unattended install guesses the LAN port (first other port, no link check). Day 1's first-node step gets the LAN uplink: a physical port (link dots, Rescan) or "this machine alone". Hetzner: install over SSH and a routed or virtual-MAC WAN for one machine; several machines need an overlay over the vSwitch (MTU 1400) and an ADR |
-| FW Roadmap#70 | Reuse already-downloaded images | L | L | Out of G3.5 2026-11-09 (operator). The img download lives in a temp dir deleted on exit; reuse needs a cache location and a staleness policy for moving tags, a decision first |
-| Roadmap#71 | Install from a Windows PC: the first node's install media and network boot | H | L | `bootstrap-tappaas.sh` runs on macOS and Linux only. Start with WSL2 + Docker Desktop for the build, the install and its log, the stick written by a Windows tool, no network boot on Windows; try WSL2 mirrored networking for PXE; a PowerShell port only if needed |
-
----
-
-## Wave 7 — enhance the stacks
-
-New modules and significant upgrades of existing ones: what a site can run, beyond the foundation and its fixes.
-
-### G7.1 DevOps stack — Ease H · Risk M · released: 6 · open: 5
-
-Forgejo gets its CI: a Woodpecker module wired to it, whose agents can also build TAPPaaS itself, and Forgejo on PostgreSQL when load asks for it. Next to them a generic artifact repository for whatever a site develops, and on it TAPPaaS hosting its own development and distribution: an open-source channel for everyone and a paid daily-patched one beside it.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#56 | Self-hosted KVM Woodpecker runners | H | L | After 2.6: the template and firewall images build here, so an image tag no longer has to reach GitHub (ADR-048 D3 rule 7) |
-| Roadmap#57 | forgejo: SQLite → PostgreSQL | M | M | Out of G3.3 2026-10-06 (operator): SQLite stays the default until load says otherwise |
-| Roadmap#58 | devops: a generic artifact repository module (OCI, files, Nix, language packages) — Artifact Keeper or Zot | M | M | Spike 2026-11-17 (`spike/930/RESULTS.md`); `artifact-keeper` and `nix-cache` modules on main, `artifact-keeper-tappaas` live. Open: an `artifact-keeper:repo` service, the mothership on ncps |
-| Roadmap#59 | Self-hosting TAPPaaS: develop and distribute from a TAPPaaS site, open-source and paid daily-patched channels side by side | M | M | The `tappaas` env on hrossen runs Forgejo, Woodpecker, Artifact Keeper (2026-11-18). Design: `docs/design/tappaas-org-hosting.md`. Docs: #937; push access #938; aliases and gate #939 |
-| Roadmap#91 | Switch to self-hosted TAPPaaS development: final tests and cut-over from Codeberg | M | H | Opened 2026-11-18: final tests and the cut-over checklist; rollback = Codeberg stays a mirror. Needs backup (tappaas3 PBS), Hetzner and tappaas.org DNS first; not before 2026-11-23 |
-
-### G7.2 New and reworked app modules — Ease H · Risk M · released: 4 · open: 1
-
-New and reworked app modules: a Markdown website, N.O.M.A.D. for the home stack, Karakeep for bookmarks, and a declarative control plane for LiteLLM.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#60 | LiteLLM declarative control plane | H | M | Decide with #430 (G1.7); an app controller per ADR-035 (P5) |
-
-## Wave 6 — site fabric and user experience
-
-The physical site and how an operator sees and runs it. Not ordered by upgrade risk like Waves 0–4:
-these two groups are designed together — the fabric is what the physical view shows and changes.
-
-### G6.1 Switching fabric, WAN, ISP & site operations — Ease H · Risk H · released: 24 · open: 14
-
-The links a site stands on: node uplinks bonded under `lan`, switch ports and trunks kept in line with the zones, and the WAN and the ISP — public DNS that follows the WAN, mail when the ISP blocks port 25. Switch setup needs a systematic model, at install and on day 2. Operating the site belongs here too: a service desk and a SIEM (ADR-050: detection on the logging stack, Wazuh later as an option). Linked to G6.2: the physical view shows and later changes it.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#42 | Keep wildcard public DNS current on dynamic WAN | M | L | |
-| Roadmap#43 | `environment-manager`: no verb creates the public DNS record | M | L | **Deferred (operator, 2026-10-15).** A name under an environment's domain gets a certificate and a route only once it resolves publicly, and nothing creates that record: an environment added after bootstrap needs the A record by hand at the DNS provider. Related to #383. Reported by @ErikDaniel007 |
-| Roadmap#44 | Mail relay via M365 Graph API | M | L | |
-| Roadmap#45 | A machine's zone is recorded, not enforced | H | M | A machine's `zone0` says which network its physical NIC is cabled to, and nothing checks the switch port. Record switch and port per NIC, report VLAN drift. Decide with #697 |
-| Roadmap#46 | Node `lan` trunks and their switch ports are set once at install, maintained by nothing | M | H | Node trunks and switch ports are set at install and maintained by nothing; untagged mgmt survives on PVID 1 by accident. Five candidate fixes on the issue — **decide with #668** |
-| Roadmap#47 | A wireless device zone cannot be checked against its SSID | M | L | **Scored 2026-10-13:** an attachment field (`port`/`ssid`) for `kind: device` and the #668 check extended to SSIDs. Additive check; after #668 (the wired half, open). Moved from G2.1 2026-10-13: it needs #668's attachment record first |
-| FW Roadmap#48 | Multi-NIC module firewall rules | M | L | Optional roll-in |
-| Roadmap#49 | RADIUS MAC Auth Bypass: a device's VLAN from its MAC, on Wi-Fi and wired ports | H | M | Future idea; depends on how switch ports and APs are managed (this group) |
-| Roadmap#50 | Service desk tooling spike | M | L | |
-| Roadmap#88 | debianhost: ship logs and audit records to the logging module | M | M | **Opened 2026-11-18** from #843: a `debianhost` declares no `logging:logs` and the Debian log client is for guests, so its audit records reach nothing. A log client for machines (Alloy, own push credential), the guest audit rules, a live test on a real `debianhost` (none on a test site yet). The Wazuh module (ADR-050 layer 2) would also cover it |
-| Roadmap#51 | A repository that fails to sync stops the nightly update with no alert that names it | M | L | **Waiting on @ErikDaniel007 (2026-11-06).** The failure mail already goes out every failed night, so it is open why none arrived on the reported site; the likeliest cause is that the notifier scripts were among the files a hard stop emptied (#920). Asked to check `~/config/update-tappaas.failures`. Still to do either way: the mail names the repository and the last git error |
-| Roadmap#89 | update-tappaas: switch firmware upgrades are not gated or declared | H | H | **Opened 2026-11-22** (@ErikDaniel007, from an incident on his site: the UniFi controller's own auto-upgrade rebooted both switches, both nodes lost quorum and reset, two VMs stayed down 4.5 days). Proposal: optional `firmware` policy and per-controller `autoUpgrade` (default false) in the switch schema, a `firmware` controller capability, and a disruptive firmware step in the sweep, one device at a time, deferred unless HA is drained or every lan uplink is redundant. Related: #914, #590, #40, Community#36. hrossen: auto-upgrade already off |
-| Roadmap#90 | switch-manager: STP settings are not declared or drift-checked | M | M | **Opened 2026-11-22** (@ErikDaniel007): no STP field anywhere; on his site the controller said `stp`, the switches ran `rstp`, equal default priorities. Proposal: optional `stp {version, root, edgeDetection}` per fabric, read and drift-checked; health warns on mixed versions or equal priorities with no root. health-manager already reads STP priority for MikroTik MLAG peers (`mlag.ts`). hrossen: consistent `rstp` |
-| Roadmap#93 | unifi-os: install leaves controller auto-upgrade on and unmanaged | L | L | **Opened 2026-11-23** (@ErikDaniel007): `install.sh` never sets `mgmt.auto_upgrade` (it was true on his install); the plugin cannot read settings or firmware (capabilities `vlans, lag, park, ap`). Fix: set it false at install and test it; then `settings`/`firmware` capabilities for #962/#963 |
-
-### G6.2 User interface & physical view — Ease H · Risk L · released: 10 · open: 2
-
-A general TAPPaaS user experience, starting with a physical view of the site: nodes, bonds, switches and ports, APs, WAN and satellite, with zones, guests and live state on them, designed first in a spike and an ADR. The service catalog and Backstage are decided against it. Linked to G6.1.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#52 | console: agents act through the identity gate | M | M | **Opened 2026-10-26** from #839 P4: a service identity per agent in Authentik, a group limiting its jobs, every job recorded under its name. Builds on (private) |
-| Roadmap#53 | console: a status page and badges for the site's users | M | L | **Opened 2026-10-26** from #839 P4: `status.<domain>` with each published app up or down, and badges; needs gated `proxyRoutes` |
-
-### G6.3 Data model — Ease M · Risk M · released: 11 · open: 2
-
-The meta model of the configuration, written down in [`src/DATAMODEL.md`](src/DATAMODEL.md): every JSON, which field names which object, and the places where the model says one thing twice, fixed or parked. Where a thing is becomes two things, a location and a placement (ADR-036). Linked to G6.2: the console's Physical view draws what this group models.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#54 | Data model: parked simplifications (backup cascade, module placement, `module:service`) | – | – | **Parked** (operator, 2026-10-23): findings 5–7 of `src/DATAMODEL.md`, recorded so they are not lost |
-| Roadmap#55 | Asset lifecycle and CMDB: the actual state of the site (assets, nodes, guests, modules, zones, environments, people) in a CMDB along the IT4IT backbone; an asset from procured to disposed, whether or not it is a node, switch or device at the time; ports and Wi-Fi on the asset; an asset-manager beside or replacing position-manager | H | M | **Opened 2026-10-29.** ADR-040 **Accepted v1.0 2026-10-29**; mostly built and live-tested on hrossen (cmdb-controller on PostgreSQL, asset-manager, the sweep, the console's Assets and Physical views); alerts carry no CI id yet: assets as resources beside the CIs, an asset reused and a CI never; a module is a node of its kind with software in it; a class hierarchy with inheritance, cmdb-controller a 24/7 API with the CLI in front, the metamodel as data in PostgreSQL, OpenTelemetry identity on every CI; build cmdb-controller, borrow IT4IT, UCMDB, CIM, NetBox models; event management a later ADR |
-
-## Wave 5 — enterprise scale and tests
-
-What a site needs beyond one node, and the tests, proofs and sign-offs on real systems, kept apart from development and bug fixes: what is built and waits for a real VPS, a real buddy, a second disk or a real failure, and the test conventions themselves.
-
-### G5.1 Satellite & off-site — Ease H · Risk M · released: 11 · open: 5
-
-Everything the satellite and the off-site copy still have to prove: the satellite as a module on a real VPS, makerfloss's satellite converted, the site-liveness watchers in a real outage, the buddy tunnel and relay, the SSH port passthrough, a mail module's ports and outbound mail through the satellite, and the hardening sign-off.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#29 | Deep test: satellite as a module on a real VPS | H | L | **Test plan written 2026-10-05** (`docs/plans/satellite-test-plan.md`): six phases on hrossen, each with a teardown. Waits for the operator's VPS and a `sat-test` DNS record |
-| Roadmap#31 | backup: a buddy's WireGuard tunnel set up with the peer (`peer add … --tunnel`) | H | M | **Built 2026-10-07** on `buddy-tunnel-796`: `peer add … --tunnel serve\|dial` creates and removes the PBS-only tunnel; `peer check`; serving side live-tested on hrossen 2026-10-08, dialling side needs a second site |
-| Roadmap#32 | satellite: relay a buddy's WireGuard tunnel to the home firewall | M | M | **Opened 2026-10-07** from BUDDY.md: a `buddy-relay` role relaying declared UDP ports (the admin VPN's P5 pattern), so a site reached only through its satellite can serve a buddy |
-| Roadmap#33 | ADR-010 P7 hardening + sign-off | H | L | |
-| Roadmap#85 | satellite: forward a mail module's ports to OPNsense, and send its outbound SMTP through the satellite | M | M | **Built 2026-11-21, on main** (`8e24aba85`..`eaa99d79c`): a `mail-relay` role (`mailRelay.modules`), combinable on a managed satellite, refused on a locked-down vault; the module's `natRules` forward from the tunnel without source NAT, outbound 25 leaves under the satellite's IPv4; ADR-010 §8.4.11. **Open until the live test on a VPS** (with #671): unconfirmed OPNsense API fields, real client IP, SPF/PTR mail test. Same pattern as #795 |
-
-### G5.2 Test coverage & conventions — Ease H · Risk L · released: 3 · open: 3
-
-How tests run — a `test` verb on the managers, a deep test that runs side by side where it can — and the module tests that still miss their conventions or probe the wrong thing.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#34 | `test` verbs on managers | H | L | |
-| Roadmap#86 | Deep test speed: the site's deep suites side by side | M | M | **Opened 2026-11-27**, planned for 2.7. Landed: VM suite 3 at a time, offline suites alongside, step times; tappaas-cicd 66 → 52 min. `docs/plans/deep-test-speed.md` |
-| Roadmap#35 | nextcloud test 12 probes the browser URL from wherever it runs | L | L | Maintainer-owned (@ErikDaniel007). Not "403 = pass": skip with a reason when the test host is outside the route's `proxyAllowedZones` (exit 77), as Test 9z does |
-
-### G5.3 Enterprise scale — Ease H · Risk M · open: 3
-
-Placement and resources for a site of several nodes: guests placed and rebalanced by PVE 9.2's load balancer over a list of candidate nodes, falling back to a module's small values when no node can fit the full ones, the boot mirror proven to survive a lost disk, and memory ballooning as an opt-in.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#39 | Boot mirror: health check for an unregistered ESP, and the mirror drills | M | L | **Opened 2026-11-09** from #403: health reports an `rpool` member with no registered ESP; boot with either disk detached; a disk replaced by the runbook |
-| Roadmap#40 | Dynamic placement of workloads (PVE 9.2 CRS load balancer) | H | M | **Opened 2026-10-15.** Opt-in next to the fixed default: `HANode` as a list, an empty list = dynamic; CPU level (#827), capable nodes (#836). From #884: fall back to small values under constraint. ADR first |
-| Roadmap#41 | Memory ballooning as an opt-in per module | M | M | A minimum memory per module (`balloon`), counted by the capacity check; not for passthrough VMs. First: is free-page reporting on? Opened 2026-10-27 |
-
-## Wave 4 — additive capabilities
-
-New capabilities with low upgrade risk.
-
-### G4.4 Storage & physical devices — Ease H · Risk L · released: 5 · open: 3
-
-Shared storage as a managed part of a site: the rest of the NFS service, NFS over TLS included.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#23 | ADR-029 NFS: remaining work packages from #766 | M | L | Export backup, NAS servers, storage zone, LXC consumers, quota health, `show`/`purge`. **2026-10-05:** ADR-029 v0.8 (shares by name, pending mounts, `subdir`) built, smoke-tested |
-| Roadmap#25 | cluster: check SSD wear, and place the boot and Loki disks on purpose | M | L | **Opened 2026-10-20:** the PVE boot disk writes more than the VM pool (about 100 GB a day measured on hrossen) and nothing watches wear. ADR-042's disk CIs give wear a home |
-| Roadmap#26 | NFS over TLS for `pvehost:nfs` | H | M | ADR-029 v0.7: OpenZFS `sharenfs` cannot carry `xprtsec` |
-
-### G4.5 Governance, CI & sign-offs — Ease M · Risk L · released: 7 · open: 2
-
-The project's own machinery: community-health files, the remaining ADRs, a tool for urgent patches and a lint for the logging functions.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#27 | ADR-015 community-health files | L | L | |
-| Roadmap#28 | legal/processor ADR | M | L | |
-
-### G4.6 Backup operations & buddy health — Ease M · Risk M · released: 8 · open: 4
-
-The backup server's own housekeeping and the weekly window it runs in: garbage collection and re-verify weekly instead of every night, the backup disks idle in between, deferred reboots and node kernel reboots in a planned weekly run, and a buddy that pulls a site's backups owning its copy and telling that site's operator when something goes wrong, a changed encryption key included. Related backup rows stay where they are: the buddy tunnel and the outside heartbeat (#796, #776) in G5.1.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#24 | backup: spin down the tankb/tankc backup disks when idle | L | L | **Opened 2026-10-20:** the backup pools' spinning disks run 24/7 for about 30 minutes of writes a night; nothing sets a standby timer. Fewer heavy nights (#987) give the disks idle time |
-| Roadmap#82 | backup: the pulling buddy reports its copy's health to the source operator | M | L | **Opened 2026-11-26:** no read or audit grant on a buddy's copy (a pinhole a 0-day could use); the puller prunes, and mails both operators on a failed sync or prune, a bad verify, or a copy older than `maxAge`. Alert rule for failed PBS tasks; the pulse reports down only after two consecutive failed polls |
-| Roadmap#83 | Backup key compromise protection: the buddy detects a changed encryption key | M | M | **Opened 2026-11-22:** a hacked tappaas-cicd can swap the backup key, fake the #874 warnings and wait half a year. The buddy pins the key fingerprint at `peer add`, checks each pulled snapshot and alerts through its own mail. Open: the fingerprint is likely forgeable, so a master key or an offline-key restore drill from the buddy copy |
-| Roadmap#84 | update-tappaas: a weekly maintenance window for deferred reboots and node kernel reboots | M | H | **Opened 2026-11-26:** `maintenanceWindow` in `site.json`: deferred guest reboots, nodes with a kernel gap rebooted one at a time, the weekly backup jobs, an alert window over it; the mothership never reboots itself |
-
-## Wave 3 — stability & correctness
-
-Low upgrade risk. Build continuously, in any order within a group.
-
-### G3.1 cluster:vm lifecycle & capacity — Ease L · Risk M · released: 44 · open: 3
-
-Guests sized, placed, started and stopped right: memory defaults from measurement, moving a running guest to another node, a readiness wait that skips UDP ports, hardware drift, shutdown and boot order, storage growth and placement, a composite-module ADR, a sweep that survives a guest restarting itself, a capacity pre-flight before the sweep, and size changes a legacy site can see.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#5 | ADR needed: resource allocation — pools consumed by allocations (storage, RAM, CPU, addresses, VLANs) | H | M | **Opened 2026-10-29** from ADR-040 O10: IT4IT's Resource is consumed; ADR-040 leaves `pool` and `allocated-to` in the CMDB's model for it. Related: #838, #884, #833 |
-| Roadmap#6 | A composite-module ADR: `cluster`, `kubernetes`, and modules that only provide artefacts | H | M | ADR-022d and ADR-026 defer `cluster`/`kubernetes` to an ADR that does not exist, and `templates` fits no `kind`; interim values in ADR-022d v1.2. With @ErikDaniel007 |
-| Roadmap#76 | Replication freeze at the 02:00 nightly hung the mothership; a node upgrade was cut off; 5 days without DNS, backups or alerts | M | H | **Opened 2026-11-30** from the makerfloss outage (11-25 → 11-30). Four fixes: keep the nightly off the */15 replication slots and thaw a guest left frozen; no fsfreeze for the firewall; node upgrades detached on the node, with a dpkg check first; a heartbeat checked from outside the mothership |
-
-### G3.2 Identity & SSO wiring — Ease M · Risk L · released: 17 · open: 1
-
-Every app wired to the identity provider the same way: OIDC for Nextcloud and forgejo, a site-specific login page, logging's SSO dependency, a test for forward-auth, and Jellyfin behind forward-auth with Authentik sign-in.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#77 | A dmz module with an LDAP outpost can read the whole Authentik directory | M | M | **Opened 2026-11-22** (@AndreasJe, from his mail module): his module runs its own LDAP outpost (verbs on his fork); its lookup account lists every account and group, and the outpost token reaches the same by API. Options: a foundation LDAP outpost next to Authentik over LDAPS, or push the group's members and bind per user. Group-scoped search in Authentik is to verify. **Needs a decision** |
-
-### G3.3 App module fixes — Ease L · Risk L · released: 16 · open: 9
-
-The known rough edges of the app modules, fixed and tested so they stay fixed: Nextcloud Talk end to end, Home Assistant (maintainer-owned fixes, locale from the site, OIDC staging), Nextcloud and euro-office, litellm consumers, windows-server, forgejo, in-guest backups and container stop timeouts.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#7 | hass: a lost LLAT blocks every update | L | L | **Assigned to @ErikDaniel007 — do not fix (operator, 2026-09-26).** `ha-llat.sh` has no recovery path, so a lost token blocks every update |
-| Roadmap#8 | hass: backup freeze leaves Frigate unhealthy | M | L | |
-| Roadmap#9 | hassanova has no release baseline | L | M | Fix exists unmerged (`ed8a9799`), but landing it makes the merge reconcile a Production module for the first time (Risk M). **Needs its owner or a decision** |
-| Roadmap#10 | hass locale from site master data | M | L | **Parked 2026-09-21:** no test site runs hass. The fix is written on the issue — `core_config` at `lib/config.sh:158` plus a converge for onboarded instances, from `.location`. Moved from G1.7 2026-11-09 (operator). |
-| Roadmap#11 | hass: appliance-aware OIDC staging | M | L | Moved from G3.2 2026-11-09 (operator). |
-| Roadmap#12 | litellm:models cannot reach an appliance consumer | M | L | |
-| Roadmap#13 | Nextcloud-hub revisited: Talk never worked end to end; races, retries and tests hid real failures | H | M | Talk stack and Nextcloud 35 on `main` (`c998ca5f`). Open: how @AndreasJe's branch lands, one `/etc/secrets` mode, rotating early OIDC secrets — until an off-network Talk call works |
-| Roadmap#14 | windows-server: `deploy-instances.sh` missing | L | L | **Verified open 2026-09-26** (low-risk sweep): the script does not exist; writing it is the work |
-| Roadmap#15 | In-guest backup timers: drop for PBS or say why they stay | L | L | **2026-10-14:** identity, coturn, euro-office, vaultwarden dropped (three had produced empty archives every night). **litellm and openwebui assigned to @ErikDaniel007** — openwebui's `restore.sh` reads `/var/backup` |
-
-### G3.4 AI stack maturity — Ease M · Risk M · released: 8 · open: 4
-
-A production-grade AI stack: hardened and kept current, LiteLLM sized for its workers, and vLLM's models recoverable after a restore.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#16 | litellm production-grade | M | L | Renamed backups: old backup files must still restore |
-| Roadmap#17 | vllm-amd: privileged LXC, unauthenticated vLLM API, sshd password auth | M | L | **Opened 2026-10-09** from the #788 triage of its Debian LXC: root in ct312 is root on tappaas2 (Docker inside, GPU devices); vLLM :8000 on all interfaces with no `--api-key`, bypassing LiteLLM; `PasswordAuthentication yes` |
-| Roadmap#18 | vllm-amd: the models bind mount is in no backup | M | L | The 33 GB `/tanka1/vllm-models` bind mount is in no backup, so a restored container has no models. Maintainer @ErikDaniel007: re-download, back it up, or call it cache |
-| Roadmap#20 | vllm-amd: a new API key does not reach LiteLLM; its tests stay green | M | L | **Opened 2026-10-16:** the sweep updated LiteLLM before vllm-amd, so its consumers kept `none` for about 30 hours and `module test litellm` passed. Maintainer @ErikDaniel007 |
-
-### G3.5 Installer UX — Ease L · Risk L · released: 3 · open: 1
-
-A first install that is easier to get through: a first node that can be run again, that shows its progress, and that asks only what the hardware needs. A bootstrap that resumes from any step is ADR-037 P3b. A stack's install plan names what each module leaves for the operator, and nothing when nothing is left.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#78 | Install plan: say which modules need the operator, and what; restructure INSTALL.md | M | L | Opened 2026-11-19: every module shows "INSTALL.md has steps for you" (template heading); `afterInstall` in module JSON, new INSTALL.md layout |
-
-### G3.6 Update speed — Ease M · Risk M · released: 3 · open: 2
-
-A site update that spends its time on what changed: builds, restarts and re-applies only on change, modules side by side. Left for 2.7: a site cache and parallel guest builds, a cheaper foundation phase and pre-update test.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#79 | update: a site build cache (ncps), parallel guest builds, systems in Attic | M | M | **Opened 2026-11-27**, planned for 2.7, split from #942: a pin move costs ~4½ min over a quiet update. Cross-site publishing stays with #931 |
-| Roadmap#80 | update: foundation applies compare before writing; the pre-update test reused from the last update | M | M | **Opened 2026-11-27**, planned for 2.7: options 3 and 4 of `docs/plans/update-tests-and-foundation.md`; 4 changes what counts as a known failure, design note first |
-
----
-
-## Wave 2 — network behaviour hardening
-
-Changes to live firewall and DNS behaviour on every installation. Restrictive defaults get harder to introduce the longer users rely on permissive ones, so they come early; every change shows its dry-run diff before `--apply`.
-
-### G2.1 Firewall exposure & rule order — Ease M · Risk H · released: 33 · open: 6
-
-Tighter firewall defaults that keep what modules need: the gateway, GUI/SSH and anti-spoofing rules, pinholes that nothing shadows, IPv6 in every zone policy, a reviewed tier model and rule creation, a rules manager that reports overlaps, covered pinholes and rule order, IP blocklists from `site.json`, a module's egress narrower than its zone's, and CrowdSec's community list as an opt-in. The NetBird rules are low priority until the NetBird decision.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#1 | Persist the NetBird OPT1 pass rule | L | M | **Low priority this sprint (2026-10-12)**, pending the NetBird decision (*Decisions*). Land with #222 |
-| Roadmap#2 | NetBird → srv floating rule is fragile | L | M | **Low priority this sprint (2026-10-12)**, pending the NetBird decision. The #816 review found no code that creates NetBird rules |
-| Roadmap#3 | network:rules: `egressPolicy: restricted`, a module's egress below its zone's `access-to` | M | M | Worth building; the proposal needs four changes. Module egress (band 7) runs before the zone baseline (band 8), so the block must come with passes for the gateway's DNS, NTP, DHCP and ICMP. Slots may be shared because all rules are passes, so the block needs a reserved last position and a pass through `rule_overlap.py`. Traffic within a zone probably never reaches the firewall, so sites in one zone may still reach each other, and `to: hosting` in the same zone would have no effect: test that first. IPv4 and IPv6 both; an unresolved host alias makes the block fail open; a restricted NixOS guest loses its package source. From @AndreasJe (hosting) |
-| Roadmap#4 | CrowdSec community blocklist as an opt-in per site | L | L | **Opened 2026-11-09.** Off by default: enrolling sends each local ban (attacker IP, scenario, time) to CrowdSec SAS, and shared reputation can block CGNAT and VPN users. #925 covers known-bad networks without sharing |
-| Roadmap#72 | Do IDS and bans cover traffic arriving through a mail-relay satellite tunnel? | M | M | **Opened 2026-11-22** (@AndreasJe, from his mail module). **Answered 2026-11-22:** Suricata watches the WAN only (tunnel not inspected); CrowdSec's pf bans apply on every interface, the tunnel included; nothing bans on mail logins yet — next: module-supplied CrowdSec acquisitions (Postfix/Dovecot from Loki), like module alert rules |
-| Roadmap#73 | network:nat: two modules can forward the same WAN port without a warning | L | M | **Opened 2026-11-24** (from the #964 discussion): forwards are matched by module description only, so a second module on the same port and interface is added silently and never matches; also a natRule on 80/443 would take the WAN traffic from Caddy. Fix: refuse a held port at install/update naming its owner, refuse 80/443 on the WAN, and flag it in `module-manager validate`. Needed before a second mail server |
-
-### G2.2 DNS resolver robustness — Ease L · Risk M · released: 12 · open: 1
-
-A resolver that holds up: a working Unbound restart, a written IPv6 stance, DNSSEC with split horizon, and DNS blocklists kept fresh, with one threat-only list on by default for new sites.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| Roadmap#74 | Inside-only DNS records use Unbound's 1-hour default TTL | L | M | **Opened 2026-11-29** (@AndreasJe; a phone leaving the Wi-Fi keeps the inside address for up to an hour). **Analysed 2026-11-30:** OPNsense has a per-record `ttl`, but the Ansible host module cannot set it, so `add` must write it through the API. The patch must also bring existing records to the TTL, plus the AAAA records and the per-name records that replaced the wildcard. Andreas offers the patch; NAT reflection for mail and public IPv6 noted as later steps |
 
 ---
 
@@ -510,15 +440,15 @@ The rows below are what it carried, by the wave and group they came from.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ Roadmap#75 | Retention of pre-update snapshots | L | L | **Opened 2026-11-22** (@AndreasJe, from his mail module). **Answered 2026-11-22:** keep the newest `snapshotRetention` (site.json, default 5) per guest, by count only. Gap: no age limit — a module not updated keeps old snapshots indefinitely — and no per-module setting. Next: a per-module count and a maximum age enforced by the sweep |
+| ✅ #969 | Retention of pre-update snapshots | L | L | **Opened 2026-11-22** (@AndreasJe, from his mail module). **Answered 2026-11-22:** keep the newest `snapshotRetention` (site.json, default 5) per guest, by count only. Gap: no age limit — a module not updated keeps old snapshots indefinitely — and no per-module setting. Next: a per-module count and a maximum age enforced by the sweep |
 
 #### G3.4 AI stack maturity — Ease M · Risk M
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ Roadmap#19 | litellm's default workers do not fit its default 4 GB | L | L | Found 2026-09-20 by `--deep`: litellm plus four workers leave 43 MB free in the default 4 GB. Either the default memory covers the workers, or the workers follow the memory |
-| ✅ Roadmap#21 | litellm: `trusted_proxy_ranges` and env-credential login (1.103 warnings) | L | L | **Opened 2026-10-08.** Merge pair with #828: name the proxy so failed sign-ins are limited per client; master-key login off where SSO is wired |
-| ✅ Roadmap#22 | litellm: the UI accepts the master key as a static admin login | L | L | **Opened 2026-10-14.** Merge pair with #800: `disable_env_credential_login` once a real admin exists; INSTALL.md calls the master key the fallback login today |
+| ✅ #677 | litellm's default workers do not fit its default 4 GB | L | L | Found 2026-09-20 by `--deep`: litellm plus four workers leave 43 MB free in the default 4 GB. Either the default memory covers the workers, or the workers follow the memory |
+| ✅ #800 | litellm: `trusted_proxy_ranges` and env-credential login (1.103 warnings) | L | L | **Opened 2026-10-08.** Merge pair with #828: name the proxy so failed sign-ins are limited per client; master-key login off where SSO is wired |
+| ✅ #828 | litellm: the UI accepts the master key as a static admin login | L | L | **Opened 2026-10-14.** Merge pair with #800: `disable_env_credential_login` once a real admin exists; INSTALL.md calls the master key the fallback login today |
 
 ### Wave 4 — additive capabilities
 
@@ -526,7 +456,7 @@ The rows below are what it carried, by the wave and group they came from.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ Roadmap#81 | backup: garbage collection weekly, prune daily, and keep GC out of the pull window | L | L | **Opened 2026-11-26:** on hrossen GC takes 50–145 min a night for about 5.5 GB back and runs into the 04:00 pull; weekly does a seventh of the work. Also decide how often re-verify runs (85–90 min a night since the rasmus pull) |
+| ✅ #987 | backup: garbage collection weekly, prune daily, and keep GC out of the pull window | L | L | **Opened 2026-11-26:** on hrossen GC takes 50–145 min a night for about 5.5 GB back and runs into the 04:00 pull; weekly does a seventh of the work. Also decide how often re-verify runs (85–90 min a night since the rasmus pull) |
 
 ### Wave 5 — enterprise scale and tests
 
@@ -534,15 +464,15 @@ The rows below are what it carried, by the wave and group they came from.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ Roadmap#30 | Report a site that has gone dark (outside heartbeat) | M | L | **Built 2026-10-15** (ADR-031, `7654bedd`, `5cdaf047`, `0005a687`, `8a06e666`): the backup node's pulse watches each buddy we pull (mails both operators), the buddies that pull us (last pull), and this site (uplink, firewall, mothership, PBS); a standalone pulse for a non-TAPPaaS buddy (BUDDY.md Setup 3); a satellite watches its home site's tunnel. Mail via postfix (nodes, debianhosts, satellites: direct). Open before closing: a real alert mail delivered, and a real satellite (#775) |
+| ✅ #776 | Report a site that has gone dark (outside heartbeat) | M | L | **Built 2026-10-15** (ADR-031, `7654bedd`, `5cdaf047`, `0005a687`, `8a06e666`): the backup node's pulse watches each buddy we pull (mails both operators), the buddies that pull us (last pull), and this site (uplink, firewall, mothership, PBS); a standalone pulse for a non-TAPPaaS buddy (BUDDY.md Setup 3); a satellite watches its home site's tunnel. Mail via postfix (nodes, debianhosts, satellites: direct). Open before closing: a real alert mail delivered, and a real satellite (#775) |
 
 #### G5.2 Test coverage & conventions — Ease H · Risk L
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ Roadmap#36 | litellm test.sh conventions | L | L | 2 of 6 items done |
-| ✅ Roadmap#37 | openwebui test coverage | L | L | |
-| ✅ Roadmap#38 | vllm-amd: `test-model.sh` drifted from the compose `update.sh` generates | L | L | |
+| ✅ #120 | litellm test.sh conventions | L | L | 2 of 6 items done |
+| ✅ #119 | openwebui test coverage | L | L | |
+| ✅ #409 | vllm-amd: `test-model.sh` drifted from the compose `update.sh` generates | L | L | |
 
 ### Wave 6 — site fabric and user experience
 
@@ -550,7 +480,7 @@ The rows below are what it carried, by the wave and group they came from.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ Roadmap#87 | Public DNS records for per-service names, written automatically | M | M | **Building 2026-11-27.** `ca-manager` writes each published name's A/AAAA through the domain's registered provider (experimental `record` verbs); `network:proxy` asks on install/update/delete; only records TAPPaaS created are changed. First driver Simply.com, first site hrossen.dk. Related to #383, #830 |
+| ✅ #992 | Public DNS records for per-service names, written automatically | M | M | **Building 2026-11-27.** `ca-manager` writes each published name's A/AAAA through the domain's registered provider (experimental `record` verbs); `network:proxy` asks on install/update/delete; only records TAPPaaS created are changed. First driver Simply.com, first site hrossen.dk. Related to #383, #830 |
 
 ### Wave 7 — enhance the stacks
 
@@ -558,7 +488,7 @@ The rows below are what it carried, by the wave and group they came from.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ Roadmap#92 | Docs on lazysite: tappaas.org rendered from Markdown by TAPPaaS, published by Woodpecker | M | L | Live 2026-11-18 at docs.tappaas.hrossen.dk, built by the pipeline on `woodpecker-tappaas`. Open: rebuild on TAPPaaS changes, nav out of `mkdocs.yml`, tappaas.org DNS (#935) |
+| ✅ #937 | Docs on lazysite: tappaas.org rendered from Markdown by TAPPaaS, published by Woodpecker | M | L | Live 2026-11-18 at docs.tappaas.hrossen.dk, built by the pipeline on `woodpecker-tappaas`. Open: rebuild on TAPPaaS changes, nav out of `mkdocs.yml`, tappaas.org DNS (#935) |
 
 ## Release 2.6 — staging 2026-12-04 · production 2026-12-08
 
