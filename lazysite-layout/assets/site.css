@@ -72,6 +72,7 @@ body.mapview .page>h1{position:absolute;width:1px;height:1px;overflow:hidden;cli
 .mm__links li,.mm__kids li{padding:.16rem 0}
 .mm__links a{text-decoration:none}
 .mm__links a::before{content:"\2192\00a0";color:var(--muted)}
+.mm__links a.mm__ext::after{content:"\00a0\2197";color:var(--muted)}
 .mm__kids{columns:2;column-gap:1rem}
 .mm__kids li{break-inside:avoid}
 .mm__hits li{padding:.3rem 0;border-bottom:1px solid var(--line)}

@@ -18,14 +18,14 @@ all other stacks depend.
 |-------|-------------|
 | **Foundation Stack** | The infrastructure layer providing virtualization, networking, storage, security, backup, and identity management upon which all other stacks depend |
 | **AI Stack** | Private AI capabilities including local large language models, chat interfaces, and AI-powered automation workflows |
-| **Productivity Stack** | Business and personal productivity tools including file sharing, workflow automation, and collaboration services |
-| **Home Stack** | Home and family-oriented services such as home automation, media streaming, and personal data management |
-| **IoT Stack** | Device gateways (Zigbee and friends), isolated in their own network zones |
+| **Collaboration Stack** | Business and personal productivity tools including file sharing, office documents, and calls |
+| **Home Stack** | Home and family-oriented services such as home automation, device gateways, media streaming, and personal data management |
 | **DevOps Stack** | Software development and operations capabilities including CI/CD pipelines, code repositories, and deployment automation |
+| **Security Stack** | Applications for personal and team security, such as the password vault |
+| **Web hosting Stack** | Websites served from your own platform |
 
 !!! note
-    More stacks are planned and not all capabilities below are implemented yet
-    (planned ones are marked). TAPPaaS also allows any community or private modules
+    More stacks are planned. TAPPaaS also allows any community or private modules
     to be deployed. The current module catalog per stack lives under
     [Stacks](../stacks/index.md).
 
@@ -46,24 +46,27 @@ Strategy_Capability(capTAPPaaS, "TAPPaaS Platform")
 ' Stacks
 Strategy_Capability(capFound, "Foundation Stack")
 Strategy_Capability(capAI, "AI Stack")
-Strategy_Capability(capProd, "Productivity Stack")
+Strategy_Capability(capProd, "Collaboration Stack")
 Strategy_Capability(capHome, "Home Stack")
-Strategy_Capability(capIoT, "IoT Stack")
 Strategy_Capability(capDevOps, "DevOps Stack")
+Strategy_Capability(capSec, "Security Stack")
+Strategy_Capability(capWeb, "Web hosting Stack")
 
 ' TAPPaaS aggregates all stacks
 Rel_Aggregation_Down(capTAPPaaS, capFound)
 Rel_Aggregation_Down(capTAPPaaS, capAI)
 Rel_Aggregation_Down(capTAPPaaS, capProd)
 Rel_Aggregation_Down(capTAPPaaS, capHome)
-Rel_Aggregation_Down(capTAPPaaS, capIoT)
+Rel_Aggregation_Down(capTAPPaaS, capSec)
+Rel_Aggregation_Down(capTAPPaaS, capWeb)
 Rel_Aggregation_Down(capTAPPaaS, capDevOps)
 
 ' All stacks depend on Foundation
 Rel_Serving_Up(capFound, capAI)
 Rel_Serving_Up(capFound, capProd)
 Rel_Serving_Up(capFound, capHome)
-Rel_Serving_Up(capFound, capIoT)
+Rel_Serving_Up(capFound, capSec)
+Rel_Serving_Up(capFound, capWeb)
 Rel_Serving_Up(capFound, capDevOps)
 
 @enduml
@@ -153,31 +156,30 @@ Rel_Serving_Right(capInference, capGateway)
 | Chat Interface | Web-based AI conversation interface | OpenWebUI |
 | Model Gateway | Unified API for multiple AI providers | LiteLLM |
 | On-prem AI | On-premise model execution | vLLM |
+| Workflow Automation | Process automation and integrations | n8n |
 
-## Productivity Stack
+## Collaboration Stack
 
-The Productivity Stack provides business and personal productivity tools.
+The Collaboration Stack provides business and personal productivity tools.
 
 ```kroki-plantuml
 @startuml
 !include <archimate/Archimate>
 
-title Productivity Stack Capabilities
+title Collaboration Stack Capabilities
 
-' Productivity Stack
-Strategy_Capability(capProd, "Productivity Stack")
+' Collaboration Stack
+Strategy_Capability(capProd, "Collaboration Stack")
 
 ' Productivity capabilities
 Strategy_Capability(capFiles, "File Storage")
-Strategy_Capability(capWorkflow, "Workflow Automation")
+Strategy_Capability(capOffice, "Office Documents")
 Strategy_Capability(capCollab, "Collaboration")
-Strategy_Capability(capSecrets, "Secret Management")
 
 ' Productivity Stack aggregates
 Rel_Aggregation_Down(capProd, capFiles)
-Rel_Aggregation_Down(capProd, capWorkflow)
+Rel_Aggregation_Down(capProd, capOffice)
 Rel_Aggregation_Down(capProd, capCollab)
-Rel_Aggregation_Down(capProd, capSecrets)
 
 @enduml
 ```
@@ -185,9 +187,8 @@ Rel_Aggregation_Down(capProd, capSecrets)
 | Capability | Description | Realized By |
 |------------|-------------|-------------|
 | File Storage | Document storage and sharing | Nextcloud |
-| Workflow Automation | Process automation and integrations | n8n *(planned)* |
-| Collaboration | Team collaboration features | Nextcloud |
-| Secret Management | Secure credential storage | Vaultwarden |
+| Office Documents | Documents, spreadsheets and presentations in the browser | EURO Office |
+| Collaboration | Team collaboration, calls and video meetings | Nextcloud |
 
 ## Home Stack
 
@@ -216,15 +217,9 @@ Rel_Aggregation_Down(capHome, capMedia)
 | Capability | Description | Realized By |
 |------------|-------------|-------------|
 | Home Automation | Smart home control and automation | Home Assistant |
-| Media Streaming | Media server and streaming | Jellyfin *(planned)* |
-
-## IoT Stack
-
-The IoT Stack provides device gateways, isolated in their own network zones.
-
-| Capability | Description | Realized By |
-|------------|-------------|-------------|
-| Zigbee Gateway | Sensors, switches and lights via ConBee | deCONZ |
+| Media Streaming | Media server and streaming | Jellyfin |
+| Photos | Photos and videos, with backup from the phone | Immich |
+| Zigbee Gateway | Sensors, switches and lights via ConBee, isolated in its own network zone | deCONZ |
 
 ## DevOps Stack
 
@@ -252,5 +247,19 @@ Rel_Aggregation_Down(capDevOps, capPipeline)
 
 | Capability | Description | Realized By |
 |------------|-------------|-------------|
-| Code Repository | Source code management | *(planned)* |
-| CI/CD Pipelines | Build and deployment automation | *(planned)* |
+| Code Repository | Source code management | Forgejo |
+| CI/CD Pipelines | Build and deployment automation | Woodpecker |
+| Artifacts | Images and packages, and a cache of the public registries | Artifact Keeper |
+| Planning | Boards and backlog | Vikunja |
+
+## Security Stack
+
+| Capability | Description | Realized By |
+|------------|-------------|-------------|
+| Secret Management | Secure credential storage | Vaultwarden |
+
+## Web hosting Stack
+
+| Capability | Description | Realized By |
+|------------|-------------|-------------|
+| Websites | Websites written in Markdown, published from a git repository | Lazysite |

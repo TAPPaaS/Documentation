@@ -11,11 +11,11 @@ TAPPaaS 2.0 is operated through a small set of **managers** and **controllers**,
 running on the CICD mothership:
 
 - **Managers** own a *domain* of the platform — one per part of the
-  [taxonomy](../generated/ontology.md): Site, People, Module (Apps),
-  Environment, Network, Backup, Health, and Satellite. When you install, update or
+  [taxonomy](../generated/ontology.md): Site, Identity, Module (Apps),
+  Environment, Network, Backup, Storage, Health, Assets and Certificates. When you install, update or
   reconfigure something, you talk to a manager.
 - **Controllers** wrap a *concrete system* — OPNsense, Proxmox, the identity stack,
-  backup, access points, switches, node provisioning — and expose it to the managers.
+  backup, the CMDB, node provisioning — and expose it to the managers.
   You rarely call a controller directly, but they're where the system-specific
   knowledge (and troubleshooting detail) lives.
 
@@ -33,9 +33,10 @@ These pages are always current with the source code (new managers and controller
 appear here automatically):
 
 - **Managers** — see the *Managers* section in the sidebar: one page per manager
-  (site, people, module, environment, network, backup, health, satellite).
+  (site, identity, module, environment, network, backup, storage, health, asset, CA, switch,
+  access points).
 - **Controllers** — see the *Controllers* section: one page per controller
-  (opnsense, proxmox, identity, backup, ap, switch, node-provisioner).
+  (opnsense, proxmox, authentik, backup server, CMDB, node-provisioner).
 - **[Network Zones](../generated/zones.md)** — the zone model the network manager
   maintains.
 - **[Firewall Rules](../generated/firewall-rules.md)** — how the zones and the modules in

@@ -20,7 +20,8 @@ addresses security across seven areas:
 
 A trusted, self-hostable password manager is essential; the choice is **Bitwarden/VaultWarden** —
 a Rust reimplementation of the Bitwarden server, audited, and the only true open-source
-self-hostable option. The same vault also holds integration secrets, which simplifies setup.
+self-hostable option. The passwords and tokens the modules themselves need are generated at
+install and kept on the mothership and in the guest, readable only by their owner.
 
 The server runs behind the TAPPaaS reverse proxy, so it is reachable everywhere; secrets are stored
 encrypted, so even a server compromise does not expose the passwords.
@@ -64,20 +65,32 @@ External access is controlled by three components:
   [`network`](../generated/design/network.md) `network:proxy` capability). For sites without a public
   IP, the [`satellite`](../generated/foundation/satellite.md) blind reverse-proxy publishes services
   over a WireGuard tunnel.
-- A **blocking firewall** filtering DNS and IPs against public block lists (Unbound DNSBL).
-- Participation in the **CrowdSec** network (planned).
+- A **blocking firewall** filtering DNS and IPs against public block lists (Unbound DNSBL and
+  IP block lists, refreshed daily).
+- **CrowdSec** on the firewall, which reads the reverse proxy's access logs and bans an address
+  for four hours after sign-in brute force, known-exploit requests or scanning. It runs locally
+  and shares nothing with a central service.
 
 ## Supply chain security
 
 - Use software only from major open-source organisations with a good security history.
-- Monitor CVE publications across all TAPPaaS packages.
-- Keep software patched weekly (automated).
+- Accept only signed releases: a site checks the signature before it moves to new code, and
+  every NixOS guest accepts only signed software — see
+  [Verified Updates](../generated/verified-updates.md).
+- Know what runs: each site keeps an inventory of its software and scans it for known
+  vulnerabilities after every nightly update. What has been decided about a finding is
+  published with the modules as VEX, so a site sees only what matters.
+- Keep software patched nightly (automated), with fixes for security problems carried to the
+  releases in service without waiting for the next one — see the
+  [Release Train](../generated/release-train.md).
 
 ## Monitoring
 
 Observability is delivered by the **Health** lens — the
-[`logging`](../generated/foundation/logging.md) foundation module (Loki / Grafana / Promtail) with
+[`logging`](../generated/foundation/logging.md) foundation module (Loki / Grafana / Alloy) with
 the [health-manager](../generated/managers/health-manager.md) aggregating module and VM health.
+With security monitoring switched on, rules over the central logs detect break-in attempts and
+tampering, and Suricata watches the WAN for known attack traffic.
 
 ## Resiliency in case of breach
 

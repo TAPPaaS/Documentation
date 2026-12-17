@@ -322,6 +322,7 @@
         n.d.links.forEach(function (l) {
           var li = h("li"), a = h("a", null, l.label);
           a.href = l.url;
+          if (/^https?:/.test(l.url)) { a.target = "_blank"; a.rel = "noopener"; a.className = "mm__ext"; }
           li.appendChild(a); ul.appendChild(li);
         });
         detail.appendChild(ul);

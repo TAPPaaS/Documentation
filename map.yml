@@ -7,7 +7,8 @@
 #   text:     what the panel says about it (plain text; a blank line starts a paragraph)
 #   links:    pages to read on, as site addresses (/generated/zones, with or
 #             without #anchor); the page's title is shown. An outside link is
-#             written {label: ..., url: https://...}
+#             written {label: ..., url: https://...} and opens in a new tab. A topic
+#             without a page of its own links the nearest page and its outside source.
 #   status:   planned   - for what is designed but not in the release yet
 #   children: the topics under it
 #
@@ -96,13 +97,13 @@ map:
           children:
             - label: Firewall
               text: An OPNsense virtual machine is the site's router and firewall. Nothing passes unless a rule allows it, every TAPPaaS rule is logged, and the rules are evaluated in fixed bands so the outcome is predictable.
-              links: [/generated/firewall-rules, /generated/foundation/network, /generated/controllers/opnsense-controller]
+              links: [/generated/firewall-rules, /generated/foundation/network, /generated/controllers/opnsense-controller, {label: "OPNsense", url: "https://opnsense.org"}]
             - label: Network zones
               text: The network is split into VLAN-separated zones with trust tiers - management, services, home, IoT, guest and DMZ. Access is granted only from a more trusted zone to a less trusted one, isolated zones are reachable by nobody, and only management reaches everything.
               links: [/generated/zones, /generated/design/network]
             - label: Zero trust between modules
               text: Being inside the network earns no access. A module is reachable only on the ports it declares, from the zones it names; these declarations are compiled into per-module firewall rules and checked when they are built.
-              links: [/generated/firewall-rules, /what/principles]
+              links: [/generated/firewall-rules, /what/principles, /generated/services/network-rules]
             - label: Generated rules
               text: Firewall rules are generated from the zone definitions and the modules' declarations. Every update reconciles them - missing rules are added, undeclared ones removed, and a rule changed by hand on the firewall is put back. Rules you make yourself under other names are left alone.
               links: [/generated/firewall-rules, /generated/managers/network-manager]
@@ -111,25 +112,25 @@ map:
               links: [/generated/zones]
             - label: Reverse proxy (Caddy)
               text: Caddy on the firewall terminates TLS for every published name, with a certificate per name or the environment's wildcard. Nothing is published unless its module declares it.
-              links: [/generated/foundation/network]
+              links: [/generated/foundation/network, /generated/services/network-proxy, {label: "Caddy", url: "https://caddyserver.com"}]
             - label: Proxy access rules
               text: A published route can be limited to named zones, networks, the internet or nobody, with exceptions per path and an optional sign-in gate.
-              links: [/generated/foundation/network]
+              links: [/generated/foundation/network, /generated/services/network-proxy]
             - label: One address inside and out
               text: A published name answers at the same address from inside and outside. Inside, DNS points it at the reverse proxy, so internal users pass the same access control as everyone else.
-              links: [/generated/design/network]
+              links: [/generated/design/network, /generated/services/network-dns]
             - label: DNS blocklists
               text: The firewall's resolver refuses names on block lists, refreshed daily. A new site starts with a threat-intelligence list for the home and guest zones; broader lists (hagezi, OISD, AdGuard, Steven Black) are the operator's choice.
-              links: [/generated/design/network, /generated/managers/site-manager]
+              links: [/generated/design/network, /generated/managers/site-manager, {label: "hagezi DNS blocklists", url: "https://github.com/hagezi/dns-blocklists"}]
             - label: IP blocklists
               text: Lists of hostile addresses named in the site file are refreshed daily and blocked both inbound on the WAN and outbound from every zone. None is set by default; Spamhaus DROP is the documented example.
-              links: [/generated/firewall-rules, /generated/design/network]
+              links: [/generated/firewall-rules, /generated/design/network, {label: "Spamhaus DROP", url: "https://www.spamhaus.org/blocklists/do-not-route-or-peer/"}]
             - label: DNSSEC
               text: The resolver validates DNSSEC, on by default.
               links: [/generated/design/network]
             - label: CrowdSec
               text: CrowdSec on the firewall reads the reverse proxy's access logs and bans an address for four hours across all published names - for sign-in brute force, known-exploit requests and scanners. It runs locally and shares nothing with a central service.
-              links: [/generated/foundation/network]
+              links: [/generated/foundation/network, {label: "CrowdSec", url: "https://www.crowdsec.net"}]
             - label: Satellite ingress
               text: A site without a public address publishes through a small rented server that passes the encrypted traffic down a WireGuard tunnel. TLS ends at home, so the satellite never sees the content.
               links: [/generated/foundation/satellite, /generated/install-satellite]
@@ -143,13 +144,13 @@ map:
           children:
             - label: Single sign-on
               text: Authentik is the identity provider - one account per person for every application. A module that asks for it gets its sign-in wired up at install.
-              links: [/generated/foundation/identity, /generated/managers/identity-manager]
+              links: [/generated/foundation/identity, /generated/managers/identity-manager, /generated/services/identity-identity, {label: "Authentik", url: "https://goauthentik.io"}]
             - label: Sign-in gate
               text: An application without its own single sign-on is put behind a sign-in gate at the reverse proxy, limited to named groups.
-              links: [/generated/foundation/identity]
+              links: [/generated/foundation/identity, /generated/services/identity-accessControl]
             - label: Second factor
               text: A module's gate can demand a second factor - an authenticator app or a security key - at each sign-in.
-              links: [/generated/foundation/identity]
+              links: [/generated/foundation/identity, /generated/services/identity-accessControl]
             - label: People, groups and roles
               text: People, groups and roles are declared as files and reconciled to the identity provider. When access is taken away, open sessions are ended too.
               links: [/generated/managers/identity-manager, /generated/controllers/authentik-controller]
@@ -164,19 +165,19 @@ map:
               links: [/generated/foundation/cluster, /operate/admin-access]
             - label: Admin VPN
               text: Administrators come in over WireGuard, which ends on the firewall in its own zone with one narrow rule into management. Each device has its own key, so one device can be revoked.
-              links: [/generated/admin-vpn, /operate/admin-access]
+              links: [/generated/admin-vpn, /operate/admin-access, {label: "WireGuard", url: "https://www.wireguard.com"}]
             - label: Console lock-down
               text: The web console is reachable only through the reverse proxy and the sign-in gate, for the installer group. Before identity exists it needs a one-time setup token.
               links: [/generated/foundation/console, /generated/design/cicd-mothership]
             - label: Certificates
               text: The site runs its own certificate authority for internal names and gets public certificates from Let's Encrypt.
-              links: [/generated/managers/ca-manager]
+              links: [/generated/managers/ca-manager, {label: "Let's Encrypt", url: "https://letsencrypt.org"}]
             - label: Secrets
               text: Passwords and tokens a module needs are generated at install and kept on the mothership and in the guest, readable only by their owner, so a rebuilt guest gets the same ones back.
               links: [/generated/develop-a-module]
             - label: Password vault
               text: Vaultwarden, a Bitwarden-compatible vault, for the credentials that cannot use single sign-on.
-              links: [/generated/modules/vaultwarden, /stacks/security]
+              links: [/generated/modules/vaultwarden, /stacks/security, {label: "Vaultwarden", url: "https://github.com/dani-garcia/vaultwarden"}]
             - label: Central secrets management
               status: planned
               text: One way for every module to reach its secrets, in place of files per module.
@@ -197,7 +198,7 @@ map:
               links: [/generated/verified-updates, /generated/signing]
             - label: Signed guest systems
               text: Every NixOS guest accepts only software signed by the NixOS project or by the site's own mothership. This cannot be switched off.
-              links: [/generated/verified-updates]
+              links: [/generated/verified-updates, {label: "NixOS", url: "https://nixos.org"}]
             - label: Release lines
               text: Code moves from main through staging to production and to the public stable line. A release soaks on a real site before it is promoted, at a boundary every two weeks.
               links: [/generated/release-train]
@@ -212,7 +213,7 @@ map:
               links: [/generated/release-train]
             - label: Release gate
               text: Before a release, a preview compares it with the last one. New critical or high vulnerabilities and major version jumps must be fixed, decided or acknowledged in writing, and a secret found in the code refuses the release.
-              links: [/generated/release-train]
+              links: [/generated/release-train, {label: "Gitleaks", url: "https://github.com/gitleaks/gitleaks"}]
 
         - label: Vulnerability management
           text: Knowing exactly what runs on the site, which known vulnerabilities touch it, and what has been decided about each.
@@ -220,13 +221,13 @@ map:
           children:
             - label: Inventory (SBOM)
               text: Each site generates a CycloneDX inventory of what it actually runs - every NixOS package, Debian package, container image and firewall package.
-              links: [/generated/managers/health-manager]
+              links: [/generated/managers/health-manager, {label: "CycloneDX", url: "https://cyclonedx.org"}]
             - label: CVE scanning
               text: The inventory is matched against vulnerability databases with grype and trivy, and the firewall with its own audit. A scan runs after every nightly update and again daily against fresh data.
-              links: [/generated/managers/health-manager]
+              links: [/generated/managers/health-manager, {label: "Grype", url: "https://github.com/anchore/grype"}, {label: "Trivy", url: "https://trivy.dev"}]
             - label: VEX decisions
               text: Each finding is triaged once, per component - not affected, false positive, resolved, or exploitable with a rating - and published as VEX with the modules. Every scan applies the decisions, so a site sees only what matters.
-              links: [/generated/release-train, /generated/managers/health-manager]
+              links: [/generated/release-train, /generated/managers/health-manager, {label: "VEX in CycloneDX", url: "https://cyclonedx.org/capabilities/vex/"}]
             - label: Risk score
               text: The open findings roll up into a score per module, zone, environment and site, with thirty days of history.
               links: [/generated/managers/health-manager]
@@ -246,16 +247,16 @@ map:
           children:
             - label: Central logs
               text: Guests, nodes and the firewall send their logs to one place over an encrypted, write-only channel. Values that look like secrets are removed on the way in.
-              links: [/generated/foundation/logging]
+              links: [/generated/foundation/logging, /generated/services/logging-logs, {label: "Grafana Loki", url: "https://grafana.com/oss/loki/"}]
             - label: Security rules
               text: Rules over the logs detect a login after a brute-force run, a password login, refused sudo, stopped auditing, web attacks, reverse shells and log tampering - among them rules converted from the community Sigma collection.
-              links: [/generated/foundation/logging]
+              links: [/generated/foundation/logging, {label: "Sigma rules", url: "https://github.com/SigmaHQ/sigma"}]
             - label: Module rules
               text: Each module ships its own detections - brute force and impersonation on the identity provider, failed sign-ins on the firewall and the cluster, a changed certificate or root key.
               links: [/generated/develop-a-module, /generated/foundation/logging]
             - label: Intrusion detection (Suricata)
               text: Suricata watches the WAN with the Emerging Threats Open and abuse.ch rule sets. It alerts and does not block. It is part of security monitoring on medium and large sites.
-              links: [/generated/foundation/network]
+              links: [/generated/foundation/network, {label: "Suricata", url: "https://suricata.io"}, {label: "abuse.ch", url: "https://abuse.ch"}, {label: "Emerging Threats Open rules", url: "https://rules.emergingthreats.net"}]
             - label: Inline blocking (IPS)
               status: planned
               text: Suricata dropping hostile traffic on the WAN, in place of alerting only.
@@ -283,7 +284,7 @@ map:
             - label: Deep host checks
               status: planned
               text: An optional module for benchmark checks and file integrity on Debian, Proxmox, the firewall and Windows machines.
-              links: [/roadmap/]
+              links: [/roadmap/, {label: "Wazuh", url: "https://wazuh.com"}]
             - label: Tamper-proof security logs
               status: planned
               text: Security logs copied off-site, encrypted, to storage with a retention lock, so an intruder cannot erase the trail.
@@ -297,7 +298,7 @@ map:
               links: [/generated/zones, /what/security-design]
             - label: Encrypted backups
               text: Backups are encrypted before they leave the machine, and every backup is verified on arrival and again daily.
-              links: [/generated/design/backup, /generated/foundation/backup]
+              links: [/generated/design/backup, /generated/foundation/backup, {label: "Proxmox Backup Server", url: "https://www.proxmox.com/en/products/proxmox-backup-server/overview"}]
             - label: Backup keys
               text: The backup keys are kept in escrow and on a password-protected USB stick that carries its own restore script.
               links: [/generated/disaster-recovery]
@@ -320,7 +321,7 @@ map:
           children:
             - label: NixOS baseline
               text: Every NixOS guest is built on one baseline - host firewall open for SSH only, key-only login, signed software, audit rules and log shipping. A guest whose new system lacks the baseline is not activated.
-              links: [/generated/foundation/templates]
+              links: [/generated/foundation/templates, /generated/services/templates-nixos]
             - label: Node hardening
               text: Each cluster node gets processor microcode, an audit trail of changes made in a session, the root key watch and key-only SSH at every cluster update.
               links: [/generated/foundation/cluster]
@@ -341,22 +342,22 @@ map:
           links: [/generated/zones, /generated/managers/network-manager]
         - label: DNS
           text: The firewall resolves names for the site. Every guest gets a name in its zone, and published names resolve inside as they do outside.
-          links: [/generated/design/network, /generated/controllers/opnsense-controller]
+          links: [/generated/design/network, /generated/controllers/opnsense-controller, /generated/services/network-dns]
         - label: DHCP
           text: Addresses per zone, fixed reservations for guests, and network boot for new nodes.
           links: [/generated/controllers/opnsense-controller]
         - label: Reverse proxy
           text: Caddy on the firewall publishes a service at its own name with a certificate and a list of zones that may reach it.
-          links: [/generated/foundation/network]
+          links: [/generated/foundation/network, /generated/services/network-proxy]
         - label: Firewall rules
           text: A module's declared ports become firewall rules, re-derived at every update.
-          links: [/generated/firewall-rules]
+          links: [/generated/firewall-rules, /generated/services/network-rules]
         - label: NAT and port forwards
           text: Port forwards for services that are not web traffic, and source NAT for devices that only answer their own subnet.
-          links: [/generated/foundation/network]
+          links: [/generated/foundation/network, /generated/services/network-nat, /generated/services/network-snat]
         - label: Discovery
           text: mDNS and broadcast relayed between chosen zones, so a phone finds the printer or the media player in another zone.
-          links: [/generated/foundation/network]
+          links: [/generated/foundation/network, /generated/services/network-discovery]
         - label: IPv6
           text: IPv6 next to IPv4 - a delegated or a static prefix on the WAN, a network per zone, and published names reachable over both.
           links: [/generated/ipv6]
@@ -370,10 +371,10 @@ map:
           text: WireGuard for administrators, ending on the firewall.
           links: [/generated/admin-vpn, /operate/admin-access]
         - label: Switches
-          text: Managed switches and their ports are registered, and every active zone is tagged on the trunks to the nodes.
+          text: Managed switches and their ports are registered, and every active zone is tagged on the trunks to the nodes. The controllers for UniFi and MikroTik hardware are community contributions.
           links: [/generated/managers/switch-manager]
         - label: WiFi
-          text: Site-wide wireless networks, each bridged to one zone.
+          text: Site-wide wireless networks, each bridged to one zone. The controller for UniFi access points is a community contribution.
           links: [/generated/managers/ap-manager]
         - label: Satellite
           text: A small rented server with a public address, for a site behind carrier-grade NAT - it passes web traffic and the admin VPN down a tunnel, relays mail, can hold the off-site backup, and watches that home still answers.
@@ -388,14 +389,14 @@ map:
       children:
         - label: Cluster
           text: One or more Proxmox VE nodes. A single node is a complete site; more nodes add capacity and high availability.
-          links: [/generated/foundation/cluster, /generated/design/cluster]
+          links: [/generated/foundation/cluster, /generated/design/cluster, {label: "Proxmox VE", url: "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"}]
           children:
             - label: Virtual machines and containers
               text: A module runs as a virtual machine or a container, created and kept in line with its declaration.
-              links: [/generated/foundation/cluster, /generated/controllers/proxmox-controller]
+              links: [/generated/foundation/cluster, /generated/controllers/proxmox-controller, /generated/services/cluster-vm, /generated/services/cluster-lxc]
             - label: High availability
               text: A guest under high availability is replicated to a second node every fifteen minutes and restarted there if its node fails.
-              links: [/generated/foundation/cluster, /generated/design/cluster]
+              links: [/generated/foundation/cluster, /generated/design/cluster, /generated/services/cluster-ha]
             - label: Third vote (QDevice)
               text: A two-node cluster gets its deciding third vote from a small machine or the satellite.
               links: [/generated/foundation/cluster]
@@ -423,10 +424,10 @@ map:
           children:
             - label: ZFS pools
               text: Data pools are built per node from its disks and recorded with the node.
-              links: [/generated/foundation/cluster, /generated/managers/site-manager]
+              links: [/generated/foundation/cluster, /generated/managers/site-manager, {label: "OpenZFS", url: "https://openzfs.org"}]
             - label: NFS shares
               text: Shares are declared once, served by the nodes, and granted to the modules that mount them by name.
-              links: [/generated/foundation/storage, /generated/managers/storage-manager]
+              links: [/generated/foundation/storage, /generated/managers/storage-manager, /generated/services/storage-nfs]
             - label: Disk inventory
               text: The site's disks, pools and volumes with their health, tracked as assets.
               links: [/generated/managers/storage-manager, /generated/managers/asset-manager]
@@ -436,13 +437,13 @@ map:
           children:
             - label: NixOS
               text: A prebuilt NixOS image every NixOS guest is cloned from; the module's configuration is then applied declaratively.
-              links: [/generated/foundation/templates]
+              links: [/generated/foundation/templates, /generated/services/templates-nixos, {label: "NixOS", url: "https://nixos.org"}]
             - label: Debian
               text: Guests cloned from a Debian or Ubuntu cloud image and kept patched.
-              links: [/generated/foundation/templates]
+              links: [/generated/foundation/templates, /generated/services/templates-debian]
             - label: Windows Server
               text: A Windows Server template with updates, remote desktop and SSH set up. The installation media are your own.
-              links: [/generated/modules/windows-server, /generated/foundation/templates]
+              links: [/generated/modules/windows-server, /generated/foundation/templates, /generated/services/templates-windows]
             - label: Image builds
               text: The NixOS template and the firewall image are built in the project's pipeline, signed, and downloaded by a site only when the pinned version changes.
               links: [/generated/build]
@@ -454,12 +455,28 @@ map:
               links: [/generated/hardware-selection, /generated/install-single-node-local, /generated/install-cluster-local]
             - label: Hetzner
               text: A dedicated server at Hetzner, installed through its rescue system.
-              links: [/generated/install-hetzner, /generated/install-single-node-hetzner, /generated/install-cluster-hetzner]
+              links: [/generated/install-hetzner, /generated/install-single-node-hetzner, /generated/install-cluster-hetzner, {label: "Hetzner", url: "https://www.hetzner.com"}]
 
     - label: Applications
       text: The catalogue of modules, grouped in stacks. Each installs with one command or from the console and comes with sign-in, backup, monitoring and updates wired up.
       links: [/stacks/, /generated/install/ai/]
       children:
+        - label: Foundation
+          text: The stack every site has. Its modules are the platform itself, installed first and kept up to date like any other module.
+          links: [/stacks/foundation, /generated/design/foundation-dependencies]
+          children:
+            - {label: cluster, text: "The Proxmox nodes, virtual machines, containers and high availability.", links: [/generated/foundation/cluster]}
+            - {label: network, text: "The firewall - zones, DNS, reverse proxy, rules and NAT.", links: [/generated/foundation/network]}
+            - {label: storage, text: "Shared storage over NFS.", links: [/generated/foundation/storage]}
+            - {label: templates, text: "The NixOS, Debian and Windows templates guests are made from.", links: [/generated/foundation/templates]}
+            - {label: tappaas-cicd, text: "The mothership - managers, controllers and the update run.", links: [/generated/foundation/tappaas-cicd]}
+            - {label: console, text: "The web console of the site.", links: [/generated/foundation/console]}
+            - {label: backup, text: "Proxmox Backup Server and the off-site copies.", links: [/generated/foundation/backup]}
+            - {label: identity, text: "Authentik - single sign-on, people and groups.", links: [/generated/foundation/identity]}
+            - {label: logging, text: "Central logs, metrics, dashboards and alerts.", links: [/generated/foundation/logging]}
+            - {label: satellite, text: "The optional rented server for public access, the admin VPN and an off-site vault.", links: [/generated/foundation/satellite]}
+            - {label: pvehost, text: "A cluster node as a module, patched and tested like the rest.", links: [/generated/foundation/pvehost]}
+            - {label: debianhost, text: "A Debian machine outside the cluster, kept patched under the same rules.", links: [/generated/foundation/debianhost]}
         - label: AI
           text: Private AI on your own hardware.
           links: [/stacks/ai]
@@ -511,6 +528,44 @@ map:
         - label: Windows Server
           text: A Windows Server guest for the software that needs one.
           links: [/generated/modules/windows-server, /stacks/misc]
+        - label: Community contributions
+          text: |
+            Modules contributed and maintained by members of the community, in a repository of their own. They follow the same module model and install the same way once the repository is added to the site.
+
+            They come with less support than the stacks above: they are not part of the platform's release testing, and help is best effort from the contributor and the community.
+          links:
+            - /community/contributing
+            - /generated/design/cicd-git
+            - /generated/managers/site-manager
+            - {label: The Community repository, url: "https://codeberg.org/TAPPaaS/Community"}
+          children:
+            - {label: Mail server, text: "Mail for your own domains - Postfix, Dovecot, Rspamd and ClamAV, with sign-in through the identity provider.", links: [{label: "Mail server in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/mail/mailserver"}]}
+            - {label: Webhost, text: "Websites each in their own locked-down container, published by pushing to a git repository.", links: [{label: "Webhost in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/web/webhost"}]}
+            - {label: Ollama for NVIDIA, text: "Local language models on older NVIDIA cards that vLLM cannot use.", links: [{label: "Ollama for NVIDIA in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/ai/ollama-nvidia"}]}
+            - {label: Game servers (AMP), text: "A web panel that creates game servers on demand and opens their ports by itself.", links: [{label: "Game servers (AMP) in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/games/amp"}]}
+            - {label: MediaManager, text: "Media automation for a household that runs Jellyfin.", links: [{label: "MediaManager in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/media/mediamanager"}]}
+            - label: Network equipment
+              text: Controllers that let the switch and access point managers drive real network hardware.
+              links: [/generated/managers/switch-manager, /generated/managers/ap-manager]
+              children:
+                - {label: UniFi OS Server, text: "The self-hosted UniFi controller that adopts and configures UniFi switches and access points.", links: [{label: "UniFi OS Server in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/network/unifi-os"}]}
+                - {label: MikroTik switches, text: "MikroTik RouterOS switches managed the same way - VLANs on the uplinks, unused ports parked, link aggregation.", links: [{label: "MikroTik switches in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/network/mikrotik"}]}
+            - label: Home devices
+              text: Modules for devices in the home. Most install no software - they place the device in a zone and open exactly the firewall paths it needs, for example to Home Assistant.
+              links: [/generated/zones, /generated/modules/hass]
+              children:
+                - {label: Philips Hue, text: "The Hue bridge for lights, sensors and switches.", links: [{label: "Philips Hue in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/hue"}]}
+                - {label: ABB free@home, text: "The System Access Point for switches, blinds and heating.", links: [{label: "ABB free@home in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/sysap"}]}
+                - {label: Shelly, text: "Shelly relays and power meters.", links: [{label: "Shelly in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/shelly-fleet"}]}
+                - {label: Voice satellites, text: "Home Assistant Voice devices.", links: [{label: "Voice satellites in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/voice-fleet"}]}
+                - {label: Irrigation, text: "The garden irrigation controller.", links: [{label: "Irrigation in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/irrigation"}]}
+                - {label: SMLIGHT coordinator, text: "A networked Zigbee and Thread coordinator.", links: [{label: "SMLIGHT coordinator in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/hass/smlight"}]}
+                - {label: Sonos, text: "Multi-room audio.", links: [{label: "Sonos in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/entertainment/sonos"}]}
+                - {label: Samsung TV, text: "A Samsung smart TV.", links: [{label: "Samsung TV in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/entertainment/samsung-tv"}]}
+                - {label: Alfen EV charger, text: "An Alfen Eve Pro car charger, controlled locally.", links: [{label: "Alfen EV charger in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/energy/alfen"}]}
+                - {label: SolarEdge inverter, text: "A SolarEdge solar inverter.", links: [{label: "SolarEdge inverter in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/energy/solaredge"}]}
+                - {label: Reolink cameras, text: "Surveillance cameras, fully isolated from the internet.", links: [{label: "Reolink cameras in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/surveillance/reolink"}]}
+                - {label: Synology NAS, text: "A Synology DiskStation.", links: [{label: "Synology NAS in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/storage/synology"}]}
 
     # ------------------------------------------------------------------- left
     - label: Operate
@@ -604,16 +659,16 @@ map:
       children:
         - label: Logs
           text: Loki and Grafana on one virtual machine. NixOS guests ship their journals; the firewall and the nodes send syslog.
-          links: [/generated/foundation/logging]
+          links: [/generated/foundation/logging, /generated/services/logging-logs, {label: "Grafana Loki", url: "https://grafana.com/oss/loki/"}]
         - label: Metrics
           text: Prometheus collects figures from the cluster and the backup server - off, basic or per service - with long-term trends.
-          links: [/generated/foundation/logging]
+          links: [/generated/foundation/logging, /generated/services/logging-metrics, {label: "Prometheus", url: "https://prometheus.io"}]
         - label: Traces
           text: Request tracing that runs only while you investigate one item, switched on until a time you choose.
-          links: [/generated/foundation/logging]
+          links: [/generated/foundation/logging, /generated/services/logging-traces, {label: "Grafana Tempo", url: "https://grafana.com/oss/tempo/"}]
         - label: Dashboards
           text: A Grafana dashboard per kind of thing - node, guest, storage pool, backup store, published service - and per module that declares one.
-          links: [/generated/foundation/logging]
+          links: [/generated/foundation/logging, {label: "Grafana", url: "https://grafana.com/oss/grafana/"}]
         - label: Performance
           text: The console's performance pages - browse the figures, set the level per item, and open an investigation. Updates, reboots and moves are marked on the graphs.
           links: [/generated/managers/health-manager, /generated/foundation/console]
@@ -662,13 +717,13 @@ map:
       children:
         - label: Backup server
           text: Proxmox Backup Server - deduplicated, encrypted, verified. It runs on a node, on a satellite, or is one you already have.
-          links: [/generated/foundation/backup, /generated/controllers/pbs-controller]
+          links: [/generated/foundation/backup, /generated/controllers/pbs-controller, {label: "Proxmox Backup Server", url: "https://www.proxmox.com/en/products/proxmox-backup-server/overview"}]
         - label: Guest backup
           text: A snapshot of the whole virtual machine or container, daily by default.
-          links: [/generated/foundation/backup]
+          links: [/generated/foundation/backup, /generated/services/backup-vm]
         - label: File backup
           text: Named folders inside a guest or on a machine, encrypted before they leave it.
-          links: [/generated/foundation/backup]
+          links: [/generated/foundation/backup, /generated/services/backup-filesystem]
         - label: Schedules and retention
           text: How often and how long is set for the site and can be overridden per environment and per module.
           links: [/generated/managers/backup-manager]
