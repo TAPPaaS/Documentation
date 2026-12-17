@@ -1,0 +1,771 @@
+# The information map at /map: TAPPaaS in the centre, one branch per subject.
+# Read by scripts/lazysite-site.py, which writes assets/tappaas/map.json and
+# fails the build when a link names a page the site does not have.
+#
+# A topic:
+#   label:    the name on the map (short; unique among its siblings)
+#   text:     what the panel says about it (plain text; a blank line starts a paragraph)
+#   links:    pages to read on, as site addresses (/generated/zones, with or
+#             without #anchor); the page's title is shown. An outside link is
+#             written {label: ..., url: https://...}
+#   status:   planned   - for what is designed but not in the release yet
+#   children: the topics under it
+#
+# The first half of the branches is drawn right of the centre, the rest left.
+map:
+  label: TAPPaaS
+  text: |
+    TAPPaaS is an open-source platform for running your own private cloud: a cluster, a firewall, identity, backup, monitoring and a catalogue of applications, installed and kept up to date by automation.
+
+    This map shows everything the platform covers. Open a branch to see what is in it, select a topic to read what it is, and follow the links to the documentation.
+  links: [/why/, /what/capabilities, /install/]
+  children:
+
+    # ------------------------------------------------------------------ right
+    - label: Why TAPPaaS
+      text: Why a private cloud of your own, what digital sovereignty means in practice, and what people run on TAPPaaS.
+      links: [/why/]
+      children:
+        - label: Digital sovereignty
+          text: Your data, your services and the keys to them on hardware you own, under your own jurisdiction, built from open-source software you can inspect and replace.
+          links: [/why/digital-sovereignty]
+        - label: Examples
+          text: What a home, a small business or an association runs on TAPPaaS.
+          links: [/why/examples]
+        - label: Principles
+          text: The design principles behind the platform - automation before hand work, declared state, least privilege between network zones, and open source throughout.
+          links: [/what/principles]
+        - label: Inspiration
+          text: The projects and ideas TAPPaaS builds on.
+          links: [/about/inspiration]
+
+    - label: Concepts
+      text: The handful of ideas everything else is built from - modules and the services they give each other, stacks, the site and its environments, and the managers and controllers that run it.
+      links: [/what/design, /what/capabilities]
+      children:
+        - label: Modules
+          text: Everything in TAPPaaS is a module - a virtual machine, a container, a machine, an application or a device - described by one JSON file that names its stack, size, network zone and what it depends on.
+          links: [/what/module-model, /generated/module-template, /generated/schemas]
+          children:
+            - label: Services between modules
+              text: A module uses a foundation service by naming it as provider:service, for example network:proxy or backup:vm. The provider's install, update, delete and test steps then run for that module. The install order follows from these dependencies.
+              links: [/what/module-model, /generated/module-dependencies]
+            - label: Foundation services
+              text: The services the foundation offers to every module - virtual machines, containers and high availability from the cluster; DNS, reverse proxy, firewall rules, NAT and discovery from the network; single sign-on and access control from identity; backup of guests and files; logs, metrics and traces; NFS storage; and the NixOS, Debian and Windows templates.
+              links: [/generated/module-dependencies, /generated/design/foundation-dependencies]
+            - label: Declared fields
+              text: Every setting of a module is a declared field owned by one service, with a known cost of changing it. A change is made by setting the field, and the module manager shows where the running system has drifted from what is declared.
+              links: [/generated/schemas, /generated/managers/module-manager]
+        - label: Stacks
+          text: A stack is a group of modules with one purpose - AI, collaboration, DevOps, home, security, web hosting. A whole stack installs in one go, in dependency order.
+          links: [/stacks/, /what/capabilities]
+        - label: Foundation
+          text: The modules that must run before anything else - cluster, network, storage, templates, the mothership and its console, backup, identity and logging.
+          links: [/stacks/foundation, /generated/design/foundation-dependencies]
+        - label: Site
+          text: One TAPPaaS installation - its name, locations, nodes, size, update schedule and release line, kept in one site file.
+          links: [/generated/managers/site-manager]
+          children:
+            - label: Locations
+              text: The named places of a site, such as a home and a data centre. Machines, satellites and backup partners name one, which is how the platform judges whether a backup copy is really off-site.
+              links: [/generated/managers/site-manager]
+            - label: Environments
+              text: A separate deployment context inside a site - for a family, a business or a customer - with its own domains, network zone, backup retention and owner.
+              links: [/generated/install-environment, /generated/managers/environment-manager]
+            - label: Sizing
+              text: A site and each environment is small, medium or large. A module states its cores, memory and disk for each size, and the size also sets how long logs and metrics are kept.
+              links: [/generated/managers/module-manager]
+        - label: Managers and controllers
+          text: Managers decide, controllers do. A manager owns one area of the site's declared state; a controller brings one concrete system - the firewall, the cluster, the identity provider - in line with it.
+          links: [/operate/, /generated/design/cicd-mothership]
+        - label: Meta model
+          text: The model behind the terms - how sites, environments, modules, services and physical things relate.
+          links: [/what/meta-model]
+        - label: Glossary
+          text: The words TAPPaaS uses and what they mean.
+          links: [/generated/ontology]
+
+    - label: Security
+      text: |
+        Security is built into every layer rather than added as a product: a default-deny firewall between network zones, one identity provider in front of everything, signed and verified updates, continuous vulnerability scanning with recorded decisions, detection over central logs, and backups an intruder cannot delete.
+      links: [/what/security-design]
+      children:
+        - label: Perimeter and network
+          text: What stands between the internet, the zones and each module - the firewall, the zone model, the reverse proxy, blocklists and automatic bans.
+          links: [/generated/design/network, /generated/firewall-rules]
+          children:
+            - label: Firewall
+              text: An OPNsense virtual machine is the site's router and firewall. Nothing passes unless a rule allows it, every TAPPaaS rule is logged, and the rules are evaluated in fixed bands so the outcome is predictable.
+              links: [/generated/firewall-rules, /generated/foundation/network, /generated/controllers/opnsense-controller]
+            - label: Network zones
+              text: The network is split into VLAN-separated zones with trust tiers - management, services, home, IoT, guest and DMZ. Access is granted only from a more trusted zone to a less trusted one, isolated zones are reachable by nobody, and only management reaches everything.
+              links: [/generated/zones, /generated/design/network]
+            - label: Zero trust between modules
+              text: Being inside the network earns no access. A module is reachable only on the ports it declares, from the zones it names; these declarations are compiled into per-module firewall rules and checked when they are built.
+              links: [/generated/firewall-rules, /what/principles]
+            - label: Generated rules
+              text: Firewall rules are generated from the zone definitions and the modules' declarations. Every update reconciles them - missing rules are added, undeclared ones removed, and a rule changed by hand on the firewall is put back. Rules you make yourself under other names are left alone.
+              links: [/generated/firewall-rules, /generated/managers/network-manager]
+            - label: Zone checks
+              text: The network manager validates the zone model against its invariants - tier order, isolation, no internet for the most trusted tier, and that the DMZ is reached only through the reverse proxy or a declared port.
+              links: [/generated/zones]
+            - label: Reverse proxy (Caddy)
+              text: Caddy on the firewall terminates TLS for every published name, with a certificate per name or the environment's wildcard. Nothing is published unless its module declares it.
+              links: [/generated/foundation/network]
+            - label: Proxy access rules
+              text: A published route can be limited to named zones, networks, the internet or nobody, with exceptions per path and an optional sign-in gate.
+              links: [/generated/foundation/network]
+            - label: One address inside and out
+              text: A published name answers at the same address from inside and outside. Inside, DNS points it at the reverse proxy, so internal users pass the same access control as everyone else.
+              links: [/generated/design/network]
+            - label: DNS blocklists
+              text: The firewall's resolver refuses names on block lists, refreshed daily. A new site starts with a threat-intelligence list for the home and guest zones; broader lists (hagezi, OISD, AdGuard, Steven Black) are the operator's choice.
+              links: [/generated/design/network, /generated/managers/site-manager]
+            - label: IP blocklists
+              text: Lists of hostile addresses named in the site file are refreshed daily and blocked both inbound on the WAN and outbound from every zone. None is set by default; Spamhaus DROP is the documented example.
+              links: [/generated/firewall-rules, /generated/design/network]
+            - label: DNSSEC
+              text: The resolver validates DNSSEC, on by default.
+              links: [/generated/design/network]
+            - label: CrowdSec
+              text: CrowdSec on the firewall reads the reverse proxy's access logs and bans an address for four hours across all published names - for sign-in brute force, known-exploit requests and scanners. It runs locally and shares nothing with a central service.
+              links: [/generated/foundation/network]
+            - label: Satellite ingress
+              text: A site without a public address publishes through a small rented server that passes the encrypted traffic down a WireGuard tunnel. TLS ends at home, so the satellite never sees the content.
+              links: [/generated/foundation/satellite, /generated/install-satellite]
+            - label: IPv6 filtering
+              text: Zone and module rules cover IPv4 and IPv6 alike.
+              links: [/generated/ipv6, /generated/firewall-rules]
+
+        - label: Identity and access
+          text: Who may sign in to what, and how administrators reach the system.
+          links: [/generated/foundation/identity, /operate/admin-access]
+          children:
+            - label: Single sign-on
+              text: Authentik is the identity provider - one account per person for every application. A module that asks for it gets its sign-in wired up at install.
+              links: [/generated/foundation/identity, /generated/managers/identity-manager]
+            - label: Sign-in gate
+              text: An application without its own single sign-on is put behind a sign-in gate at the reverse proxy, limited to named groups.
+              links: [/generated/foundation/identity]
+            - label: Second factor
+              text: A module's gate can demand a second factor - an authenticator app or a security key - at each sign-in.
+              links: [/generated/foundation/identity]
+            - label: People, groups and roles
+              text: People, groups and roles are declared as files and reconciled to the identity provider. When access is taken away, open sessions are ended too.
+              links: [/generated/managers/identity-manager, /generated/controllers/authentik-controller]
+            - label: App passwords and service accounts
+              text: Scripts pass a gate with a service account for that one application; mail, calendar and file clients use app passwords that can be revoked one by one.
+              links: [/generated/foundation/identity]
+            - label: Admin access
+              text: There is no SSH from the internet. Management runs from the mothership on the management zone, and guests accept only the mothership's key.
+              links: [/operate/admin-access, /what/security-design]
+            - label: Key-only SSH
+              text: Password logins are off on nodes, the mothership, guests and satellites; SSH works by key only. The mothership's key can be rotated across the whole site in one operation.
+              links: [/generated/foundation/cluster, /operate/admin-access]
+            - label: Admin VPN
+              text: Administrators come in over WireGuard, which ends on the firewall in its own zone with one narrow rule into management. Each device has its own key, so one device can be revoked.
+              links: [/generated/admin-vpn, /operate/admin-access]
+            - label: Console lock-down
+              text: The web console is reachable only through the reverse proxy and the sign-in gate, for the installer group. Before identity exists it needs a one-time setup token.
+              links: [/generated/foundation/console, /generated/design/cicd-mothership]
+            - label: Certificates
+              text: The site runs its own certificate authority for internal names and gets public certificates from Let's Encrypt.
+              links: [/generated/managers/ca-manager]
+            - label: Secrets
+              text: Passwords and tokens a module needs are generated at install and kept on the mothership and in the guest, readable only by their owner, so a rebuilt guest gets the same ones back.
+              links: [/generated/develop-a-module]
+            - label: Password vault
+              text: Vaultwarden, a Bitwarden-compatible vault, for the credentials that cannot use single sign-on.
+              links: [/generated/modules/vaultwarden, /stacks/security]
+            - label: Central secrets management
+              status: planned
+              text: One way for every module to reach its secrets, in place of files per module.
+              links: [/roadmap/]
+
+        - label: Supply chain and updates
+          text: How you know that what runs on your site is what was released - and that fixes arrive quickly.
+          links: [/generated/verified-updates, /generated/release-train]
+          children:
+            - label: Signed releases
+              text: Every release is signed by the project's release keys.
+              links: [/generated/signing]
+            - label: Verified updates
+              text: Before a site moves to new code it checks that the release is signed by a key it already trusts, that the content matches, and that it is not older than what it runs. A release that fails stays out, and the site keeps its last verified one.
+              links: [/generated/verified-updates, /generated/managers/health-manager]
+            - label: Image checks
+              text: Operating-system and firewall images are checked against signed checksums before they are imported.
+              links: [/generated/verified-updates, /generated/signing]
+            - label: Signed guest systems
+              text: Every NixOS guest accepts only software signed by the NixOS project or by the site's own mothership. This cannot be switched off.
+              links: [/generated/verified-updates]
+            - label: Release lines
+              text: Code moves from main through staging to production and to the public stable line. A release soaks on a real site before it is promoted, at a boundary every two weeks.
+              links: [/generated/release-train]
+            - label: Patch lines
+              text: Fixes for security, data loss and broken service do not wait for the next release - they are marked when written and carried to the releases in service.
+              links: [/generated/release-train]
+            - label: Nightly patching
+              text: Each night the site updates its operating systems and modules, with a snapshot and tests before and after each one. The mothership checks itself after its own update and rolls back if it fails.
+              links: [/generated/foundation/tappaas-cicd, /generated/managers/module-manager]
+            - label: Version pins
+              text: Operating system, images and containers are pinned to known versions and moved deliberately at a release. Pins that grow old are reported.
+              links: [/generated/release-train]
+            - label: Release gate
+              text: Before a release, a preview compares it with the last one. New critical or high vulnerabilities and major version jumps must be fixed, decided or acknowledged in writing, and a secret found in the code refuses the release.
+              links: [/generated/release-train]
+
+        - label: Vulnerability management
+          text: Knowing exactly what runs on the site, which known vulnerabilities touch it, and what has been decided about each.
+          links: [/generated/managers/health-manager]
+          children:
+            - label: Inventory (SBOM)
+              text: Each site generates a CycloneDX inventory of what it actually runs - every NixOS package, Debian package, container image and firewall package.
+              links: [/generated/managers/health-manager]
+            - label: CVE scanning
+              text: The inventory is matched against vulnerability databases with grype and trivy, and the firewall with its own audit. A scan runs after every nightly update and again daily against fresh data.
+              links: [/generated/managers/health-manager]
+            - label: VEX decisions
+              text: Each finding is triaged once, per component - not affected, false positive, resolved, or exploitable with a rating - and published as VEX with the modules. Every scan applies the decisions, so a site sees only what matters.
+              links: [/generated/release-train, /generated/managers/health-manager]
+            - label: Risk score
+              text: The open findings roll up into a score per module, zone, environment and site, with thirty days of history.
+              links: [/generated/managers/health-manager]
+            - label: Site decisions
+              text: A site can accept or reclassify a vulnerability for itself, with a note.
+              links: [/generated/managers/health-manager]
+            - label: CVE alerts
+              text: A new undecided critical or high vulnerability, or one that joins the known-exploited list, is mailed at once; the rest arrives in a daily digest.
+              links: [/generated/managers/health-manager]
+            - label: Security page
+              text: The console shows the levels for the site, each environment, zone and module with their vulnerabilities, and a tab for detected threats.
+              links: [/generated/foundation/console]
+
+        - label: Detection and monitoring
+          text: Seeing an attack or a tampered system - from the logs, from the network, and from checks on the machines themselves.
+          links: [/generated/foundation/logging, /generated/managers/health-manager]
+          children:
+            - label: Central logs
+              text: Guests, nodes and the firewall send their logs to one place over an encrypted, write-only channel. Values that look like secrets are removed on the way in.
+              links: [/generated/foundation/logging]
+            - label: Security rules
+              text: Rules over the logs detect a login after a brute-force run, a password login, refused sudo, stopped auditing, web attacks, reverse shells and log tampering - among them rules converted from the community Sigma collection.
+              links: [/generated/foundation/logging]
+            - label: Module rules
+              text: Each module ships its own detections - brute force and impersonation on the identity provider, failed sign-ins on the firewall and the cluster, a changed certificate or root key.
+              links: [/generated/develop-a-module, /generated/foundation/logging]
+            - label: Intrusion detection (Suricata)
+              text: Suricata watches the WAN with the Emerging Threats Open and abuse.ch rule sets. It alerts and does not block. It is part of security monitoring on medium and large sites.
+              links: [/generated/foundation/network]
+            - label: Inline blocking (IPS)
+              status: planned
+              text: Suricata dropping hostile traffic on the WAN, in place of alerting only.
+            - label: Hand-edit tripwire
+              text: The kernel's audit log records writes to secrets and SSH keys. A change made by a person at a terminal raises an alert; the platform's own automated writes do not.
+              links: [/generated/foundation/logging]
+            - label: Root key watch
+              text: Every few minutes each node compares the keys that may log in as root. A key added or removed raises an alert that names it.
+              links: [/generated/foundation/cluster]
+            - label: System integrity
+              text: Each NixOS guest verifies weekly that its installed software still matches its recorded hashes, and the mothership checks that every guest runs the system it built for it.
+              links: [/generated/managers/health-manager]
+            - label: Egress baseline
+              text: The platform learns which outbound connections each guest normally makes and warns about a new one.
+              links: [/generated/managers/health-manager]
+            - label: Unmanaged guests
+              text: A virtual machine or container that no module declares is flagged within minutes.
+              links: [/generated/managers/health-manager]
+            - label: Monitoring coverage
+              text: A daily check names the hosts that should be monitored but sent no logs or lost their audit rules.
+              links: [/generated/managers/health-manager]
+            - label: Threat conditions
+              text: A detection becomes a condition on the thing it concerns, shown in the console and mailed, and stays until someone acknowledges it with a note.
+              links: [/generated/managers/health-manager]
+            - label: Deep host checks
+              status: planned
+              text: An optional module for benchmark checks and file integrity on Debian, Proxmox, the firewall and Windows machines.
+              links: [/roadmap/]
+            - label: Tamper-proof security logs
+              status: planned
+              text: Security logs copied off-site, encrypted, to storage with a retention lock, so an intruder cannot erase the trail.
+
+        - label: Resilience
+          text: What limits the damage of a breach and gets the site back - segmentation, encrypted backups, and copies nobody at the site can delete.
+          links: [/what/security-design, /generated/design/backup]
+          children:
+            - label: Containment
+              text: Because of the zones, a compromised service does not reach management or the other zones.
+              links: [/generated/zones, /what/security-design]
+            - label: Encrypted backups
+              text: Backups are encrypted before they leave the machine, and every backup is verified on arrival and again daily.
+              links: [/generated/design/backup, /generated/foundation/backup]
+            - label: Backup keys
+              text: The backup keys are kept in escrow and on a password-protected USB stick that carries its own restore script.
+              links: [/generated/disaster-recovery]
+            - label: Pulled off-site copies
+              text: An off-site copy is always pulled by the other side with a read-only credential. A break-in at either end cannot delete the other's copy.
+              links: [/generated/design/backup, /generated/backup-buddy]
+            - label: Satellite vault
+              text: A locked-down satellite pulls the site's backups and then removes the site's key to itself, so nothing at home can log in or delete its copy.
+              links: [/generated/foundation/satellite]
+            - label: Immutable snapshots
+              text: Read-only snapshots of the backup store, as an option.
+              links: [/generated/design/backup]
+            - label: Disk encryption
+              status: planned
+              text: Encryption at rest for the nodes' disks, unlocked on the boot path.
+              links: [/roadmap/]
+
+        - label: Hardening
+          text: The baseline every machine starts from.
+          children:
+            - label: NixOS baseline
+              text: Every NixOS guest is built on one baseline - host firewall open for SSH only, key-only login, signed software, audit rules and log shipping. A guest whose new system lacks the baseline is not activated.
+              links: [/generated/foundation/templates]
+            - label: Node hardening
+              text: Each cluster node gets processor microcode, an audit trail of changes made in a session, the root key watch and key-only SSH at every cluster update.
+              links: [/generated/foundation/cluster]
+            - label: Sandboxed services
+              text: The mothership's own services run sandboxed, with write access only to the paths they need.
+              links: [/generated/design/cicd-mothership]
+
+        - label: Reporting a problem
+          text: Security reports go to the project's security address and are handled in private.
+          links: [/community/support]
+
+    - label: Network
+      text: The firewall virtual machine is the router of the site - zones, DNS, DHCP, the reverse proxy, NAT, IPv6 and VPN - with switches and WiFi following the same zone definitions.
+      links: [/generated/foundation/network, /generated/design/network]
+      children:
+        - label: Zones and VLANs
+          text: One file defines the zones - management, services, home, IoT, guest and DMZ - and the network manager pushes each to the firewall, the cluster, the switches and the access points.
+          links: [/generated/zones, /generated/managers/network-manager]
+        - label: DNS
+          text: The firewall resolves names for the site. Every guest gets a name in its zone, and published names resolve inside as they do outside.
+          links: [/generated/design/network, /generated/controllers/opnsense-controller]
+        - label: DHCP
+          text: Addresses per zone, fixed reservations for guests, and network boot for new nodes.
+          links: [/generated/controllers/opnsense-controller]
+        - label: Reverse proxy
+          text: Caddy on the firewall publishes a service at its own name with a certificate and a list of zones that may reach it.
+          links: [/generated/foundation/network]
+        - label: Firewall rules
+          text: A module's declared ports become firewall rules, re-derived at every update.
+          links: [/generated/firewall-rules]
+        - label: NAT and port forwards
+          text: Port forwards for services that are not web traffic, and source NAT for devices that only answer their own subnet.
+          links: [/generated/foundation/network]
+        - label: Discovery
+          text: mDNS and broadcast relayed between chosen zones, so a phone finds the printer or the media player in another zone.
+          links: [/generated/foundation/network]
+        - label: IPv6
+          text: IPv6 next to IPv4 - a delegated or a static prefix on the WAN, a network per zone, and published names reachable over both.
+          links: [/generated/ipv6]
+        - label: Public certificates
+          text: Let's Encrypt certificates, as a wildcard through a DNS provider or one per published name.
+          links: [/generated/managers/ca-manager]
+        - label: Public DNS records
+          text: The site's public DNS records kept in step from the command line, for supported DNS providers. Experimental.
+          links: [/generated/managers/ca-manager]
+        - label: Admin VPN
+          text: WireGuard for administrators, ending on the firewall.
+          links: [/generated/admin-vpn, /operate/admin-access]
+        - label: Switches
+          text: Managed switches and their ports are registered, and every active zone is tagged on the trunks to the nodes.
+          links: [/generated/managers/switch-manager]
+        - label: WiFi
+          text: Site-wide wireless networks, each bridged to one zone.
+          links: [/generated/managers/ap-manager]
+        - label: Satellite
+          text: A small rented server with a public address, for a site behind carrier-grade NAT - it passes web traffic and the admin VPN down a tunnel, relays mail, can hold the off-site backup, and watches that home still answers.
+          links: [/generated/foundation/satellite, /generated/install-satellite]
+        - label: Topology
+          text: Nodes, switch ports, access points and the WAN path as the network manager discovers them.
+          links: [/generated/managers/network-manager]
+
+    - label: Infrastructure
+      text: The cluster the site runs on - Proxmox nodes, storage, and the templates every guest is made from.
+      links: [/generated/design/cluster, /generated/foundation/cluster]
+      children:
+        - label: Cluster
+          text: One or more Proxmox VE nodes. A single node is a complete site; more nodes add capacity and high availability.
+          links: [/generated/foundation/cluster, /generated/design/cluster]
+          children:
+            - label: Virtual machines and containers
+              text: A module runs as a virtual machine or a container, created and kept in line with its declaration.
+              links: [/generated/foundation/cluster, /generated/controllers/proxmox-controller]
+            - label: High availability
+              text: A guest under high availability is replicated to a second node every fifteen minutes and restarted there if its node fails.
+              links: [/generated/foundation/cluster, /generated/design/cluster]
+            - label: Third vote (QDevice)
+              text: A two-node cluster gets its deciding third vote from a small machine or the satellite.
+              links: [/generated/foundation/cluster]
+            - label: Add a node
+              text: A new node is installed unattended, from the network or a prepared USB stick, or an existing Proxmox machine is adopted.
+              links: [/generated/controllers/node-provisioner, /generated/install-cluster-local]
+            - label: Remove a node
+              text: Removing a node checks what still runs on it, takes it out of the cluster and retires its records.
+              links: [/generated/foundation/cluster]
+            - label: Reboot and drain
+              text: A node is emptied before a reboot when its guests can move without stopping; otherwise the reboot waits for the update window.
+              links: [/generated/foundation/cluster, /generated/managers/health-manager]
+            - label: Move and resize
+              text: A guest moves to another node by changing one field. A disk that fills up is grown automatically.
+              links: [/generated/controllers/proxmox-controller]
+            - label: Nodes as modules
+              text: Each node is itself a module - tested, patched and backed up like the rest.
+              links: [/generated/foundation/pvehost]
+            - label: Managed machines
+              text: A Debian machine outside the cluster can be adopted and patched under the same schedule.
+              links: [/generated/foundation/debianhost]
+        - label: Storage
+          text: ZFS pools on the nodes, shared over NFS where modules need common storage.
+          links: [/generated/foundation/storage, /generated/managers/storage-manager]
+          children:
+            - label: ZFS pools
+              text: Data pools are built per node from its disks and recorded with the node.
+              links: [/generated/foundation/cluster, /generated/managers/site-manager]
+            - label: NFS shares
+              text: Shares are declared once, served by the nodes, and granted to the modules that mount them by name.
+              links: [/generated/foundation/storage, /generated/managers/storage-manager]
+            - label: Disk inventory
+              text: The site's disks, pools and volumes with their health, tracked as assets.
+              links: [/generated/managers/storage-manager, /generated/managers/asset-manager]
+        - label: Templates and images
+          text: Every guest starts from a template - NixOS for most, Debian and Windows where needed.
+          links: [/generated/foundation/templates]
+          children:
+            - label: NixOS
+              text: A prebuilt NixOS image every NixOS guest is cloned from; the module's configuration is then applied declaratively.
+              links: [/generated/foundation/templates]
+            - label: Debian
+              text: Guests cloned from a Debian or Ubuntu cloud image and kept patched.
+              links: [/generated/foundation/templates]
+            - label: Windows Server
+              text: A Windows Server template with updates, remote desktop and SSH set up. The installation media are your own.
+              links: [/generated/modules/windows-server, /generated/foundation/templates]
+            - label: Image builds
+              text: The NixOS template and the firewall image are built in the project's pipeline, signed, and downloaded by a site only when the pinned version changes.
+              links: [/generated/build]
+        - label: Where it runs
+          text: On your own hardware at home or in the office, or on rented servers.
+          children:
+            - label: Own hardware
+              text: From one mini PC to a rack of servers.
+              links: [/generated/hardware-selection, /generated/install-single-node-local, /generated/install-cluster-local]
+            - label: Hetzner
+              text: A dedicated server at Hetzner, installed through its rescue system.
+              links: [/generated/install-hetzner, /generated/install-single-node-hetzner, /generated/install-cluster-hetzner]
+
+    - label: Applications
+      text: The catalogue of modules, grouped in stacks. Each installs with one command or from the console and comes with sign-in, backup, monitoring and updates wired up.
+      links: [/stacks/, /generated/install/ai/]
+      children:
+        - label: AI
+          text: Private AI on your own hardware.
+          links: [/stacks/ai]
+          children:
+            - {label: vLLM, text: "Runs large language models on your own graphics hardware.", links: [/generated/modules/vllm-amd]}
+            - {label: LiteLLM, text: "One gateway to local and external models, with keys and budgets.", links: [/generated/modules/litellm]}
+            - {label: OpenWebUI, text: "The chat interface.", links: [/generated/modules/openwebui]}
+            - {label: n8n, text: "Workflow automation.", links: [/generated/modules/n8n]}
+        - label: Collaboration
+          text: Files, calendars, documents and calls.
+          links: [/stacks/collaboration]
+          children:
+            - {label: Nextcloud, text: "Files, calendar, contacts and sharing.", links: [/generated/modules/nextcloud]}
+            - {label: EURO Office, text: "Documents, spreadsheets and presentations edited in the browser.", links: [/generated/modules/euro-office]}
+            - {label: Nextcloud Talk backend, text: "The high-performance backend for calls and video meetings.", links: [/generated/modules/nextcloud-hpb]}
+            - {label: Coturn, text: "The relay that lets calls through firewalls.", links: [/generated/modules/coturn]}
+        - label: DevOps
+          text: Everything to develop and ship software on your own platform. TAPPaaS itself is built this way.
+          links: [/stacks/devops]
+          children:
+            - {label: Forgejo, text: "Git hosting with issues and releases.", links: [/generated/modules/forgejo]}
+            - {label: Woodpecker, text: "Build pipelines, with a builder for virtual machine images and a fenced-in test runner.", links: [/generated/modules/woodpecker, /generated/modules/woodpecker-builder, /generated/modules/woodpecker-tester]}
+            - {label: Artifact Keeper, text: "Hosts images and packages and caches the public registries.", links: [/generated/modules/artifact-keeper]}
+            - {label: Nix cache, text: "A cache for your own NixOS builds and for the public NixOS cache.", links: [/generated/modules/nix-cache]}
+            - {label: Static target, text: "A web server that follows a project's builds.", links: [/generated/modules/static-target]}
+            - {label: Vikunja, text: "Boards and backlog for planning.", links: [/generated/modules/vikunja]}
+            - {label: Leantime, text: "Project management.", links: [/generated/modules/leantime]}
+        - label: Home
+          text: Services for the home and the family.
+          links: [/stacks/home]
+          children:
+            - {label: Home Assistant, text: "Home automation.", links: [/generated/modules/hass]}
+            - {label: deCONZ, text: "The Zigbee gateway for sensors, switches and lights.", links: [/generated/modules/deconz]}
+            - {label: Immich, text: "Photos and videos, with backup from your phone.", links: [/generated/modules/immich]}
+            - {label: Jellyfin, text: "Media streaming.", links: [/generated/modules/jellyfin]}
+            - {label: Karakeep, text: "Bookmarks and read-later.", links: [/generated/modules/karakeep]}
+            - {label: Nomad, text: "An offline knowledge library.", links: [/generated/modules/nomad]}
+        - label: Security apps
+          text: Applications for personal and team security.
+          links: [/stacks/security]
+          children:
+            - {label: Vaultwarden, text: "The password vault.", links: [/generated/modules/vaultwarden]}
+            - {label: NetBird, text: "Overlay access for users into a zone.", links: [/generated/modules/netbird-client]}
+        - label: Web hosting
+          text: Websites served from your own platform.
+          links: [/stacks/web-hosting]
+          children:
+            - {label: Lazysite, text: "Websites written in Markdown and published from a git repository. This site runs on it.", links: [/generated/modules/lazysite]}
+        - label: Windows Server
+          text: A Windows Server guest for the software that needs one.
+          links: [/generated/modules/windows-server, /stacks/misc]
+
+    # ------------------------------------------------------------------- left
+    - label: Operate
+      text: Running the site day to day - from the web console or the command line, with updates that run on their own.
+      links: [/operate/]
+      children:
+        - label: Console
+          text: The web console of the site. Every change follows the same path - choose it, preview what will happen, apply, read the result.
+          links: [/generated/foundation/console]
+          children:
+            - label: Pages
+              text: Overview, setup, site, environments and zones, modules, health, performance, security, identity, backup and activity.
+              links: [/generated/foundation/console]
+            - label: Wizards
+              text: Guided steps for the bigger jobs - add or remove a node, add a switch, set up WiFi, adopt a machine, add a stack, enrol a VPN device, set up a satellite, go public.
+              links: [/generated/foundation/console, /generated/install-foundation]
+            - label: Assistant
+              text: With the AI stack installed, the console answers questions from the site's own records and logs and proposes changes for you to run.
+              links: [/generated/foundation/console]
+        - label: Mothership
+          text: The virtual machine that runs the site - managers, controllers, the site's configuration, the update timer and the console.
+          links: [/generated/foundation/tappaas-cicd, /generated/design/cicd-mothership]
+        - label: Managers
+          text: One manager per area of the site. Each has a command line and is what the console calls.
+          links: [/operate/]
+          children:
+            - {label: Module manager, text: "Add, update, change, test and delete modules; install a whole stack; show drift.", links: [/generated/managers/module-manager]}
+            - {label: Site manager, text: "The site itself - locations, nodes, repositories, the update run and support bundles.", links: [/generated/managers/site-manager]}
+            - {label: Environment manager, text: "Create and change environments.", links: [/generated/managers/environment-manager]}
+            - {label: Network manager, text: "Zones, the admin VPN, the WAN and the topology.", links: [/generated/managers/network-manager]}
+            - {label: Identity manager, text: "Organisations, groups, people and roles.", links: [/generated/managers/identity-manager]}
+            - {label: Backup manager, text: "Backup policy, coverage, restore, partners and keys.", links: [/generated/managers/backup-manager]}
+            - {label: Storage manager, text: "Shares, grants and the storage inventory.", links: [/generated/managers/storage-manager]}
+            - {label: Health manager, text: "Checks, conditions, rules, capacity, patching, performance and the security scan.", links: [/generated/managers/health-manager]}
+            - {label: Asset manager, text: "Rooms, racks, machines, ports, cables and disks through their life.", links: [/generated/managers/asset-manager]}
+            - {label: CA manager, text: "The site's certificate authority, public certificates and DNS records.", links: [/generated/managers/ca-manager]}
+            - {label: Switch manager, text: "Managed switches and their ports.", links: [/generated/managers/switch-manager]}
+            - {label: AP manager, text: "Wireless networks and access points.", links: [/generated/managers/ap-manager]}
+            - {label: Request manager, text: "The queue where an environment asks the site for a module and an administrator approves or refuses.", links: [/generated/managers/itsm-manager]}
+        - label: Controllers
+          text: One controller per system the platform drives.
+          links: [/operate/]
+          children:
+            - {label: OPNsense, text: "The firewall - zones, DNS, DHCP, proxy, NAT, rules and certificates.", links: [/generated/controllers/opnsense-controller]}
+            - {label: Proxmox, text: "The cluster - network trunks, moves and disk sizes.", links: [/generated/controllers/proxmox-controller]}
+            - {label: Authentik, text: "The identity provider - users, groups, applications and gates.", links: [/generated/controllers/authentik-controller]}
+            - {label: Backup server, text: "Backup jobs, snapshots and verification.", links: [/generated/controllers/pbs-controller]}
+            - {label: CMDB, text: "The record of what the site actually consists of.", links: [/generated/controllers/cmdb-controller]}
+            - {label: Node provisioner, text: "Network installation of new nodes.", links: [/generated/controllers/node-provisioner]}
+        - label: Updates
+          text: The site updates itself on a schedule - first the mothership, then the foundation one module at a time, then the applications.
+          links: [/generated/foundation/tappaas-cicd, /generated/managers/site-manager]
+          children:
+            - label: Scheduled update
+              text: Each module is snapshotted, tested before and after its update, and its configuration merged with your changes.
+              links: [/generated/foundation/tappaas-cicd, /generated/managers/module-manager]
+            - label: Patching and reboots
+              text: Operating systems are patched per guest, and a guest is rebooted only when its module allows it.
+              links: [/generated/managers/health-manager]
+            - label: Verified updates
+              text: New code is accepted only as a signed release.
+              links: [/generated/verified-updates]
+            - label: Failed update notice
+              text: A failed step is mailed with a support bundle, and resolved by mail on the next clean run.
+              links: [/generated/foundation/tappaas-cicd]
+            - label: Config migrations
+              text: When a release changes the shape of the configuration, a one-time migration rewrites yours, with a backup first.
+              links: [/generated/config-migrations]
+            - label: Repositories
+              text: A site follows one or more git repositories - the platform, community modules, your own. Pulls can be held, and local changes are kept safe.
+              links: [/generated/design/cicd-git, /generated/managers/site-manager]
+        - label: Know your site
+          text: A record of what the site consists of, kept by the platform itself.
+          children:
+            - label: CMDB
+              text: Every item, asset and relation of the site with its history, in a database on the mothership - what exists, what depends on what, and what a failure would affect.
+              links: [/generated/controllers/cmdb-controller]
+            - label: Assets and the physical view
+              text: Rooms, racks, ports and cabling drawn as installed, and every machine and disk through its life from ordered to disposed.
+              links: [/generated/managers/asset-manager]
+        - label: Admin access
+          text: Three ways to the command line - on the management network, over the admin VPN, or through a satellite.
+          links: [/operate/admin-access, /generated/admin-vpn]
+        - label: Support bundle
+          text: Logs, cluster state and configuration collected into one file with secrets and personal data removed, ready to send when you ask for help.
+          links: [/generated/managers/site-manager, /community/support]
+
+    - label: Monitoring and health
+      text: One place for logs, metrics and alerts, and a health model that tells you the cause and not just the symptoms.
+      links: [/generated/foundation/logging, /generated/managers/health-manager]
+      children:
+        - label: Logs
+          text: Loki and Grafana on one virtual machine. NixOS guests ship their journals; the firewall and the nodes send syslog.
+          links: [/generated/foundation/logging]
+        - label: Metrics
+          text: Prometheus collects figures from the cluster and the backup server - off, basic or per service - with long-term trends.
+          links: [/generated/foundation/logging]
+        - label: Traces
+          text: Request tracing that runs only while you investigate one item, switched on until a time you choose.
+          links: [/generated/foundation/logging]
+        - label: Dashboards
+          text: A Grafana dashboard per kind of thing - node, guest, storage pool, backup store, published service - and per module that declares one.
+          links: [/generated/foundation/logging]
+        - label: Performance
+          text: The console's performance pages - browse the figures, set the level per item, and open an investigation. Updates, reboots and moves are marked on the graphs.
+          links: [/generated/managers/health-manager, /generated/foundation/console]
+        - label: Health
+          text: The state of every item of the site, derived from checks and rules.
+          links: [/generated/managers/health-manager]
+          children:
+            - label: Health checks
+              text: Gates over the live system - quorum, time, memory commitment, disk space, IPv6 reach.
+              links: [/generated/managers/health-manager]
+            - label: Rules and root cause
+              text: Declared rules turn observations into conditions, and the relations in the CMDB point from many symptoms to the one cause and show what it affects.
+              links: [/generated/managers/health-manager, /generated/controllers/cmdb-controller]
+            - label: Module tests
+              text: Every module has a test that runs before and after each update, and a deep test of its full function.
+              links: [/generated/testing]
+            - label: Capacity and memory
+              text: Whether a new module fits, whether a node can be emptied, and how much memory each guest really uses.
+              links: [/generated/managers/health-manager]
+        - label: Alerting
+          text: Alerts arrive by mail, written so that one event is one message.
+          links: [/generated/foundation/logging]
+          children:
+            - label: Alert rules
+              text: Each module declares its own alerts - quorum lost, a silent host, a failed backup, out of memory, disk errors.
+              links: [/generated/develop-a-module, /generated/foundation/logging]
+            - label: Delivery
+              text: Mail to the site's owner. The alert and its resolution thread together as one condition.
+              links: [/generated/foundation/logging]
+            - label: Burst folding
+              text: Many hosts going silent at once become one alert; a node going down is one mail that names its guests.
+              links: [/generated/foundation/logging]
+            - label: Maintenance windows
+              text: Planned restarts raise no alert. Updates open a window by themselves.
+              links: [/generated/managers/health-manager]
+            - label: Watchdog
+              text: The mothership mails when the alerting itself stops.
+              links: [/generated/foundation/logging]
+            - label: Daily digest
+              text: A summary of what is open.
+              links: [/generated/managers/health-manager]
+
+    - label: Backup and recovery
+      text: Every module is backed up from the day it is installed, with a copy off-site and a rehearsed way back.
+      links: [/generated/design/backup, /generated/foundation/backup]
+      children:
+        - label: Backup server
+          text: Proxmox Backup Server - deduplicated, encrypted, verified. It runs on a node, on a satellite, or is one you already have.
+          links: [/generated/foundation/backup, /generated/controllers/pbs-controller]
+        - label: Guest backup
+          text: A snapshot of the whole virtual machine or container, daily by default.
+          links: [/generated/foundation/backup]
+        - label: File backup
+          text: Named folders inside a guest or on a machine, encrypted before they leave it.
+          links: [/generated/foundation/backup]
+        - label: Schedules and retention
+          text: How often and how long is set for the site and can be overridden per environment and per module.
+          links: [/generated/managers/backup-manager]
+        - label: Coverage
+          text: The backup manager shows what is backed up, what is not, and whether a copy is really off-site.
+          links: [/generated/managers/backup-manager]
+        - label: Off-site copy
+          text: Another backup server pulls a copy from the site. The other side owns its retention, so nothing at the site can delete it.
+          links: [/generated/design/backup, /generated/foundation/backup]
+        - label: Backup buddy
+          text: Two sites keep each other's off-site copy over a WireGuard tunnel - with a friend, a second home, or any Proxmox Backup Server.
+          links: [/generated/backup-buddy]
+        - label: Pulse
+          text: The backup node and the satellite watch the site from outside and mail when the uplink, the firewall, the mothership or a buddy stops answering.
+          links: [/generated/backup-buddy, /generated/foundation/backup]
+        - label: Keys
+          text: The backup keys in escrow and on a protected USB stick - the first thing you need after a disaster.
+          links: [/generated/disaster-recovery, /generated/managers/backup-manager]
+        - label: Restore
+          text: Roll a module back, restore it beside the original as a rehearsal, or restore onto another node.
+          links: [/generated/disaster-recovery, /generated/managers/backup-manager]
+        - label: Disaster recovery
+          text: The runbook for the bad day - recover the keys, what is restored and what is rebuilt, a lost node, a lost site.
+          links: [/generated/disaster-recovery]
+        - label: Snapshots before change
+          text: Every module is snapshotted before an update, so a failed update rolls back.
+          links: [/generated/managers/module-manager]
+
+    - label: Install
+      text: From bare hardware to a running site in three steps - bootstrap the first node, finish the foundation from the console, add the stacks you want.
+      links: [/install/]
+      children:
+        - label: Preparation
+          text: What to have ready before you start - hardware, a domain, an internet line.
+          links: [/generated/preparation, /generated/hardware-selection]
+        - label: Single node
+          text: One machine is a complete site.
+          links: [/generated/install-single-node-local, /generated/install-single-node-hetzner]
+        - label: Cluster
+          text: Several nodes for capacity and high availability.
+          links: [/generated/install-cluster-local, /generated/install-cluster-hetzner]
+        - label: Foundation
+          text: The foundation install step by step, in the console or from the command line.
+          links: [/generated/install-foundation, /generated/install]
+        - label: Environments
+          text: Setting up the environments of the site and their domains.
+          links: [/generated/install-environment]
+        - label: Add workloads
+          text: Installing the applications, stack by stack.
+          links: [/generated/install/ai/, /generated/install/collaboration/, /generated/install/devops/, /generated/install/home/, /generated/install/security/, /generated/install/web-hosting/]
+        - label: Satellite
+          text: Adding a satellite for a site without a public address.
+          links: [/generated/install-satellite]
+        - label: From a Windows PC
+          text: Preparing the install from a Windows machine.
+          links: [/generated/install-windows]
+
+    - label: Develop and release
+      text: How modules are written and tested, and how a change travels from a commit to a signed release on a site.
+      links: [/develop/]
+      children:
+        - label: Develop a module
+          text: Copy the template, get a running guest, add the application, declare its secrets, alerts and health rules, and ship it.
+          links: [/generated/develop-a-module, /generated/module-template]
+        - label: Provide a service
+          text: A module can offer a service of its own to other modules, with the same install, update, delete and test steps the foundation uses.
+          links: [/generated/module-template]
+        - label: Move a module
+          text: Moving a module's source between repositories, with a migration for the sites that have it installed.
+          links: [/generated/move-module]
+        - label: Write a migration
+          text: The rules for the one-time rewrites of a site's configuration.
+          links: [/generated/config-migrations]
+        - label: Testing
+          text: Three levels - component tests that run offline on a laptop, module tests around every update on the site, and deep tests on a test site before a release.
+          links: [/generated/testing]
+        - label: Build
+          text: How the install media, the NixOS template, the firewall image and this documentation are built.
+          links: [/generated/build]
+        - label: Release train
+          text: A release every two weeks, after a soak on a real site - main, then staging, then production and stable.
+          links: [/generated/release-train]
+        - label: Signing
+          text: Release keys, how a release and an image are signed, and how to sign a module repository of your own.
+          links: [/generated/signing]
+        - label: Repositories
+          text: The platform repository, community repositories and private ones, and how to develop against a running site.
+          links: [/generated/design/cicd-git]
+
+    - label: Community
+      text: TAPPaaS is an open-source project. Here is how to take part, get help and see where it is going.
+      links: [/community/]
+      children:
+        - {label: Contributing, text: "How to contribute code, modules and documentation.", links: [/community/contributing, /community/code-of-conduct]}
+        - {label: Support, text: "Where to ask, how to report a problem, and how to report a security issue.", links: [/community/support]}
+        - {label: FAQ, text: "Common questions.", links: [/community/faq]}
+        - {label: Roadmap, text: "What is planned for the coming releases.", links: [/roadmap/]}
+        - {label: People, text: "Who is behind TAPPaaS.", links: [/about/people, /about/]}
+        - {label: Licence, text: "TAPPaaS is licensed under the Mozilla Public License 2.0.", links: [/about/license]}
+        - {label: Logo, text: "The three turtles.", links: [/about/logo]}

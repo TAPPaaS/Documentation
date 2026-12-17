@@ -15,7 +15,7 @@
 <script src="/assets/tappaas/site.js" defer></script>
 <script src="/assets/tappaas/landing.js" defer></script>
 </head>
-<body[% IF request_uri == "/" || request_uri == "/index" %] class="home"[% END %]>
+<body[% IF request_uri == "/" || request_uri == "/index" %] class="home"[% ELSIF request_uri == "/map" %] class="mapview"[% END %]>
 <header class="top">
   <a class="brand" href="/"><img src="/assets/tappaas/tappaas-icon.png" alt="" width="34" height="34"><span>TAPPaaS</span></a>
   <nav class="tabs" id="tabs" aria-label="Sections"></nav>

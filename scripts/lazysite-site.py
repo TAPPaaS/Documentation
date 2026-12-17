@@ -14,6 +14,7 @@ SUMMARY.md files and the roadmap page). Writes a lazysite content tree to OUT:
       icons and attribute lists removed;
   - assets/tappaas/nav.json (the whole navigation tree, from nav.yml
     and the SUMMARY.md files) and assets/tappaas/search.json (full text);
+  - assets/tappaas/map.json (the information map at /map, from map.yml);
   - the layout under lazysite/ (copied from lazysite-layout/).
 
 Usage: python3 scripts/lazysite-site.py OUT
@@ -370,6 +371,62 @@ def nav_tree(entries):
     return out
 
 
+# ---------------------------------------------------------------- information map
+
+def map_tree(node, titles, trail=(), seen=None, errors=None):
+    """map.yml -> the tree map.js draws: every topic gets an id (its labels as a
+    path, the address of the topic: /map#security/firewall) and its links a label
+    (the page's title). A link to a page the site does not have is an error."""
+    seen = set() if seen is None else seen
+    errors = [] if errors is None else errors
+    label = str(node.get("label") or "").strip()
+    if not label:
+        errors.append("a topic without a label under '{}'".format("/".join(trail) or "the root"))
+    slug = re.sub(r"[^a-z0-9]+", "-", label.lower()).strip("-")
+    here = trail + (slug,) if trail or node.get("_child") else ()
+    out = {"id": "/".join(here), "label": label, "text": str(node.get("text") or "").strip()}
+    if out["id"] in seen:
+        errors.append("two topics share the address '{}'".format(out["id"]))
+    seen.add(out["id"])
+    if node.get("status"):
+        if node["status"] != "planned":
+            errors.append("{}: status is 'planned' or left out".format(out["id"]))
+        out["status"] = node["status"]
+    links = []
+    for link in node.get("links") or []:
+        url, text = (link, None) if isinstance(link, str) else (link.get("url"), link.get("label"))
+        if not url:
+            errors.append("{}: a link without a url".format(out["id"]))
+        elif url.startswith("/"):
+            page = url.split("#")[0]
+            if page not in titles:
+                errors.append("{}: no page at {}".format(out["id"], page))
+            links.append({"label": text or titles.get(page, page), "url": url})
+        elif text:
+            links.append({"label": text, "url": url})
+        else:
+            errors.append("{}: the link to {} needs a label".format(out["id"], url))
+    if links:
+        out["links"] = links
+    kids = [map_tree(dict(c, _child=True), titles, here, seen, errors) for c in node.get("children") or []]
+    if kids:
+        out["children"] = kids
+    return out
+
+
+def write_map(adir, titles):
+    path = os.path.join(ROOT, "map.yml")
+    if not os.path.isfile(path):
+        return
+    with open(path, encoding="utf-8") as fh:
+        errors = []
+        tree = map_tree(yaml.safe_load(fh)["map"], titles, errors=errors)
+    if errors:
+        sys.exit("map.yml:\n  " + "\n  ".join(errors))
+    with open(os.path.join(adir, "map.json"), "w", encoding="utf-8") as fh:
+        json.dump(tree, fh, ensure_ascii=False)
+
+
 # ---------------------------------------------------------------- search
 
 def plain_text(md):
@@ -458,6 +515,7 @@ def main():
         json.dump(nav_tree(nav), fh, ensure_ascii=False)
     with open(os.path.join(adir, "search.json"), "w", encoding="utf-8") as fh:
         json.dump(search, fh, ensure_ascii=False)
+    write_map(adir, {p["u"]: p["t"] for p in search})
 
     # the MkDocs site's own styles and landing script, used as they are
     for src, name in (("stylesheets/landing.css", "landing.css"), ("stylesheets/extra.css", "extra.css"),

@@ -60,6 +60,12 @@
     });
   }
 
+  // the information map
+  if (document.getElementById("infomap")) {
+    var ms = document.createElement("script"); ms.src = "/assets/tappaas/map.js";
+    document.head.appendChild(ms);
+  }
+
   // code: mermaid diagrams and highlighting
   var mm = document.querySelectorAll("pre code.language-mermaid");
   if (mm.length) {
