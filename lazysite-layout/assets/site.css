@@ -101,3 +101,15 @@ body.mapview .page>h1{position:absolute;width:1px;height:1px;overflow:hidden;cli
 .mm-tog text{fill:var(--fg);font-weight:600}
 .mm-tog:hover circle{fill:var(--accent-bg)}
 @media (max-width:760px){.mm{display:flex;flex-direction:column;height:auto}.mm__canvas{height:62vh;border-bottom:1px solid var(--line)}.mm__panel{border-left:0}.mm__tools button:nth-child(n+4){display:none}}
+.mm__quals{position:absolute;top:.8rem;left:.8rem;display:flex;gap:.3rem;flex-wrap:wrap;max-width:calc(100% - 17rem)}
+.mm__quals button,.mm__chips button{height:2rem;padding:0 .9rem;border:1px solid var(--accent);border-radius:1rem;background:var(--bg);color:var(--accent);font:inherit;font-size:.85rem;font-weight:600;cursor:pointer}
+.mm__quals button:hover,.mm__chips button:hover{background:var(--accent-bg);text-decoration:none}
+.mm__quals button[aria-pressed="true"],.mm__chips button.on{background:var(--accent);color:var(--bg)}
+.mm__chips{display:flex;gap:.3rem;flex-wrap:wrap;margin:.2rem 0 .7rem!important}
+.mm__chips button{height:1.6rem;padding:0 .7rem;font-size:.78rem}
+.mm__cta{display:inline-block;margin:.5rem 0 .2rem;padding:.5rem 1.1rem;border-radius:6px;background:var(--accent);color:var(--bg);font-weight:600;text-decoration:none}
+.mm__cta::after{content:"\00a0\2192"}
+.mm__cta:hover{filter:brightness(1.1)}
+.mm__panel button.mm__clear{margin-top:1.2rem}
+.mm-dim{opacity:.2}
+@media (max-width:760px){.mm__quals{position:static;padding:.6rem .8rem 0;max-width:none}.mm__tools{top:auto;bottom:.8rem}}

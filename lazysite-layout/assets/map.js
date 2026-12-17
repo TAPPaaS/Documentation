@@ -59,6 +59,7 @@
     find.type = "search"; find.placeholder = "Find a topic"; find.setAttribute("aria-label", "Find a topic in the map");
     var detail = h("div", "mm__detail");
     var hint = h("p", "mm__hint", "Select a topic to read about it; the round mark on a topic opens and closes its branch. " +
+      "Trusted, Automated, Private and Resilient light up the topics that deliver that quality. " +
       "Drag to move the map. Pinch, or hold Ctrl and scroll, to zoom.");
     panel.appendChild(find); panel.appendChild(detail); panel.appendChild(hint);
 
@@ -89,6 +90,36 @@
       relayout(null); fit(); animate();
     });
     canvas.appendChild(tools);
+
+    // The qualities: a view of the map. Choosing one lights up the topics that serve it.
+    var quals = data.qualities || [], lens = null, qbar = h("div", "mm__quals"), qbtn = {};
+    quals.forEach(function (q) {
+      var b = h("button", null, q.label);
+      b.type = "button"; b.title = "Show what makes TAPPaaS " + q.label.toLowerCase();
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () { setLens(lens === q.id ? null : q.id); });
+      qbtn[q.id] = b; qbar.appendChild(b);
+    });
+    if (quals.length) canvas.appendChild(qbar);
+    function serves(n, id) { return (n.d.q || []).indexOf(id) >= 0; }
+    function setLens(id) {
+      lens = id;
+      quals.forEach(function (q) { qbtn[q.id].setAttribute("aria-pressed", q.id === id ? "true" : "false"); });
+      all.forEach(function (n) {
+        var dim = !!id && n !== root && !serves(n, id);
+        n.g.classList.toggle("mm-dim", dim);
+        if (n.path) n.path.classList.toggle("mm-dim", dim);
+      });
+      if (!id) { showDetail(sel); return; }
+      // open the way to every topic that names the quality itself
+      all.forEach(function (n) { n.open = n === root; });
+      all.forEach(function (n) {
+        if (n.d.qe && serves(n, id)) for (var p = n.parent; p; p = p.parent) p.open = true;
+      });
+      if (!visible(sel)) select(root);
+      relayout(null); fit(); animate();
+      showQuality(id);
+    }
     wrap.appendChild(canvas); wrap.appendChild(panel);
     host.appendChild(wrap);
 
@@ -300,6 +331,41 @@
       b.addEventListener("click", function () { reveal(n); });
       return b;
     }
+    function qualityChips(list) {
+      var box = h("p", "mm__chips");
+      list.forEach(function (id) {
+        var q = quals.filter(function (x) { return x.id === id; })[0];
+        if (!q) return;
+        var b = h("button", lens === id ? "on" : null, q.label);
+        b.type = "button"; b.title = "Show what makes TAPPaaS " + q.label.toLowerCase();
+        b.addEventListener("click", function () { setLens(id); });
+        box.appendChild(b);
+      });
+      return box;
+    }
+    function showQuality(id) {
+      var q = quals.filter(function (x) { return x.id === id; })[0];
+      detail.textContent = "";
+      detail.appendChild(h("p", "mm__crumbs", "A quality of TAPPaaS"));
+      detail.appendChild(h("h2", null, q.label));
+      q.text.split(/\n\s*\n/).forEach(function (para) { if (para.trim()) detail.appendChild(h("p", null, para.trim())); });
+      detail.appendChild(h("h3", null, "What delivers it"));
+      var ul = h("ul", "mm__hits");
+      all.forEach(function (n) {
+        if (!n.d.qe || !serves(n, id)) return;
+        var li = h("li");
+        li.appendChild(topicButton(n));
+        var where = crumbs(n).slice(1).map(function (p) { return p.d.label; }).join(" \u203a ");
+        if (where) li.appendChild(h("small", null, where));
+        ul.appendChild(li);
+      });
+      detail.appendChild(ul);
+      var back = h("button", "mm__clear", "Show the whole map again");
+      back.type = "button";
+      back.addEventListener("click", function () { setLens(null); });
+      detail.appendChild(back);
+      panel.scrollTop = 0;
+    }
     function showDetail(n) {
       detail.textContent = "";
       var path = crumbs(n);
@@ -312,10 +378,20 @@
       var title = h("h2", null, n.d.label);
       if (n.branch >= 0) title.style.setProperty("--c", COLORS[n.branch % COLORS.length]);
       detail.appendChild(title);
+      if (n !== root && n.d.q && n.d.q.length) detail.appendChild(qualityChips(n.d.q));
       if (n.d.status === "planned") detail.appendChild(h("p", "mm__status", "Planned, not in the release yet"));
       String(n.d.text || "").split(/\n\s*\n/).forEach(function (para) {
         if (para.trim()) detail.appendChild(h("p", null, para.trim()));
       });
+      if (n.d.action) {
+        var cta = h("a", "mm__cta", n.d.action.label);
+        cta.href = n.d.action.url;
+        detail.appendChild(cta);
+      }
+      if (n === root && quals.length) {
+        detail.appendChild(h("h3", null, "The qualities at its heart"));
+        detail.appendChild(qualityChips(quals.map(function (q) { return q.id; })));
+      }
       if (n.d.links && n.d.links.length) {
         detail.appendChild(h("h3", null, "Read more"));
         var ul = h("ul", "mm__links");

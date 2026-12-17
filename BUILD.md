@@ -1,34 +1,37 @@
 # Building the TAPPaaS Documentation
 
-How [tappaas.org](https://tappaas.org) is built and published. This repo is the
-**sole home of the site** (ADR-001); the previous GitHub-Actions publish path is
-retired.
+How [tappaas.org](https://tappaas.org) is built and published. This repository is the
+home of the site. It is developed on the TAPPaaS forge
+(`forgejo.tappaas.org/tappaas/Documentation`); the copy on Codeberg is a mirror.
 
-- **Generator:** MkDocs + Material theme (`mkdocs.yml`, `requirements.txt`).
-- **CI:** Woodpecker on Codeberg (`.woodpecker.yml`).
-- **Hosting:** Codeberg Pages (the new git-pages server), served from the
-  orphan `pages` branch.
+- **Generator:** none of its own. `scripts/lazysite-site.py` turns the Markdown into a
+  [lazysite](https://tappaas.org/generated/modules/lazysite) content tree, and lazysite
+  renders each page when it is first asked for.
+- **CI:** the forge's Woodpecker (`lazysite-layout/woodpecker-lazysite.yml`).
+- **Hosting:** a lazysite module on TAPPaaS itself, serving the `live` branch of
+  `websites/lazysite-tappaas` on the forge.
 - **Source content:** a build-time sync pulls docs *out of the TAPPaaS source
   repo* — see [§ Source-sync](#source-sync). The upstream side of this contract
   is [TAPPaaS/BUILD.md](https://codeberg.org/TAPPaaS/TAPPaaS/src/branch/stable/BUILD.md).
 
 ```mermaid
 flowchart LR
-  subgraph SRC["TAPPaaS source repo (Codeberg)"]
+  subgraph SRC["TAPPaaS source repo (forge)"]
     RM[README / INSTALL / DESIGN .md]
   end
-  subgraph WP["Woodpecker CI"]
+  subgraph WP["Woodpecker (forge)"]
     SYNC[sync-source.py]
-    BUILD[mkdocs build --strict]
+    BUILD[lazysite-site.py]
     KROKI[(Kroki service)]
   end
-  HAND[Hand-written docs/**] --> BUILD
-  RM -->|shallow clone @ ref| SYNC
+  HAND[Hand-written docs/**, nav.yml, map.yml] --> BUILD
+  RM -->|shallow clone @ main| SYNC
   SYNC -->|docs/generated/**| BUILD
   KROKI -. diagram SVGs .-> BUILD
   BUILD --> SITE[site/]
-  SITE -->|rsync → pages branch| PAGES[(Codeberg Pages)]
-  PAGES --> URL[tappaas.org]
+  SITE -->|push to branch live| REPO[(websites/lazysite-tappaas)]
+  REPO -->|pulled within a minute| LAZY[lazysite module]
+  LAZY --> URL[tappaas.org]
 ```
 
 ## Source-sync
@@ -38,8 +41,9 @@ flowchart LR
 rsync a local checkout — it shallow-clones the source repo at a pinned ref and
 transforms allow-listed files into pages under `docs/generated/`:
 
-- **Where from:** `codeberg.org/TAPPaaS/TAPPaaS` at `TAPPAAS_SOURCE_REF`
-  (default `main`), fetched with `git clone --depth 1 --branch <ref>`.
+- **Where from:** the source repository at `TAPPAAS_SOURCE_REF` (default `main`), fetched
+  with `git clone --depth 1 --branch <ref>`. By default that is
+  `codeberg.org/TAPPaaS/TAPPaaS`; the pipeline names the forge's repository.
 - **What:**
   - an **`ALLOW_LIST`** of exact `source path → output page → title` mappings
     (e.g. `INSTALL.md → install/index.md`, `src/foundation/INSTALL.md →
@@ -53,8 +57,8 @@ transforms allow-listed files into pages under `docs/generated/`:
 - **Transforms:** each generated page gets a front-matter title and a
   "GENERATED FROM SOURCE — do not edit here" banner; relative links are rewritten
   to absolute Codeberg URLs at the pinned ref (or to the sibling on-site page when
-  it too is synced); a `SUMMARY.md` is emitted per generated dir for
-  `mkdocs-literate-nav`.
+  it too is synced); a `SUMMARY.md` is emitted per generated dir, which the
+  navigation is built from.
 - **Drift guard:** if an allow-listed file is missing upstream, or a glob matches
   nothing, the script `exit`s non-zero and **fails the build**. Move a source file
   → update the allow-list here.
@@ -95,74 +99,81 @@ Issue links on the page, both bases configurable at build time:
 
 Tests: `python3 scripts/test_roadmap_page.py [--file <roadmap file>]` (stdlib, no network).
 
-## CI pipeline
+## Pipeline
 
-`.woodpecker.yml`, on Codeberg CI:
+`lazysite-layout/woodpecker-lazysite.yml`, on the forge's Woodpecker (this repository's
+"Pipeline config path" there):
 
-1. **`build`** (`python:3.12-slim`): install `git`, `pip install -r
-   requirements.txt`, start a **Kroki** service (renders diagrams; falls back to
-   public `kroki.io` if the service container never comes up), run
-   `python scripts/sync-source.py`, then `mkdocs build --strict`.
-2. **`deploy-pages`** (`alpine`): `rsync` the built `site/` into the orphan
-   **`pages`** branch and push. `main`/`staging` own the site root; `spike-*`
-   branches publish under `spikes/<branch>/`. Never runs on pull requests.
+1. **`build`** (`python:3.12-slim`): start a **Kroki** service (renders the diagrams), run
+   `python scripts/sync-source.py`, fetch the pinned third-party scripts
+   (`scripts/lazysite-vendor.sh`: highlight.js, mermaid), then
+   `python scripts/lazysite-site.py site`.
+2. **`publish`** (`alpine`): copy `site/` into the `live` branch of
+   `websites/lazysite-tappaas` and push as the instance's push user. A build of an older
+   commit than the one published never publishes.
 
-- **Triggers:** `push` and `manual` on `main`/`staging`/`spike-*`. Upstream doc
-  changes arrive as `manual` runs, started by TAPPaaS's
-  `.woodpecker/docs-trigger.yml` only when a synced file changes; no cron polls
-  Codeberg. `pull_request` builds but does not deploy.
-- **Secret:** `codeberg_token` (a Codeberg application token with write access to
-  this repo), set in the Woodpecker UI.
+- **Triggers:** `push` and `manual` on `main`. A change to a synced file in the TAPPaaS
+  repository starts a run through its `.woodpecker/docs-trigger.yml`; there is no cron.
+- **Source:** the forge's `tappaas/TAPPaaS` `main`, so a document shows before its release.
+  What a reader is sent to ("view source", images, `#N`) is the public repository's `stable`
+  branch on Codeberg.
+- **Secrets:** `site_push_token` (the instance's push user) and `source_read_token` (read
+  access to the source repository).
 
-## Hosting (Codeberg Pages)
+## What the site build writes
 
-Served by Codeberg's new git-pages server from the `pages` branch (ADR-001
-§11a.5):
+`scripts/lazysite-site.py OUT` writes, from `docs/` after the sync:
 
-- Production: **tappaas.org** / **www.tappaas.org**
-- Staging: **staging.tappaas.org**
-- Direct/fallback: `tappaas.codeberg.page/Documentation/`
-- Branch previews: `tappaas.codeberg.page/Documentation/spikes/<branch>/`
+- every page as a lazysite page at the same path, its Markdown normalised for lazysite's
+  renderer (links, heading anchors, admonitions, tables, diagrams);
+- the home page, from the hero block of `overrides/home.html`;
+- `assets/tappaas/nav.json`, the menu and the side navigation, from **`nav.yml`** and the
+  generated `SUMMARY.md` files;
+- `assets/tappaas/search.json`, the full-text search index;
+- `assets/tappaas/map.json`, the [information map](https://tappaas.org/map), from
+  **`map.yml`**: the topics, their texts and links, and the qualities they serve. A link to
+  a page the site does not have fails the build;
+- the layout and its styles and scripts, from `lazysite-layout/`. Every stylesheet and
+  script address carries the build's version (`?v=<hash>`), so a browser never pairs a new
+  page with files it kept from an older build.
 
-Custom domains are authorized purely via DNS: a `CNAME → codeberg.page.` plus a
-`TXT _git-pages-repository.<domain> → https://codeberg.org/TAPPaaS/Documentation.git`.
-The repo has no git-pages webhooks (the CI token can't manage hooks), so the
-deploy step POSTs a synthetic Forgejo push payload to each Pages target itself.
-Serving goes through a ~600 s edge cache — a fresh deploy can take up to ~10 min
-to appear.
+Tests, stdlib only and without network: `python3 scripts/test_lazysite_map.py`,
+`scripts/test_lazysite_aliases.py`, `scripts/test_roadmap_page.py`.
 
-## The lazysite build (docs.tappaas.hrossen.dk)
+## Hosting
 
-The same content, served by TAPPaaS itself from a lazysite VM in the DMZ, without
-MkDocs (TAPPaaS `docs/design/tappaas-org-website.md`). It replaces the Codeberg
-Pages path when tappaas.org moves to TAPPaaS.
+The site is the lazysite module `lazysite-tappaas` on TAPPaaS: it pulls its `live` branch
+within a minute of a push and serves **tappaas.org**. `scripts/lazysite-check.py <base URL>`
+crawls a served copy for broken links and anchors and leftover Markdown.
+`scripts/lazysite-publish.sh` builds from a TAPPaaS checkout and publishes by hand, for when
+the pipeline cannot.
 
-- **Pipeline:** `lazysite-layout/woodpecker-lazysite.yml` on woodpecker-tappaas:
-  `sync-source.py`, then `scripts/lazysite-site.py site` (normalises the Markdown
-  for lazysite's renderer, writes the navigation and the search index, adds the
-  layout), then a push to the instance's `live` branch as its push user.
-- **Navigation:** `nav.yml`. While the MkDocs build runs, `mkdocs.yml` carries the
-  same list under `nav:`; `lazysite-site.py` warns when they differ. Edit both
-  until MkDocs retires, then delete `mkdocs.yml`.
-- **By hand:** `scripts/lazysite-publish.sh` builds from a TAPPaaS checkout and
-  pushes through the mothership.
-- **Check:** `scripts/lazysite-check.py <base URL>` crawls a served copy for
-  broken links and anchors and leftover Markdown.
+## The earlier MkDocs build
+
+Until the site moved to TAPPaaS it was built with MkDocs (Material) by Codeberg's CI and
+served from Codeberg Pages. `mkdocs.yml`, `requirements.txt`, `.woodpecker.yml` and
+`overrides/` are from that build. It no longer serves tappaas.org, and the copy at
+`tappaas.codeberg.page/Documentation/` is not kept up to date. Two things in it are still
+read: `overrides/home.html` (the home page's content) and the `nav:` list in `mkdocs.yml`,
+which `lazysite-site.py` compares with `nav.yml` and warns about when they differ: edit
+both until `mkdocs.yml` is removed.
 
 ## Build it locally
 
 ```bash
-pip install -r requirements.txt
-python scripts/sync-source.py     # pull generated pages from the source repo
-mkdocs serve                      # live preview at http://127.0.0.1:8000
-# or: mkdocs build --strict       # produce site/ exactly as CI does
+pip install pyyaml
+TAPPAAS_SOURCE_DIR=~/src/TAPPaaS python scripts/sync-source.py   # or without it: a clone of the source
+./scripts/lazysite-vendor.sh                                      # once
+python scripts/lazysite-site.py site
 ```
+
+`site/` is then a lazysite content tree: to look at it, serve it with lazysite (its
+`lazysite-processor.pl` renders a page on request). `KROKI_URL` names a Kroki server for the
+diagrams; without one they stay as code.
 
 Override the source branch with `TAPPAAS_SOURCE_REF=<branch>` before running
 `sync-source.py`. The source forge and repository are `TAPPAAS_SOURCE_FORGE` and
 `TAPPAAS_SOURCE_REPO`; a private source needs a read token in `TAPPAAS_SOURCE_TOKEN`. Where a
 reader is sent ("view source", images, `#N`) is `TAPPAAS_LINK_FORGE`, `TAPPAAS_LINK_REPO` and
 `TAPPAAS_LINK_REF`, which default to the source values: with a private source they name the
-public repository and its released branch. Diagram rendering needs a reachable Kroki server (the local
-`mkdocs.yml` points at `http://localhost:8000`); `docker-compose.yml` in this repo
-can bring one up.
+public repository and its released branch.

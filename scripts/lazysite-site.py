@@ -374,10 +374,27 @@ def nav_tree(entries):
 
 # ---------------------------------------------------------------- information map
 
-def map_tree(node, titles, trail=(), seen=None, errors=None):
+def map_link(link, titles, where, errors):
+    url, text = (link, None) if isinstance(link, str) else (link.get("url"), link.get("label"))
+    if not url:
+        errors.append("{}: a link without a url".format(where))
+    elif url.startswith("/"):
+        page = url.split("#")[0]
+        if page not in titles:
+            errors.append("{}: no page at {}".format(where, page))
+        return {"label": text or titles.get(page, page), "url": url}
+    elif text:
+        return {"label": text, "url": url}
+    else:
+        errors.append("{}: the link to {} needs a label".format(where, url))
+    return None
+
+
+def map_tree(node, titles, trail=(), seen=None, errors=None, qualities=None, inherited=()):
     """map.yml -> the tree map.js draws: every topic gets an id (its labels as a
     path, the address of the topic: /map#security/firewall) and its links a label
-    (the page's title). A link to a page the site does not have is an error."""
+    (the page's title). A link to a page the site does not have is an error.
+    A topic serves the qualities it names, or else those of the topic above it."""
     seen = set() if seen is None else seen
     errors = [] if errors is None else errors
     label = str(node.get("label") or "").strip()
@@ -393,23 +410,25 @@ def map_tree(node, titles, trail=(), seen=None, errors=None):
         if node["status"] != "planned":
             errors.append("{}: status is 'planned' or left out".format(out["id"]))
         out["status"] = node["status"]
-    links = []
-    for link in node.get("links") or []:
-        url, text = (link, None) if isinstance(link, str) else (link.get("url"), link.get("label"))
-        if not url:
-            errors.append("{}: a link without a url".format(out["id"]))
-        elif url.startswith("/"):
-            page = url.split("#")[0]
-            if page not in titles:
-                errors.append("{}: no page at {}".format(out["id"], page))
-            links.append({"label": text or titles.get(page, page), "url": url})
-        elif text:
-            links.append({"label": text, "url": url})
-        else:
-            errors.append("{}: the link to {} needs a label".format(out["id"], url))
+    serves = node.get("qualities")
+    if serves is not None:
+        for q in serves:
+            if qualities is not None and q not in qualities:
+                errors.append("{}: '{}' is not one of the qualities".format(out["id"], q))
+        out["qe"] = True
+    else:
+        serves = inherited
+    if serves:
+        out["q"] = list(serves)
+    links = [l for l in (map_link(link, titles, out["id"], errors) for link in node.get("links") or []) if l]
     if links:
         out["links"] = links
-    kids = [map_tree(dict(c, _child=True), titles, here, seen, errors) for c in node.get("children") or []]
+    if node.get("action"):
+        action = map_link(node["action"], titles, out["id"], errors)
+        if action:
+            out["action"] = action
+    kids = [map_tree(dict(c, _child=True), titles, here, seen, errors, qualities, tuple(serves))
+            for c in node.get("children") or []]
     if kids:
         out["children"] = kids
     return out
@@ -421,7 +440,11 @@ def write_map(adir, titles):
         return
     with open(path, encoding="utf-8") as fh:
         errors = []
-        tree = map_tree(yaml.safe_load(fh)["map"], titles, errors=errors)
+        doc = yaml.safe_load(fh)
+        quals = doc.get("qualities") or []
+        tree = map_tree(doc["map"], titles, errors=errors, qualities={q["id"] for q in quals})
+        tree["qualities"] = [{"id": q["id"], "label": q["label"], "text": str(q.get("text") or "").strip()}
+                             for q in quals]
     if errors:
         sys.exit("map.yml:\n  " + "\n  ".join(errors))
     with open(os.path.join(adir, "map.json"), "w", encoding="utf-8") as fh:

@@ -12,9 +12,37 @@
 #   status:   planned   - for what is designed but not in the release yet
 #   children: the topics under it
 #
+#   qualities: [trusted, ...] - the qualities (below) this topic serves; a topic
+#             that names none serves those of the topic above it
+#   action:   {label: ..., url: ...} - one link shown as a button
+#
 # The first half of the branches is drawn right of the centre, the rest left.
+
+# The qualities at the heart of TAPPaaS: the three in its name, and resilience.
+# Each is a view of the map: choosing one lights up the topics that serve it.
+qualities:
+  - id: trusted
+    label: Trusted
+    text: |
+      Trusted means you can check it. The code is open from end to end, every release is signed and verified before a site takes it, and each site knows what it runs, which known vulnerabilities touch it and what has been decided about them.
+
+      It also means trust is never assumed inside: one identity for everything, and nothing reaches anything else unless it is declared.
+  - id: automated
+    label: Automated
+    text: |
+      Automated means it stays up to date and in order without a team to run it. Modules are declared, not hand-built; the site installs, patches, tests, backs up and monitors itself every night, and puts back what has drifted.
+  - id: private
+    label: Private
+    text: |
+      Private means your data, your costs and your control. Everything runs on hardware you choose, under your own law - data, backups and AI models alike - behind your own firewall and in your own zones. It is built from open source with open formats, so you can always leave.
+  - id: resilient
+    label: Resilient
+    text: |
+      Resilience is at the heart of the other three: the site keeps running when a machine, a provider or the connection to the outside world fails, and comes back after a disaster. A breach stays in its zone, guests move to another node, and backups are encrypted, verified and kept where nobody at the site can delete them.
+
 map:
   label: TAPPaaS
+  action: {label: Get your own TAPPaaS, url: /install/}
   text: |
     TAPPaaS is an open-source platform for running your own private cloud: a cluster, a firewall, identity, backup, monitoring and a catalogue of applications, installed and kept up to date by automation.
 
@@ -24,16 +52,19 @@ map:
 
     # ------------------------------------------------------------------ right
     - label: Why TAPPaaS
+      qualities: [private]
       text: Why a private cloud of your own, what digital sovereignty means in practice, and what people run on TAPPaaS.
       links: [/why/]
       children:
         - label: Digital sovereignty
+          qualities: [private, resilient]
           text: Your data, your services and the keys to them on hardware you own, under your own jurisdiction, built from open-source software you can inspect and replace.
           links: [/why/digital-sovereignty]
         - label: Examples
           text: What a home, a small business or an association runs on TAPPaaS.
           links: [/why/examples]
         - label: Principles
+          qualities: [trusted, automated, private, resilient]
           text: The design principles behind the platform - automation before hand work, declared state, least privilege between network zones, and open source throughout.
           links: [/what/principles]
         - label: Inspiration
@@ -45,6 +76,7 @@ map:
       links: [/what/design, /what/capabilities]
       children:
         - label: Modules
+          qualities: [automated]
           text: Everything in TAPPaaS is a module - a virtual machine, a container, a machine, an application or a device - described by one JSON file that names its stack, size, network zone and what it depends on.
           links: [/what/module-model, /generated/module-template, /generated/schemas]
           children:
@@ -77,6 +109,7 @@ map:
               text: A site and each environment is small, medium or large. A module states its cores, memory and disk for each size, and the size also sets how long logs and metrics are kept.
               links: [/generated/managers/module-manager]
         - label: Managers and controllers
+          qualities: [automated]
           text: Managers decide, controllers do. A manager owns one area of the site's declared state; a controller brings one concrete system - the firewall, the cluster, the identity provider - in line with it.
           links: [/operate/, /generated/design/cicd-mothership]
         - label: Meta model
@@ -87,11 +120,13 @@ map:
           links: [/generated/ontology]
 
     - label: Security
+      qualities: [trusted]
       text: |
         Security is built into every layer rather than added as a product: a default-deny firewall between network zones, one identity provider in front of everything, signed and verified updates, continuous vulnerability scanning with recorded decisions, detection over central logs, and backups an intruder cannot delete.
       links: [/what/security-design]
       children:
         - label: Perimeter and network
+          qualities: [trusted, private]
           text: What stands between the internet, the zones and each module - the firewall, the zone model, the reverse proxy, blocklists and automatic bans.
           links: [/generated/design/network, /generated/firewall-rules]
           children:
@@ -139,6 +174,7 @@ map:
               links: [/generated/ipv6, /generated/firewall-rules]
 
         - label: Identity and access
+          qualities: [trusted, private]
           text: Who may sign in to what, and how administrators reach the system.
           links: [/generated/foundation/identity, /operate/admin-access]
           children:
@@ -184,6 +220,7 @@ map:
               links: [/roadmap/]
 
         - label: Supply chain and updates
+          qualities: [trusted, automated]
           text: How you know that what runs on your site is what was released - and that fixes arrive quickly.
           links: [/generated/verified-updates, /generated/release-train]
           children:
@@ -216,6 +253,7 @@ map:
               links: [/generated/release-train, {label: "Gitleaks", url: "https://github.com/gitleaks/gitleaks"}]
 
         - label: Vulnerability management
+          qualities: [trusted, automated]
           text: Knowing exactly what runs on the site, which known vulnerabilities touch it, and what has been decided about each.
           links: [/generated/managers/health-manager]
           children:
@@ -242,6 +280,7 @@ map:
               links: [/generated/foundation/console]
 
         - label: Detection and monitoring
+          qualities: [trusted]
           text: Seeing an attack or a tampered system - from the logs, from the network, and from checks on the machines themselves.
           links: [/generated/foundation/logging, /generated/managers/health-manager]
           children:
@@ -290,6 +329,7 @@ map:
               text: Security logs copied off-site, encrypted, to storage with a retention lock, so an intruder cannot erase the trail.
 
         - label: Resilience
+          qualities: [resilient]
           text: What limits the damage of a breach and gets the site back - segmentation, encrypted backups, and copies nobody at the site can delete.
           links: [/what/security-design, /generated/design/backup]
           children:
@@ -317,6 +357,7 @@ map:
               links: [/roadmap/]
 
         - label: Hardening
+          qualities: [trusted]
           text: The baseline every machine starts from.
           children:
             - label: NixOS baseline
@@ -334,10 +375,12 @@ map:
           links: [/community/support]
 
     - label: Network
+      qualities: [private]
       text: The firewall virtual machine is the router of the site - zones, DNS, DHCP, the reverse proxy, NAT, IPv6 and VPN - with switches and WiFi following the same zone definitions.
       links: [/generated/foundation/network, /generated/design/network]
       children:
         - label: Zones and VLANs
+          qualities: [private, trusted]
           text: One file defines the zones - management, services, home, IoT, guest and DMZ - and the network manager pushes each to the firewall, the cluster, the switches and the access points.
           links: [/generated/zones, /generated/managers/network-manager]
         - label: DNS
@@ -350,6 +393,7 @@ map:
           text: Caddy on the firewall publishes a service at its own name with a certificate and a list of zones that may reach it.
           links: [/generated/foundation/network, /generated/services/network-proxy]
         - label: Firewall rules
+          qualities: [automated, trusted]
           text: A module's declared ports become firewall rules, re-derived at every update.
           links: [/generated/firewall-rules, /generated/services/network-rules]
         - label: NAT and port forwards
@@ -377,6 +421,7 @@ map:
           text: Site-wide wireless networks, each bridged to one zone. The controller for UniFi access points is a community contribution.
           links: [/generated/managers/ap-manager]
         - label: Satellite
+          qualities: [private, resilient]
           text: A small rented server with a public address, for a site behind carrier-grade NAT - it passes web traffic and the admin VPN down a tunnel, relays mail, can hold the off-site backup, and watches that home still answers.
           links: [/generated/foundation/satellite, /generated/install-satellite]
         - label: Topology
@@ -384,10 +429,12 @@ map:
           links: [/generated/managers/network-manager]
 
     - label: Infrastructure
+      qualities: [private]
       text: The cluster the site runs on - Proxmox nodes, storage, and the templates every guest is made from.
       links: [/generated/design/cluster, /generated/foundation/cluster]
       children:
         - label: Cluster
+          qualities: [resilient, private]
           text: One or more Proxmox VE nodes. A single node is a complete site; more nodes add capacity and high availability.
           links: [/generated/foundation/cluster, /generated/design/cluster, {label: "Proxmox VE", url: "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"}]
           children:
@@ -395,6 +442,7 @@ map:
               text: A module runs as a virtual machine or a container, created and kept in line with its declaration.
               links: [/generated/foundation/cluster, /generated/controllers/proxmox-controller, /generated/services/cluster-vm, /generated/services/cluster-lxc]
             - label: High availability
+              qualities: [resilient]
               text: A guest under high availability is replicated to a second node every fifteen minutes and restarted there if its node fails.
               links: [/generated/foundation/cluster, /generated/design/cluster, /generated/services/cluster-ha]
             - label: Third vote (QDevice)
@@ -432,6 +480,7 @@ map:
               text: The site's disks, pools and volumes with their health, tracked as assets.
               links: [/generated/managers/storage-manager, /generated/managers/asset-manager]
         - label: Templates and images
+          qualities: [automated, trusted]
           text: Every guest starts from a template - NixOS for most, Debian and Windows where needed.
           links: [/generated/foundation/templates]
           children:
@@ -448,6 +497,7 @@ map:
               text: The NixOS template and the firewall image are built in the project's pipeline, signed, and downloaded by a site only when the pinned version changes.
               links: [/generated/build]
         - label: Where it runs
+          qualities: [private, resilient]
           text: On your own hardware at home or in the office, or on rented servers.
           children:
             - label: Own hardware
@@ -458,6 +508,7 @@ map:
               links: [/generated/install-hetzner, /generated/install-single-node-hetzner, /generated/install-cluster-hetzner, {label: "Hetzner", url: "https://www.hetzner.com"}]
 
     - label: Applications
+      qualities: [private]
       text: The catalogue of modules, grouped in stacks. Each installs with one command or from the console and comes with sign-in, backup, monitoring and updates wired up.
       links: [/stacks/, /generated/install/ai/]
       children:
@@ -569,6 +620,7 @@ map:
 
     # ------------------------------------------------------------------- left
     - label: Operate
+      qualities: [automated]
       text: Running the site day to day - from the web console or the command line, with updates that run on their own.
       links: [/operate/]
       children:
@@ -616,6 +668,7 @@ map:
             - {label: CMDB, text: "The record of what the site actually consists of.", links: [/generated/controllers/cmdb-controller]}
             - {label: Node provisioner, text: "Network installation of new nodes.", links: [/generated/controllers/node-provisioner]}
         - label: Updates
+          qualities: [automated, trusted]
           text: The site updates itself on a schedule - first the mothership, then the foundation one module at a time, then the applications.
           links: [/generated/foundation/tappaas-cicd, /generated/managers/site-manager]
           children:
@@ -638,6 +691,7 @@ map:
               text: A site follows one or more git repositories - the platform, community modules, your own. Pulls can be held, and local changes are kept safe.
               links: [/generated/design/cicd-git, /generated/managers/site-manager]
         - label: Know your site
+          qualities: [trusted]
           text: A record of what the site consists of, kept by the platform itself.
           children:
             - label: CMDB
@@ -654,6 +708,7 @@ map:
           links: [/generated/managers/site-manager, /community/support]
 
     - label: Monitoring and health
+      qualities: [trusted, resilient]
       text: One place for logs, metrics and alerts, and a health model that tells you the cause and not just the symptoms.
       links: [/generated/foundation/logging, /generated/managers/health-manager]
       children:
@@ -673,6 +728,7 @@ map:
           text: The console's performance pages - browse the figures, set the level per item, and open an investigation. Updates, reboots and moves are marked on the graphs.
           links: [/generated/managers/health-manager, /generated/foundation/console]
         - label: Health
+          qualities: [trusted, automated]
           text: The state of every item of the site, derived from checks and rules.
           links: [/generated/managers/health-manager]
           children:
@@ -689,6 +745,7 @@ map:
               text: Whether a new module fits, whether a node can be emptied, and how much memory each guest really uses.
               links: [/generated/managers/health-manager]
         - label: Alerting
+          qualities: [automated, resilient]
           text: Alerts arrive by mail, written so that one event is one message.
           links: [/generated/foundation/logging]
           children:
@@ -712,6 +769,7 @@ map:
               links: [/generated/managers/health-manager]
 
     - label: Backup and recovery
+      qualities: [resilient]
       text: Every module is backed up from the day it is installed, with a copy off-site and a rehearsed way back.
       links: [/generated/design/backup, /generated/foundation/backup]
       children:
@@ -725,12 +783,14 @@ map:
           text: Named folders inside a guest or on a machine, encrypted before they leave it.
           links: [/generated/foundation/backup, /generated/services/backup-filesystem]
         - label: Schedules and retention
+          qualities: [resilient, automated]
           text: How often and how long is set for the site and can be overridden per environment and per module.
           links: [/generated/managers/backup-manager]
         - label: Coverage
           text: The backup manager shows what is backed up, what is not, and whether a copy is really off-site.
           links: [/generated/managers/backup-manager]
         - label: Off-site copy
+          qualities: [resilient, private]
           text: Another backup server pulls a copy from the site. The other side owns its retention, so nothing at the site can delete it.
           links: [/generated/design/backup, /generated/foundation/backup]
         - label: Backup buddy
@@ -752,8 +812,10 @@ map:
           text: Every module is snapshotted before an update, so a failed update rolls back.
           links: [/generated/managers/module-manager]
 
-    - label: Install
-      text: From bare hardware to a running site in three steps - bootstrap the first node, finish the foundation from the console, add the stacks you want.
+    - label: Get started
+      qualities: [automated]
+      text: Get your own TAPPaaS. From bare hardware to a running site in three steps - bootstrap the first node, finish the foundation from the console, add the stacks you want. The install guide always describes the current release.
+      action: {label: Get your own TAPPaaS, url: /install/}
       links: [/install/]
       children:
         - label: Preparation
@@ -782,6 +844,7 @@ map:
           links: [/generated/install-windows]
 
     - label: Develop and release
+      qualities: [trusted, automated]
       text: How modules are written and tested, and how a change travels from a commit to a signed release on a site.
       links: [/develop/]
       children:
@@ -814,6 +877,7 @@ map:
           links: [/generated/design/cicd-git]
 
     - label: Community
+      qualities: [trusted]
       text: TAPPaaS is an open-source project. Here is how to take part, get help and see where it is going.
       links: [/community/]
       children:
