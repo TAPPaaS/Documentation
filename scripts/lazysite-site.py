@@ -406,6 +406,10 @@ def map_tree(node, titles, trail=(), seen=None, errors=None, qualities=None, inh
     if out["id"] in seen:
         errors.append("two topics share the address '{}'".format(out["id"]))
     seen.add(out["id"])
+    if node.get("side"):
+        if node["side"] != "left" or len(trail) != 0 or not node.get("_child"):
+            errors.append("{}: side is 'left', on a top branch only".format(out["id"]))
+        out["side"] = node["side"]
     if node.get("status"):
         if node["status"] != "planned":
             errors.append("{}: status is 'planned' or left out".format(out["id"]))

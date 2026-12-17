@@ -31,7 +31,7 @@ def check(name, ok):
 titles = {"/a": "Page A", "/b/": "Section B"}
 src = {"label": "Root", "children": [
     {"label": "Net & Zones", "links": ["/a#x", {"label": "Out", "url": "https://example.org"}],
-     "qualities": ["private"], "action": {"label": "Go", "url": "/b/"},
+     "side": "left", "qualities": ["private"], "action": {"label": "Go", "url": "/b/"},
      "children": [{"label": "IPv6", "status": "planned"}, {"label": "Rules", "qualities": ["trusted", "nope"]}]},
     {"label": "Bad", "links": ["/missing", "https://example.org"], "children": [{"label": "Twin"}, {"label": "Twin"}]},
 ]}
@@ -46,6 +46,7 @@ check("planned is carried", net["children"][0]["status"] == "planned")
 check("a topic serves the qualities of the topic above it", net["children"][0]["q"] == ["private"] and "qe" not in net["children"][0])
 check("or the ones it names itself", net["children"][1]["q"][0] == "trusted" and net["children"][1]["qe"])
 check("an unknown quality is an error", any("'nope' is not one of the qualities" in e for e in errors))
+check("a top branch can be drawn left", net["side"] == "left")
 check("an action is a link", net["action"] == {"label": "Go", "url": "/b/"})
 check("a link to a missing page is an error", any("no page at /missing" in e for e in errors))
 check("an outside link without a label is an error", any("needs a label" in e for e in errors))

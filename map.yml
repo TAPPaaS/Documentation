@@ -16,7 +16,9 @@
 #             that names none serves those of the topic above it
 #   action:   {label: ..., url: ...} - one link shown as a button
 #
-# The first half of the branches is drawn right of the centre, the rest left.
+#   side: left - on a top branch: drawn left of the centre. The left side, top to
+#             bottom, is what to understand in order to install; the right side
+#             is concepts and reference.
 
 # The qualities at the heart of TAPPaaS: the three in its name, and resilience.
 # Each is a view of the map: choosing one lights up the topics that serve it.
@@ -46,12 +48,13 @@ map:
   text: |
     TAPPaaS is an open-source platform for running your own private cloud: a cluster, a firewall, identity, backup, monitoring and a catalogue of applications, installed and kept up to date by automation.
 
-    This map shows everything the platform covers. Open a branch to see what is in it, select a topic to read what it is, and follow the links to the documentation.
+    This map shows everything the platform covers. On the left, from top to bottom, is what to understand in order to install your own; on the right are the concepts and the reference. Open a branch to see what is in it, select a topic to read what it is, and follow the links to the documentation.
   links: [/why/, /what/capabilities, /install/]
   children:
 
     # ------------------------------------------------------------------ right
     - label: Why TAPPaaS
+      side: left
       qualities: [private]
       text: Why a private cloud of your own, what digital sovereignty means in practice, and what people run on TAPPaaS.
       links: [/why/]
@@ -70,6 +73,375 @@ map:
         - label: Inspiration
           text: The projects and ideas TAPPaaS builds on.
           links: [/about/inspiration]
+
+    - label: Infrastructure
+      side: left
+      qualities: [private]
+      text: The cluster the site runs on - Proxmox nodes, storage, and the templates every guest is made from.
+      links: [/generated/design/cluster, /generated/foundation/cluster]
+      children:
+        - label: Cluster
+          qualities: [resilient, private]
+          text: One or more Proxmox VE nodes. A single node is a complete site; more nodes add capacity and high availability.
+          links: [/generated/foundation/cluster, /generated/design/cluster, {label: "Proxmox VE", url: "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"}]
+          children:
+            - label: Virtual machines and containers
+              text: A module runs as a virtual machine or a container, created and kept in line with its declaration.
+              links: [/generated/foundation/cluster, /generated/controllers/proxmox-controller, /generated/services/cluster-vm, /generated/services/cluster-lxc]
+            - label: High availability
+              qualities: [resilient]
+              text: A guest under high availability is replicated to a second node every fifteen minutes and restarted there if its node fails.
+              links: [/generated/foundation/cluster, /generated/design/cluster, /generated/services/cluster-ha]
+            - label: Third vote (QDevice)
+              text: A two-node cluster gets its deciding third vote from a small machine or the satellite.
+              links: [/generated/foundation/cluster]
+            - label: Add a node
+              text: A new node is installed unattended, from the network or a prepared USB stick, or an existing Proxmox machine is adopted.
+              links: [/generated/controllers/node-provisioner, /generated/install-cluster-local]
+            - label: Remove a node
+              text: Removing a node checks what still runs on it, takes it out of the cluster and retires its records.
+              links: [/generated/foundation/cluster]
+            - label: Reboot and drain
+              text: A node is emptied before a reboot when its guests can move without stopping; otherwise the reboot waits for the update window.
+              links: [/generated/foundation/cluster, /generated/managers/health-manager]
+            - label: Move and resize
+              text: A guest moves to another node by changing one field. A disk that fills up is grown automatically.
+              links: [/generated/controllers/proxmox-controller]
+            - label: Nodes as modules
+              text: Each node is itself a module - tested, patched and backed up like the rest.
+              links: [/generated/foundation/pvehost]
+            - label: Managed machines
+              text: A Debian machine outside the cluster can be adopted and patched under the same schedule.
+              links: [/generated/foundation/debianhost]
+        - label: Storage
+          text: ZFS pools on the nodes, shared over NFS where modules need common storage.
+          links: [/generated/foundation/storage, /generated/managers/storage-manager]
+          children:
+            - label: ZFS pools
+              text: Data pools are built per node from its disks and recorded with the node.
+              links: [/generated/foundation/cluster, /generated/managers/site-manager, {label: "OpenZFS", url: "https://openzfs.org"}]
+            - label: NFS shares
+              text: Shares are declared once, served by the nodes, and granted to the modules that mount them by name.
+              links: [/generated/foundation/storage, /generated/managers/storage-manager, /generated/services/storage-nfs]
+            - label: Disk inventory
+              text: The site's disks, pools and volumes with their health, tracked as assets.
+              links: [/generated/managers/storage-manager, /generated/managers/asset-manager]
+        - label: Templates and images
+          qualities: [automated, trusted]
+          text: Every guest starts from a template - NixOS for most, Debian and Windows where needed.
+          links: [/generated/foundation/templates]
+          children:
+            - label: NixOS
+              text: A prebuilt NixOS image every NixOS guest is cloned from; the module's configuration is then applied declaratively.
+              links: [/generated/foundation/templates, /generated/services/templates-nixos, {label: "NixOS", url: "https://nixos.org"}]
+            - label: Debian
+              text: Guests cloned from a Debian or Ubuntu cloud image and kept patched.
+              links: [/generated/foundation/templates, /generated/services/templates-debian]
+            - label: Windows Server
+              text: A Windows Server template with updates, remote desktop and SSH set up. The installation media are your own.
+              links: [/generated/modules/windows-server, /generated/foundation/templates, /generated/services/templates-windows]
+            - label: Image builds
+              text: The NixOS template and the firewall image are built in the project's pipeline, signed, and downloaded by a site only when the pinned version changes.
+              links: [/generated/build]
+        - label: Where it runs
+          qualities: [private, resilient]
+          text: On your own hardware at home or in the office, or on rented servers.
+          children:
+            - label: Own hardware
+              text: From one mini PC to a rack of servers.
+              links: [/generated/hardware-selection, /generated/install-single-node-local, /generated/install-cluster-local]
+            - label: Hetzner
+              text: A dedicated server at Hetzner, installed through its rescue system.
+              links: [/generated/install-hetzner, /generated/install-single-node-hetzner, /generated/install-cluster-hetzner, {label: "Hetzner", url: "https://www.hetzner.com"}]
+
+    - label: Network
+      side: left
+      qualities: [private]
+      text: The firewall virtual machine is the router of the site - zones, DNS, DHCP, the reverse proxy, NAT, IPv6 and VPN - with switches and WiFi following the same zone definitions.
+      links: [/generated/foundation/network, /generated/design/network]
+      children:
+        - label: Zones and VLANs
+          qualities: [private, trusted]
+          text: One file defines the zones - management, services, home, IoT, guest and DMZ - and the network manager pushes each to the firewall, the cluster, the switches and the access points.
+          links: [/generated/zones, /generated/managers/network-manager]
+        - label: DNS
+          text: The firewall resolves names for the site. Every guest gets a name in its zone, and published names resolve inside as they do outside.
+          links: [/generated/design/network, /generated/controllers/opnsense-controller, /generated/services/network-dns]
+        - label: DHCP
+          text: Addresses per zone, fixed reservations for guests, and network boot for new nodes.
+          links: [/generated/controllers/opnsense-controller]
+        - label: Reverse proxy
+          text: Caddy on the firewall publishes a service at its own name with a certificate and a list of zones that may reach it.
+          links: [/generated/foundation/network, /generated/services/network-proxy]
+        - label: Firewall rules
+          qualities: [automated, trusted]
+          text: A module's declared ports become firewall rules, re-derived at every update.
+          links: [/generated/firewall-rules, /generated/services/network-rules]
+        - label: NAT and port forwards
+          text: Port forwards for services that are not web traffic, and source NAT for devices that only answer their own subnet.
+          links: [/generated/foundation/network, /generated/services/network-nat, /generated/services/network-snat]
+        - label: Discovery
+          text: mDNS and broadcast relayed between chosen zones, so a phone finds the printer or the media player in another zone.
+          links: [/generated/foundation/network, /generated/services/network-discovery]
+        - label: IPv6
+          text: IPv6 next to IPv4 - a delegated or a static prefix on the WAN, a network per zone, and published names reachable over both.
+          links: [/generated/ipv6]
+        - label: Public certificates
+          text: Let's Encrypt certificates, as a wildcard through a DNS provider or one per published name.
+          links: [/generated/managers/ca-manager]
+        - label: Public DNS records
+          text: The site's public DNS records kept in step from the command line, for supported DNS providers. Experimental.
+          links: [/generated/managers/ca-manager]
+        - label: Admin VPN
+          text: WireGuard for administrators, ending on the firewall.
+          links: [/generated/admin-vpn, /operate/admin-access]
+        - label: Switches
+          text: Managed switches and their ports are registered, and every active zone is tagged on the trunks to the nodes. The controllers for UniFi and MikroTik hardware are community contributions.
+          links: [/generated/managers/switch-manager]
+        - label: WiFi
+          text: Site-wide wireless networks, each bridged to one zone. The controller for UniFi access points is a community contribution.
+          links: [/generated/managers/ap-manager]
+        - label: Satellite
+          qualities: [private, resilient]
+          text: A small rented server with a public address, for a site behind carrier-grade NAT - it passes web traffic and the admin VPN down a tunnel, relays mail, can hold the off-site backup, and watches that home still answers.
+          links: [/generated/foundation/satellite, /generated/install-satellite]
+        - label: Topology
+          text: Nodes, switch ports, access points and the WAN path as the network manager discovers them.
+          links: [/generated/managers/network-manager]
+
+    - label: Get started
+      side: left
+      qualities: [automated]
+      text: Get your own TAPPaaS. From bare hardware to a running site in three steps - bootstrap the first node, finish the foundation from the console, add the stacks you want. The install guide always describes the current release.
+      action: {label: Get your own TAPPaaS, url: /install/}
+      links: [/install/]
+      children:
+        - label: Preparation
+          text: What to have ready before you start - hardware, a domain, an internet line.
+          links: [/generated/preparation, /generated/hardware-selection]
+        - label: Single node
+          text: One machine is a complete site.
+          links: [/generated/install-single-node-local, /generated/install-single-node-hetzner]
+        - label: Cluster
+          text: Several nodes for capacity and high availability.
+          links: [/generated/install-cluster-local, /generated/install-cluster-hetzner]
+        - label: Foundation
+          text: The foundation install step by step, in the console or from the command line.
+          links: [/generated/install-foundation, /generated/install]
+        - label: Environments
+          text: Setting up the environments of the site and their domains.
+          links: [/generated/install-environment]
+        - label: Add workloads
+          text: Installing the applications, stack by stack.
+          links: [/generated/install/ai/, /generated/install/collaboration/, /generated/install/devops/, /generated/install/home/, /generated/install/security/, /generated/install/web-hosting/]
+        - label: Satellite
+          text: Adding a satellite for a site without a public address.
+          links: [/generated/install-satellite]
+        - label: From a Windows PC
+          text: Preparing the install from a Windows machine.
+          links: [/generated/install-windows]
+
+    - label: Applications
+      side: left
+      qualities: [private]
+      text: The catalogue of modules, grouped in stacks. Each installs with one command or from the console and comes with sign-in, backup, monitoring and updates wired up.
+      links: [/stacks/, /generated/install/ai/]
+      children:
+        - label: Foundation
+          text: The stack every site has. Its modules are the platform itself, installed first and kept up to date like any other module.
+          links: [/stacks/foundation, /generated/design/foundation-dependencies]
+          children:
+            - {label: cluster, text: "The Proxmox nodes, virtual machines, containers and high availability.", links: [/generated/foundation/cluster]}
+            - {label: network, text: "The firewall - zones, DNS, reverse proxy, rules and NAT.", links: [/generated/foundation/network]}
+            - {label: storage, text: "Shared storage over NFS.", links: [/generated/foundation/storage]}
+            - {label: templates, text: "The NixOS, Debian and Windows templates guests are made from.", links: [/generated/foundation/templates]}
+            - {label: tappaas-cicd, text: "The mothership - managers, controllers and the update run.", links: [/generated/foundation/tappaas-cicd]}
+            - {label: console, text: "The web console of the site.", links: [/generated/foundation/console]}
+            - {label: backup, text: "Proxmox Backup Server and the off-site copies.", links: [/generated/foundation/backup]}
+            - {label: identity, text: "Authentik - single sign-on, people and groups.", links: [/generated/foundation/identity]}
+            - {label: logging, text: "Central logs, metrics, dashboards and alerts.", links: [/generated/foundation/logging]}
+            - {label: satellite, text: "The optional rented server for public access, the admin VPN and an off-site vault.", links: [/generated/foundation/satellite]}
+            - {label: pvehost, text: "A cluster node as a module, patched and tested like the rest.", links: [/generated/foundation/pvehost]}
+            - {label: debianhost, text: "A Debian machine outside the cluster, kept patched under the same rules.", links: [/generated/foundation/debianhost]}
+        - label: AI
+          text: Private AI on your own hardware.
+          links: [/stacks/ai]
+          children:
+            - {label: vLLM, text: "Runs large language models on your own graphics hardware.", links: [/generated/modules/vllm-amd]}
+            - {label: LiteLLM, text: "One gateway to local and external models, with keys and budgets.", links: [/generated/modules/litellm]}
+            - {label: OpenWebUI, text: "The chat interface.", links: [/generated/modules/openwebui]}
+            - {label: n8n, text: "Workflow automation.", links: [/generated/modules/n8n]}
+        - label: Collaboration
+          text: Files, calendars, documents and calls.
+          links: [/stacks/collaboration]
+          children:
+            - {label: Nextcloud, text: "Files, calendar, contacts and sharing.", links: [/generated/modules/nextcloud]}
+            - {label: EURO Office, text: "Documents, spreadsheets and presentations edited in the browser.", links: [/generated/modules/euro-office]}
+            - {label: Nextcloud Talk backend, text: "The high-performance backend for calls and video meetings.", links: [/generated/modules/nextcloud-hpb]}
+            - {label: Coturn, text: "The relay that lets calls through firewalls.", links: [/generated/modules/coturn]}
+        - label: DevOps
+          text: Everything to develop and ship software on your own platform. TAPPaaS itself is built this way.
+          links: [/stacks/devops]
+          children:
+            - {label: Forgejo, text: "Git hosting with issues and releases.", links: [/generated/modules/forgejo]}
+            - {label: Woodpecker, text: "Build pipelines, with a builder for virtual machine images and a fenced-in test runner.", links: [/generated/modules/woodpecker, /generated/modules/woodpecker-builder, /generated/modules/woodpecker-tester]}
+            - {label: Artifact Keeper, text: "Hosts images and packages and caches the public registries.", links: [/generated/modules/artifact-keeper]}
+            - {label: Nix cache, text: "A cache for your own NixOS builds and for the public NixOS cache.", links: [/generated/modules/nix-cache]}
+            - {label: Static target, text: "A web server that follows a project's builds.", links: [/generated/modules/static-target]}
+            - {label: Vikunja, text: "Boards and backlog for planning.", links: [/generated/modules/vikunja]}
+            - {label: Leantime, text: "Project management.", links: [/generated/modules/leantime]}
+        - label: Home
+          text: Services for the home and the family.
+          links: [/stacks/home]
+          children:
+            - {label: Home Assistant, text: "Home automation.", links: [/generated/modules/hass]}
+            - {label: deCONZ, text: "The Zigbee gateway for sensors, switches and lights.", links: [/generated/modules/deconz]}
+            - {label: Immich, text: "Photos and videos, with backup from your phone.", links: [/generated/modules/immich]}
+            - {label: Jellyfin, text: "Media streaming.", links: [/generated/modules/jellyfin]}
+            - {label: Karakeep, text: "Bookmarks and read-later.", links: [/generated/modules/karakeep]}
+            - {label: Nomad, text: "An offline knowledge library.", links: [/generated/modules/nomad]}
+        - label: Security apps
+          text: Applications for personal and team security.
+          links: [/stacks/security]
+          children:
+            - {label: Vaultwarden, text: "The password vault.", links: [/generated/modules/vaultwarden]}
+            - {label: NetBird, text: "Overlay access for users into a zone.", links: [/generated/modules/netbird-client]}
+        - label: Web hosting
+          text: Websites served from your own platform.
+          links: [/stacks/web-hosting]
+          children:
+            - {label: Lazysite, text: "Websites written in Markdown and published from a git repository. This site runs on it.", links: [/generated/modules/lazysite]}
+        - label: Windows Server
+          text: A Windows Server guest for the software that needs one.
+          links: [/generated/modules/windows-server, /stacks/misc]
+        - label: Community contributions
+          text: |
+            Modules contributed and maintained by members of the community, in a repository of their own. They follow the same module model and install the same way once the repository is added to the site.
+
+            They come with less support than the stacks above: they are not part of the platform's release testing, and help is best effort from the contributor and the community.
+          links:
+            - /community/contributing
+            - /generated/design/cicd-git
+            - /generated/managers/site-manager
+            - {label: The Community repository, url: "https://codeberg.org/TAPPaaS/Community"}
+          children:
+            - {label: Mail server, text: "Mail for your own domains - Postfix, Dovecot, Rspamd and ClamAV, with sign-in through the identity provider.", links: [{label: "Mail server in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/mail/mailserver"}]}
+            - {label: Webhost, text: "Websites each in their own locked-down container, published by pushing to a git repository.", links: [{label: "Webhost in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/web/webhost"}]}
+            - {label: Ollama for NVIDIA, text: "Local language models on older NVIDIA cards that vLLM cannot use.", links: [{label: "Ollama for NVIDIA in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/ai/ollama-nvidia"}]}
+            - {label: Game servers (AMP), text: "A web panel that creates game servers on demand and opens their ports by itself.", links: [{label: "Game servers (AMP) in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/games/amp"}]}
+            - {label: MediaManager, text: "Media automation for a household that runs Jellyfin.", links: [{label: "MediaManager in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/media/mediamanager"}]}
+            - label: Network equipment
+              text: Controllers that let the switch and access point managers drive real network hardware.
+              links: [/generated/managers/switch-manager, /generated/managers/ap-manager]
+              children:
+                - {label: UniFi OS Server, text: "The self-hosted UniFi controller that adopts and configures UniFi switches and access points.", links: [{label: "UniFi OS Server in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/network/unifi-os"}]}
+                - {label: MikroTik switches, text: "MikroTik RouterOS switches managed the same way - VLANs on the uplinks, unused ports parked, link aggregation.", links: [{label: "MikroTik switches in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/network/mikrotik"}]}
+            - label: Home devices
+              text: Modules for devices in the home. Most install no software - they place the device in a zone and open exactly the firewall paths it needs, for example to Home Assistant.
+              links: [/generated/zones, /generated/modules/hass]
+              children:
+                - {label: Philips Hue, text: "The Hue bridge for lights, sensors and switches.", links: [{label: "Philips Hue in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/hue"}]}
+                - {label: ABB free@home, text: "The System Access Point for switches, blinds and heating.", links: [{label: "ABB free@home in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/sysap"}]}
+                - {label: Shelly, text: "Shelly relays and power meters.", links: [{label: "Shelly in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/shelly-fleet"}]}
+                - {label: Voice satellites, text: "Home Assistant Voice devices.", links: [{label: "Voice satellites in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/voice-fleet"}]}
+                - {label: Irrigation, text: "The garden irrigation controller.", links: [{label: "Irrigation in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/irrigation"}]}
+                - {label: SMLIGHT coordinator, text: "A networked Zigbee and Thread coordinator.", links: [{label: "SMLIGHT coordinator in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/hass/smlight"}]}
+                - {label: Sonos, text: "Multi-room audio.", links: [{label: "Sonos in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/entertainment/sonos"}]}
+                - {label: Samsung TV, text: "A Samsung smart TV.", links: [{label: "Samsung TV in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/entertainment/samsung-tv"}]}
+                - {label: Alfen EV charger, text: "An Alfen Eve Pro car charger, controlled locally.", links: [{label: "Alfen EV charger in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/energy/alfen"}]}
+                - {label: SolarEdge inverter, text: "A SolarEdge solar inverter.", links: [{label: "SolarEdge inverter in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/energy/solaredge"}]}
+                - {label: Reolink cameras, text: "Surveillance cameras, fully isolated from the internet.", links: [{label: "Reolink cameras in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/surveillance/reolink"}]}
+                - {label: Synology NAS, text: "A Synology DiskStation.", links: [{label: "Synology NAS in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/storage/synology"}]}
+
+    # ------------------------------------------------------------------- left
+    - label: Operate
+      side: left
+      qualities: [automated]
+      text: Running the site day to day - from the web console or the command line, with updates that run on their own.
+      links: [/operate/]
+      children:
+        - label: Console
+          text: The web console of the site. Every change follows the same path - choose it, preview what will happen, apply, read the result.
+          links: [/generated/foundation/console]
+          children:
+            - label: Pages
+              text: Overview, setup, site, environments and zones, modules, health, performance, security, identity, backup and activity.
+              links: [/generated/foundation/console]
+            - label: Wizards
+              text: Guided steps for the bigger jobs - add or remove a node, add a switch, set up WiFi, adopt a machine, add a stack, enrol a VPN device, set up a satellite, go public.
+              links: [/generated/foundation/console, /generated/install-foundation]
+            - label: Assistant
+              text: With the AI stack installed, the console answers questions from the site's own records and logs and proposes changes for you to run.
+              links: [/generated/foundation/console]
+        - label: Mothership
+          text: The virtual machine that runs the site - managers, controllers, the site's configuration, the update timer and the console.
+          links: [/generated/foundation/tappaas-cicd, /generated/design/cicd-mothership]
+        - label: Managers
+          text: One manager per area of the site. Each has a command line and is what the console calls.
+          links: [/operate/]
+          children:
+            - {label: Module manager, text: "Add, update, change, test and delete modules; install a whole stack; show drift.", links: [/generated/managers/module-manager]}
+            - {label: Site manager, text: "The site itself - locations, nodes, repositories, the update run and support bundles.", links: [/generated/managers/site-manager]}
+            - {label: Environment manager, text: "Create and change environments.", links: [/generated/managers/environment-manager]}
+            - {label: Network manager, text: "Zones, the admin VPN, the WAN and the topology.", links: [/generated/managers/network-manager]}
+            - {label: Identity manager, text: "Organisations, groups, people and roles.", links: [/generated/managers/identity-manager]}
+            - {label: Backup manager, text: "Backup policy, coverage, restore, partners and keys.", links: [/generated/managers/backup-manager]}
+            - {label: Storage manager, text: "Shares, grants and the storage inventory.", links: [/generated/managers/storage-manager]}
+            - {label: Health manager, text: "Checks, conditions, rules, capacity, patching, performance and the security scan.", links: [/generated/managers/health-manager]}
+            - {label: Asset manager, text: "Rooms, racks, machines, ports, cables and disks through their life.", links: [/generated/managers/asset-manager]}
+            - {label: CA manager, text: "The site's certificate authority, public certificates and DNS records.", links: [/generated/managers/ca-manager]}
+            - {label: Switch manager, text: "Managed switches and their ports.", links: [/generated/managers/switch-manager]}
+            - {label: AP manager, text: "Wireless networks and access points.", links: [/generated/managers/ap-manager]}
+            - {label: Request manager, text: "The queue where an environment asks the site for a module and an administrator approves or refuses.", links: [/generated/managers/itsm-manager]}
+        - label: Controllers
+          text: One controller per system the platform drives.
+          links: [/operate/]
+          children:
+            - {label: OPNsense, text: "The firewall - zones, DNS, DHCP, proxy, NAT, rules and certificates.", links: [/generated/controllers/opnsense-controller]}
+            - {label: Proxmox, text: "The cluster - network trunks, moves and disk sizes.", links: [/generated/controllers/proxmox-controller]}
+            - {label: Authentik, text: "The identity provider - users, groups, applications and gates.", links: [/generated/controllers/authentik-controller]}
+            - {label: Backup server, text: "Backup jobs, snapshots and verification.", links: [/generated/controllers/pbs-controller]}
+            - {label: CMDB, text: "The record of what the site actually consists of.", links: [/generated/controllers/cmdb-controller]}
+            - {label: Node provisioner, text: "Network installation of new nodes.", links: [/generated/controllers/node-provisioner]}
+        - label: Updates
+          qualities: [automated, trusted]
+          text: The site updates itself on a schedule - first the mothership, then the foundation one module at a time, then the applications.
+          links: [/generated/foundation/tappaas-cicd, /generated/managers/site-manager]
+          children:
+            - label: Scheduled update
+              text: Each module is snapshotted, tested before and after its update, and its configuration merged with your changes.
+              links: [/generated/foundation/tappaas-cicd, /generated/managers/module-manager]
+            - label: Patching and reboots
+              text: Operating systems are patched per guest, and a guest is rebooted only when its module allows it.
+              links: [/generated/managers/health-manager]
+            - label: Verified updates
+              text: New code is accepted only as a signed release.
+              links: [/generated/verified-updates]
+            - label: Failed update notice
+              text: A failed step is mailed with a support bundle, and resolved by mail on the next clean run.
+              links: [/generated/foundation/tappaas-cicd]
+            - label: Config migrations
+              text: When a release changes the shape of the configuration, a one-time migration rewrites yours, with a backup first.
+              links: [/generated/config-migrations]
+            - label: Repositories
+              text: A site follows one or more git repositories - the platform, community modules, your own. Pulls can be held, and local changes are kept safe.
+              links: [/generated/design/cicd-git, /generated/managers/site-manager]
+        - label: Know your site
+          qualities: [trusted]
+          text: A record of what the site consists of, kept by the platform itself.
+          children:
+            - label: CMDB
+              text: Every item, asset and relation of the site with its history, in a database on the mothership - what exists, what depends on what, and what a failure would affect.
+              links: [/generated/controllers/cmdb-controller]
+            - label: Assets and the physical view
+              text: Rooms, racks, ports and cabling drawn as installed, and every machine and disk through its life from ordered to disposed.
+              links: [/generated/managers/asset-manager]
+        - label: Admin access
+          text: Three ways to the command line - on the management network, over the admin VPN, or through a satellite.
+          links: [/operate/admin-access, /generated/admin-vpn]
+        - label: Support bundle
+          text: Logs, cluster state and configuration collected into one file with secrets and personal data removed, ready to send when you ask for help.
+          links: [/generated/managers/site-manager, /community/support]
 
     - label: Concepts
       text: The handful of ideas everything else is built from - modules and the services they give each other, stacks, the site and its environments, and the managers and controllers that run it.
@@ -374,339 +746,6 @@ map:
           text: Security reports go to the project's security address and are handled in private.
           links: [/community/support]
 
-    - label: Network
-      qualities: [private]
-      text: The firewall virtual machine is the router of the site - zones, DNS, DHCP, the reverse proxy, NAT, IPv6 and VPN - with switches and WiFi following the same zone definitions.
-      links: [/generated/foundation/network, /generated/design/network]
-      children:
-        - label: Zones and VLANs
-          qualities: [private, trusted]
-          text: One file defines the zones - management, services, home, IoT, guest and DMZ - and the network manager pushes each to the firewall, the cluster, the switches and the access points.
-          links: [/generated/zones, /generated/managers/network-manager]
-        - label: DNS
-          text: The firewall resolves names for the site. Every guest gets a name in its zone, and published names resolve inside as they do outside.
-          links: [/generated/design/network, /generated/controllers/opnsense-controller, /generated/services/network-dns]
-        - label: DHCP
-          text: Addresses per zone, fixed reservations for guests, and network boot for new nodes.
-          links: [/generated/controllers/opnsense-controller]
-        - label: Reverse proxy
-          text: Caddy on the firewall publishes a service at its own name with a certificate and a list of zones that may reach it.
-          links: [/generated/foundation/network, /generated/services/network-proxy]
-        - label: Firewall rules
-          qualities: [automated, trusted]
-          text: A module's declared ports become firewall rules, re-derived at every update.
-          links: [/generated/firewall-rules, /generated/services/network-rules]
-        - label: NAT and port forwards
-          text: Port forwards for services that are not web traffic, and source NAT for devices that only answer their own subnet.
-          links: [/generated/foundation/network, /generated/services/network-nat, /generated/services/network-snat]
-        - label: Discovery
-          text: mDNS and broadcast relayed between chosen zones, so a phone finds the printer or the media player in another zone.
-          links: [/generated/foundation/network, /generated/services/network-discovery]
-        - label: IPv6
-          text: IPv6 next to IPv4 - a delegated or a static prefix on the WAN, a network per zone, and published names reachable over both.
-          links: [/generated/ipv6]
-        - label: Public certificates
-          text: Let's Encrypt certificates, as a wildcard through a DNS provider or one per published name.
-          links: [/generated/managers/ca-manager]
-        - label: Public DNS records
-          text: The site's public DNS records kept in step from the command line, for supported DNS providers. Experimental.
-          links: [/generated/managers/ca-manager]
-        - label: Admin VPN
-          text: WireGuard for administrators, ending on the firewall.
-          links: [/generated/admin-vpn, /operate/admin-access]
-        - label: Switches
-          text: Managed switches and their ports are registered, and every active zone is tagged on the trunks to the nodes. The controllers for UniFi and MikroTik hardware are community contributions.
-          links: [/generated/managers/switch-manager]
-        - label: WiFi
-          text: Site-wide wireless networks, each bridged to one zone. The controller for UniFi access points is a community contribution.
-          links: [/generated/managers/ap-manager]
-        - label: Satellite
-          qualities: [private, resilient]
-          text: A small rented server with a public address, for a site behind carrier-grade NAT - it passes web traffic and the admin VPN down a tunnel, relays mail, can hold the off-site backup, and watches that home still answers.
-          links: [/generated/foundation/satellite, /generated/install-satellite]
-        - label: Topology
-          text: Nodes, switch ports, access points and the WAN path as the network manager discovers them.
-          links: [/generated/managers/network-manager]
-
-    - label: Infrastructure
-      qualities: [private]
-      text: The cluster the site runs on - Proxmox nodes, storage, and the templates every guest is made from.
-      links: [/generated/design/cluster, /generated/foundation/cluster]
-      children:
-        - label: Cluster
-          qualities: [resilient, private]
-          text: One or more Proxmox VE nodes. A single node is a complete site; more nodes add capacity and high availability.
-          links: [/generated/foundation/cluster, /generated/design/cluster, {label: "Proxmox VE", url: "https://www.proxmox.com/en/products/proxmox-virtual-environment/overview"}]
-          children:
-            - label: Virtual machines and containers
-              text: A module runs as a virtual machine or a container, created and kept in line with its declaration.
-              links: [/generated/foundation/cluster, /generated/controllers/proxmox-controller, /generated/services/cluster-vm, /generated/services/cluster-lxc]
-            - label: High availability
-              qualities: [resilient]
-              text: A guest under high availability is replicated to a second node every fifteen minutes and restarted there if its node fails.
-              links: [/generated/foundation/cluster, /generated/design/cluster, /generated/services/cluster-ha]
-            - label: Third vote (QDevice)
-              text: A two-node cluster gets its deciding third vote from a small machine or the satellite.
-              links: [/generated/foundation/cluster]
-            - label: Add a node
-              text: A new node is installed unattended, from the network or a prepared USB stick, or an existing Proxmox machine is adopted.
-              links: [/generated/controllers/node-provisioner, /generated/install-cluster-local]
-            - label: Remove a node
-              text: Removing a node checks what still runs on it, takes it out of the cluster and retires its records.
-              links: [/generated/foundation/cluster]
-            - label: Reboot and drain
-              text: A node is emptied before a reboot when its guests can move without stopping; otherwise the reboot waits for the update window.
-              links: [/generated/foundation/cluster, /generated/managers/health-manager]
-            - label: Move and resize
-              text: A guest moves to another node by changing one field. A disk that fills up is grown automatically.
-              links: [/generated/controllers/proxmox-controller]
-            - label: Nodes as modules
-              text: Each node is itself a module - tested, patched and backed up like the rest.
-              links: [/generated/foundation/pvehost]
-            - label: Managed machines
-              text: A Debian machine outside the cluster can be adopted and patched under the same schedule.
-              links: [/generated/foundation/debianhost]
-        - label: Storage
-          text: ZFS pools on the nodes, shared over NFS where modules need common storage.
-          links: [/generated/foundation/storage, /generated/managers/storage-manager]
-          children:
-            - label: ZFS pools
-              text: Data pools are built per node from its disks and recorded with the node.
-              links: [/generated/foundation/cluster, /generated/managers/site-manager, {label: "OpenZFS", url: "https://openzfs.org"}]
-            - label: NFS shares
-              text: Shares are declared once, served by the nodes, and granted to the modules that mount them by name.
-              links: [/generated/foundation/storage, /generated/managers/storage-manager, /generated/services/storage-nfs]
-            - label: Disk inventory
-              text: The site's disks, pools and volumes with their health, tracked as assets.
-              links: [/generated/managers/storage-manager, /generated/managers/asset-manager]
-        - label: Templates and images
-          qualities: [automated, trusted]
-          text: Every guest starts from a template - NixOS for most, Debian and Windows where needed.
-          links: [/generated/foundation/templates]
-          children:
-            - label: NixOS
-              text: A prebuilt NixOS image every NixOS guest is cloned from; the module's configuration is then applied declaratively.
-              links: [/generated/foundation/templates, /generated/services/templates-nixos, {label: "NixOS", url: "https://nixos.org"}]
-            - label: Debian
-              text: Guests cloned from a Debian or Ubuntu cloud image and kept patched.
-              links: [/generated/foundation/templates, /generated/services/templates-debian]
-            - label: Windows Server
-              text: A Windows Server template with updates, remote desktop and SSH set up. The installation media are your own.
-              links: [/generated/modules/windows-server, /generated/foundation/templates, /generated/services/templates-windows]
-            - label: Image builds
-              text: The NixOS template and the firewall image are built in the project's pipeline, signed, and downloaded by a site only when the pinned version changes.
-              links: [/generated/build]
-        - label: Where it runs
-          qualities: [private, resilient]
-          text: On your own hardware at home or in the office, or on rented servers.
-          children:
-            - label: Own hardware
-              text: From one mini PC to a rack of servers.
-              links: [/generated/hardware-selection, /generated/install-single-node-local, /generated/install-cluster-local]
-            - label: Hetzner
-              text: A dedicated server at Hetzner, installed through its rescue system.
-              links: [/generated/install-hetzner, /generated/install-single-node-hetzner, /generated/install-cluster-hetzner, {label: "Hetzner", url: "https://www.hetzner.com"}]
-
-    - label: Applications
-      qualities: [private]
-      text: The catalogue of modules, grouped in stacks. Each installs with one command or from the console and comes with sign-in, backup, monitoring and updates wired up.
-      links: [/stacks/, /generated/install/ai/]
-      children:
-        - label: Foundation
-          text: The stack every site has. Its modules are the platform itself, installed first and kept up to date like any other module.
-          links: [/stacks/foundation, /generated/design/foundation-dependencies]
-          children:
-            - {label: cluster, text: "The Proxmox nodes, virtual machines, containers and high availability.", links: [/generated/foundation/cluster]}
-            - {label: network, text: "The firewall - zones, DNS, reverse proxy, rules and NAT.", links: [/generated/foundation/network]}
-            - {label: storage, text: "Shared storage over NFS.", links: [/generated/foundation/storage]}
-            - {label: templates, text: "The NixOS, Debian and Windows templates guests are made from.", links: [/generated/foundation/templates]}
-            - {label: tappaas-cicd, text: "The mothership - managers, controllers and the update run.", links: [/generated/foundation/tappaas-cicd]}
-            - {label: console, text: "The web console of the site.", links: [/generated/foundation/console]}
-            - {label: backup, text: "Proxmox Backup Server and the off-site copies.", links: [/generated/foundation/backup]}
-            - {label: identity, text: "Authentik - single sign-on, people and groups.", links: [/generated/foundation/identity]}
-            - {label: logging, text: "Central logs, metrics, dashboards and alerts.", links: [/generated/foundation/logging]}
-            - {label: satellite, text: "The optional rented server for public access, the admin VPN and an off-site vault.", links: [/generated/foundation/satellite]}
-            - {label: pvehost, text: "A cluster node as a module, patched and tested like the rest.", links: [/generated/foundation/pvehost]}
-            - {label: debianhost, text: "A Debian machine outside the cluster, kept patched under the same rules.", links: [/generated/foundation/debianhost]}
-        - label: AI
-          text: Private AI on your own hardware.
-          links: [/stacks/ai]
-          children:
-            - {label: vLLM, text: "Runs large language models on your own graphics hardware.", links: [/generated/modules/vllm-amd]}
-            - {label: LiteLLM, text: "One gateway to local and external models, with keys and budgets.", links: [/generated/modules/litellm]}
-            - {label: OpenWebUI, text: "The chat interface.", links: [/generated/modules/openwebui]}
-            - {label: n8n, text: "Workflow automation.", links: [/generated/modules/n8n]}
-        - label: Collaboration
-          text: Files, calendars, documents and calls.
-          links: [/stacks/collaboration]
-          children:
-            - {label: Nextcloud, text: "Files, calendar, contacts and sharing.", links: [/generated/modules/nextcloud]}
-            - {label: EURO Office, text: "Documents, spreadsheets and presentations edited in the browser.", links: [/generated/modules/euro-office]}
-            - {label: Nextcloud Talk backend, text: "The high-performance backend for calls and video meetings.", links: [/generated/modules/nextcloud-hpb]}
-            - {label: Coturn, text: "The relay that lets calls through firewalls.", links: [/generated/modules/coturn]}
-        - label: DevOps
-          text: Everything to develop and ship software on your own platform. TAPPaaS itself is built this way.
-          links: [/stacks/devops]
-          children:
-            - {label: Forgejo, text: "Git hosting with issues and releases.", links: [/generated/modules/forgejo]}
-            - {label: Woodpecker, text: "Build pipelines, with a builder for virtual machine images and a fenced-in test runner.", links: [/generated/modules/woodpecker, /generated/modules/woodpecker-builder, /generated/modules/woodpecker-tester]}
-            - {label: Artifact Keeper, text: "Hosts images and packages and caches the public registries.", links: [/generated/modules/artifact-keeper]}
-            - {label: Nix cache, text: "A cache for your own NixOS builds and for the public NixOS cache.", links: [/generated/modules/nix-cache]}
-            - {label: Static target, text: "A web server that follows a project's builds.", links: [/generated/modules/static-target]}
-            - {label: Vikunja, text: "Boards and backlog for planning.", links: [/generated/modules/vikunja]}
-            - {label: Leantime, text: "Project management.", links: [/generated/modules/leantime]}
-        - label: Home
-          text: Services for the home and the family.
-          links: [/stacks/home]
-          children:
-            - {label: Home Assistant, text: "Home automation.", links: [/generated/modules/hass]}
-            - {label: deCONZ, text: "The Zigbee gateway for sensors, switches and lights.", links: [/generated/modules/deconz]}
-            - {label: Immich, text: "Photos and videos, with backup from your phone.", links: [/generated/modules/immich]}
-            - {label: Jellyfin, text: "Media streaming.", links: [/generated/modules/jellyfin]}
-            - {label: Karakeep, text: "Bookmarks and read-later.", links: [/generated/modules/karakeep]}
-            - {label: Nomad, text: "An offline knowledge library.", links: [/generated/modules/nomad]}
-        - label: Security apps
-          text: Applications for personal and team security.
-          links: [/stacks/security]
-          children:
-            - {label: Vaultwarden, text: "The password vault.", links: [/generated/modules/vaultwarden]}
-            - {label: NetBird, text: "Overlay access for users into a zone.", links: [/generated/modules/netbird-client]}
-        - label: Web hosting
-          text: Websites served from your own platform.
-          links: [/stacks/web-hosting]
-          children:
-            - {label: Lazysite, text: "Websites written in Markdown and published from a git repository. This site runs on it.", links: [/generated/modules/lazysite]}
-        - label: Windows Server
-          text: A Windows Server guest for the software that needs one.
-          links: [/generated/modules/windows-server, /stacks/misc]
-        - label: Community contributions
-          text: |
-            Modules contributed and maintained by members of the community, in a repository of their own. They follow the same module model and install the same way once the repository is added to the site.
-
-            They come with less support than the stacks above: they are not part of the platform's release testing, and help is best effort from the contributor and the community.
-          links:
-            - /community/contributing
-            - /generated/design/cicd-git
-            - /generated/managers/site-manager
-            - {label: The Community repository, url: "https://codeberg.org/TAPPaaS/Community"}
-          children:
-            - {label: Mail server, text: "Mail for your own domains - Postfix, Dovecot, Rspamd and ClamAV, with sign-in through the identity provider.", links: [{label: "Mail server in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/mail/mailserver"}]}
-            - {label: Webhost, text: "Websites each in their own locked-down container, published by pushing to a git repository.", links: [{label: "Webhost in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/web/webhost"}]}
-            - {label: Ollama for NVIDIA, text: "Local language models on older NVIDIA cards that vLLM cannot use.", links: [{label: "Ollama for NVIDIA in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/ai/ollama-nvidia"}]}
-            - {label: Game servers (AMP), text: "A web panel that creates game servers on demand and opens their ports by itself.", links: [{label: "Game servers (AMP) in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/games/amp"}]}
-            - {label: MediaManager, text: "Media automation for a household that runs Jellyfin.", links: [{label: "MediaManager in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/AndreasJe/media/mediamanager"}]}
-            - label: Network equipment
-              text: Controllers that let the switch and access point managers drive real network hardware.
-              links: [/generated/managers/switch-manager, /generated/managers/ap-manager]
-              children:
-                - {label: UniFi OS Server, text: "The self-hosted UniFi controller that adopts and configures UniFi switches and access points.", links: [{label: "UniFi OS Server in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/network/unifi-os"}]}
-                - {label: MikroTik switches, text: "MikroTik RouterOS switches managed the same way - VLANs on the uplinks, unused ports parked, link aggregation.", links: [{label: "MikroTik switches in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/network/mikrotik"}]}
-            - label: Home devices
-              text: Modules for devices in the home. Most install no software - they place the device in a zone and open exactly the firewall paths it needs, for example to Home Assistant.
-              links: [/generated/zones, /generated/modules/hass]
-              children:
-                - {label: Philips Hue, text: "The Hue bridge for lights, sensors and switches.", links: [{label: "Philips Hue in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/hue"}]}
-                - {label: ABB free@home, text: "The System Access Point for switches, blinds and heating.", links: [{label: "ABB free@home in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/sysap"}]}
-                - {label: Shelly, text: "Shelly relays and power meters.", links: [{label: "Shelly in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/shelly-fleet"}]}
-                - {label: Voice satellites, text: "Home Assistant Voice devices.", links: [{label: "Voice satellites in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/voice-fleet"}]}
-                - {label: Irrigation, text: "The garden irrigation controller.", links: [{label: "Irrigation in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/home-automation/irrigation"}]}
-                - {label: SMLIGHT coordinator, text: "A networked Zigbee and Thread coordinator.", links: [{label: "SMLIGHT coordinator in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/larsrossen/hass/smlight"}]}
-                - {label: Sonos, text: "Multi-room audio.", links: [{label: "Sonos in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/entertainment/sonos"}]}
-                - {label: Samsung TV, text: "A Samsung smart TV.", links: [{label: "Samsung TV in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/entertainment/samsung-tv"}]}
-                - {label: Alfen EV charger, text: "An Alfen Eve Pro car charger, controlled locally.", links: [{label: "Alfen EV charger in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/energy/alfen"}]}
-                - {label: SolarEdge inverter, text: "A SolarEdge solar inverter.", links: [{label: "SolarEdge inverter in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/energy/solaredge"}]}
-                - {label: Reolink cameras, text: "Surveillance cameras, fully isolated from the internet.", links: [{label: "Reolink cameras in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/surveillance/reolink"}]}
-                - {label: Synology NAS, text: "A Synology DiskStation.", links: [{label: "Synology NAS in the Community repository", url: "https://codeberg.org/TAPPaaS/Community/src/branch/main/src/ErikDaniel007/storage/synology"}]}
-
-    # ------------------------------------------------------------------- left
-    - label: Operate
-      qualities: [automated]
-      text: Running the site day to day - from the web console or the command line, with updates that run on their own.
-      links: [/operate/]
-      children:
-        - label: Console
-          text: The web console of the site. Every change follows the same path - choose it, preview what will happen, apply, read the result.
-          links: [/generated/foundation/console]
-          children:
-            - label: Pages
-              text: Overview, setup, site, environments and zones, modules, health, performance, security, identity, backup and activity.
-              links: [/generated/foundation/console]
-            - label: Wizards
-              text: Guided steps for the bigger jobs - add or remove a node, add a switch, set up WiFi, adopt a machine, add a stack, enrol a VPN device, set up a satellite, go public.
-              links: [/generated/foundation/console, /generated/install-foundation]
-            - label: Assistant
-              text: With the AI stack installed, the console answers questions from the site's own records and logs and proposes changes for you to run.
-              links: [/generated/foundation/console]
-        - label: Mothership
-          text: The virtual machine that runs the site - managers, controllers, the site's configuration, the update timer and the console.
-          links: [/generated/foundation/tappaas-cicd, /generated/design/cicd-mothership]
-        - label: Managers
-          text: One manager per area of the site. Each has a command line and is what the console calls.
-          links: [/operate/]
-          children:
-            - {label: Module manager, text: "Add, update, change, test and delete modules; install a whole stack; show drift.", links: [/generated/managers/module-manager]}
-            - {label: Site manager, text: "The site itself - locations, nodes, repositories, the update run and support bundles.", links: [/generated/managers/site-manager]}
-            - {label: Environment manager, text: "Create and change environments.", links: [/generated/managers/environment-manager]}
-            - {label: Network manager, text: "Zones, the admin VPN, the WAN and the topology.", links: [/generated/managers/network-manager]}
-            - {label: Identity manager, text: "Organisations, groups, people and roles.", links: [/generated/managers/identity-manager]}
-            - {label: Backup manager, text: "Backup policy, coverage, restore, partners and keys.", links: [/generated/managers/backup-manager]}
-            - {label: Storage manager, text: "Shares, grants and the storage inventory.", links: [/generated/managers/storage-manager]}
-            - {label: Health manager, text: "Checks, conditions, rules, capacity, patching, performance and the security scan.", links: [/generated/managers/health-manager]}
-            - {label: Asset manager, text: "Rooms, racks, machines, ports, cables and disks through their life.", links: [/generated/managers/asset-manager]}
-            - {label: CA manager, text: "The site's certificate authority, public certificates and DNS records.", links: [/generated/managers/ca-manager]}
-            - {label: Switch manager, text: "Managed switches and their ports.", links: [/generated/managers/switch-manager]}
-            - {label: AP manager, text: "Wireless networks and access points.", links: [/generated/managers/ap-manager]}
-            - {label: Request manager, text: "The queue where an environment asks the site for a module and an administrator approves or refuses.", links: [/generated/managers/itsm-manager]}
-        - label: Controllers
-          text: One controller per system the platform drives.
-          links: [/operate/]
-          children:
-            - {label: OPNsense, text: "The firewall - zones, DNS, DHCP, proxy, NAT, rules and certificates.", links: [/generated/controllers/opnsense-controller]}
-            - {label: Proxmox, text: "The cluster - network trunks, moves and disk sizes.", links: [/generated/controllers/proxmox-controller]}
-            - {label: Authentik, text: "The identity provider - users, groups, applications and gates.", links: [/generated/controllers/authentik-controller]}
-            - {label: Backup server, text: "Backup jobs, snapshots and verification.", links: [/generated/controllers/pbs-controller]}
-            - {label: CMDB, text: "The record of what the site actually consists of.", links: [/generated/controllers/cmdb-controller]}
-            - {label: Node provisioner, text: "Network installation of new nodes.", links: [/generated/controllers/node-provisioner]}
-        - label: Updates
-          qualities: [automated, trusted]
-          text: The site updates itself on a schedule - first the mothership, then the foundation one module at a time, then the applications.
-          links: [/generated/foundation/tappaas-cicd, /generated/managers/site-manager]
-          children:
-            - label: Scheduled update
-              text: Each module is snapshotted, tested before and after its update, and its configuration merged with your changes.
-              links: [/generated/foundation/tappaas-cicd, /generated/managers/module-manager]
-            - label: Patching and reboots
-              text: Operating systems are patched per guest, and a guest is rebooted only when its module allows it.
-              links: [/generated/managers/health-manager]
-            - label: Verified updates
-              text: New code is accepted only as a signed release.
-              links: [/generated/verified-updates]
-            - label: Failed update notice
-              text: A failed step is mailed with a support bundle, and resolved by mail on the next clean run.
-              links: [/generated/foundation/tappaas-cicd]
-            - label: Config migrations
-              text: When a release changes the shape of the configuration, a one-time migration rewrites yours, with a backup first.
-              links: [/generated/config-migrations]
-            - label: Repositories
-              text: A site follows one or more git repositories - the platform, community modules, your own. Pulls can be held, and local changes are kept safe.
-              links: [/generated/design/cicd-git, /generated/managers/site-manager]
-        - label: Know your site
-          qualities: [trusted]
-          text: A record of what the site consists of, kept by the platform itself.
-          children:
-            - label: CMDB
-              text: Every item, asset and relation of the site with its history, in a database on the mothership - what exists, what depends on what, and what a failure would affect.
-              links: [/generated/controllers/cmdb-controller]
-            - label: Assets and the physical view
-              text: Rooms, racks, ports and cabling drawn as installed, and every machine and disk through its life from ordered to disposed.
-              links: [/generated/managers/asset-manager]
-        - label: Admin access
-          text: Three ways to the command line - on the management network, over the admin VPN, or through a satellite.
-          links: [/operate/admin-access, /generated/admin-vpn]
-        - label: Support bundle
-          text: Logs, cluster state and configuration collected into one file with secrets and personal data removed, ready to send when you ask for help.
-          links: [/generated/managers/site-manager, /community/support]
-
     - label: Monitoring and health
       qualities: [trusted, resilient]
       text: One place for logs, metrics and alerts, and a health model that tells you the cause and not just the symptoms.
@@ -811,37 +850,6 @@ map:
         - label: Snapshots before change
           text: Every module is snapshotted before an update, so a failed update rolls back.
           links: [/generated/managers/module-manager]
-
-    - label: Get started
-      qualities: [automated]
-      text: Get your own TAPPaaS. From bare hardware to a running site in three steps - bootstrap the first node, finish the foundation from the console, add the stacks you want. The install guide always describes the current release.
-      action: {label: Get your own TAPPaaS, url: /install/}
-      links: [/install/]
-      children:
-        - label: Preparation
-          text: What to have ready before you start - hardware, a domain, an internet line.
-          links: [/generated/preparation, /generated/hardware-selection]
-        - label: Single node
-          text: One machine is a complete site.
-          links: [/generated/install-single-node-local, /generated/install-single-node-hetzner]
-        - label: Cluster
-          text: Several nodes for capacity and high availability.
-          links: [/generated/install-cluster-local, /generated/install-cluster-hetzner]
-        - label: Foundation
-          text: The foundation install step by step, in the console or from the command line.
-          links: [/generated/install-foundation, /generated/install]
-        - label: Environments
-          text: Setting up the environments of the site and their domains.
-          links: [/generated/install-environment]
-        - label: Add workloads
-          text: Installing the applications, stack by stack.
-          links: [/generated/install/ai/, /generated/install/collaboration/, /generated/install/devops/, /generated/install/home/, /generated/install/security/, /generated/install/web-hosting/]
-        - label: Satellite
-          text: Adding a satellite for a site without a public address.
-          links: [/generated/install-satellite]
-        - label: From a Windows PC
-          text: Preparing the install from a Windows machine.
-          links: [/generated/install-windows]
 
     - label: Develop and release
       qualities: [trusted, automated]

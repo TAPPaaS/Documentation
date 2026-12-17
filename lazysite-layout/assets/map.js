@@ -45,10 +45,12 @@
       return n;
     }
     var root = build(data, null, 0, -1);
-    var half = Math.ceil(root.kids.length / 2);
+    // Left of the centre, top to bottom: what to understand in order to install.
+    // Right: concepts and reference.
     function setSide(n, side) { n.side = side; n.kids.forEach(function (k) { setSide(k, side); }); }
-    root.kids.forEach(function (k, i) { setSide(k, i < half ? 1 : -1); });
-    var rightKids = root.kids.slice(0, half), leftKids = root.kids.slice(half);
+    root.kids.forEach(function (k) { setSide(k, k.d.side === "left" ? -1 : 1); });
+    var rightKids = root.kids.filter(function (k) { return k.side > 0; }),
+        leftKids = root.kids.filter(function (k) { return k.side < 0; });
 
     // ------------------------------------------------------------ the page
     host.textContent = "";
