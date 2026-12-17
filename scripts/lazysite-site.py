@@ -20,6 +20,7 @@ SUMMARY.md files and the roadmap page). Writes a lazysite content tree to OUT:
 Usage: python3 scripts/lazysite-site.py OUT
 """
 
+import hashlib
 import json
 import os
 import posixpath
@@ -451,6 +452,29 @@ def write_aliases(out_dir, pages):
         json.dump(section_aliases(pages), fh, indent=1, sort_keys=True)
 
 
+def stamp_assets(out_dir, adir):
+    """Every stylesheet and script the layout names gets ?v=<hash of this build's
+    assets>: a browser that kept files from an older build fetches the new ones
+    with the new page, instead of pairing the two."""
+    digest = hashlib.sha256()
+    for root, dirs, files in os.walk(adir):
+        dirs.sort()
+        for fn in sorted(files):
+            digest.update(fn.encode())
+            with open(os.path.join(root, fn), "rb") as fh:
+                digest.update(fh.read())
+    version = digest.hexdigest()[:10]
+    for root, _dirs, files in os.walk(os.path.join(out_dir, "lazysite", "layouts")):
+        for fn in files:
+            if fn.endswith(".tt"):
+                path = os.path.join(root, fn)
+                with open(path, encoding="utf-8") as fh:
+                    text = fh.read()
+                text = re.sub(r'(/assets/tappaas/[\w./-]+\.(?:css|js))"', r'\1?v={}"'.format(version), text)
+                with open(path, "w", encoding="utf-8") as fh:
+                    fh.write(text)
+
+
 def main():
     if len(sys.argv) != 2:
         sys.exit(__doc__)
@@ -534,6 +558,7 @@ def main():
         src = os.path.join(LAYOUT_SRC, "assets", fn)
         (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, os.path.join(adir, fn))
     write_aliases(out_dir, pages)
+    stamp_assets(out_dir, adir)
 
     print(json.dumps(STATS, indent=1))
     if UNRESOLVED:

@@ -1,5 +1,9 @@
 (function () {
   "use strict";
+  // The layout names this script with the build's version (?v=...); what it loads carries the
+  // same, so a browser never pairs a new page with files it kept from an older build.
+  var ver = document.currentScript ? document.currentScript.src.split("?")[1] : "";
+  var q = ver ? "?" + ver : "";
   var here = location.pathname.replace(/\.md$/, "");
   var norm = function (u) { return (u || "").replace(/\/$/, "") || "/"; };
   var hereN = norm(here);
@@ -35,7 +39,7 @@
     return ul;
   }
 
-  fetch("/assets/tappaas/nav.json").then(function (r) { return r.json(); }).then(function (nav) {
+  fetch("/assets/tappaas/nav.json" + q).then(function (r) { return r.json(); }).then(function (nav) {
     var tabs = document.getElementById("tabs"), side = document.getElementById("side"), cur = null;
     nav.forEach(function (sec) {
       var a = document.createElement("a"); a.href = firstUrl(sec); a.textContent = sec.label;
@@ -62,7 +66,7 @@
 
   // the information map
   if (document.getElementById("infomap")) {
-    var ms = document.createElement("script"); ms.src = "/assets/tappaas/map.js";
+    var ms = document.createElement("script"); ms.src = "/assets/tappaas/map.js" + q;
     document.head.appendChild(ms);
   }
 
@@ -104,7 +108,7 @@
       if (!hits.length) out.textContent = "No results";
       out.hidden = false;
     };
-    if (index) go(); else fetch("/assets/tappaas/search.json").then(function (r) { return r.json(); }).then(function (j) { index = j; go(); });
+    if (index) go(); else fetch("/assets/tappaas/search.json" + q).then(function (r) { return r.json(); }).then(function (j) { index = j; go(); });
   });
   document.addEventListener("click", function (e) { if (!e.target.closest(".search")) out.hidden = true; });
 })();

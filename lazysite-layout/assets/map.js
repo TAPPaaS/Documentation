@@ -7,6 +7,7 @@
   if (!host) return;
   document.body.classList.add("mapview");
 
+  var ver = document.currentScript ? document.currentScript.src.split("?")[1] : "";
   var NS = "http://www.w3.org/2000/svg";
   var HGAP = 44, VGAP = 9, MARGIN = 28, KMIN = 0.07, KMAX = 2.5;
   var COLORS = ["#00796b", "#1565c0", "#c62828", "#6a1b9a", "#b45309", "#2e7d32",
@@ -25,7 +26,7 @@
     return e;
   }
 
-  fetch("/assets/tappaas/map.json")
+  fetch("/assets/tappaas/map.json" + (ver ? "?" + ver : ""))
     .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
     .then(start)
     .catch(function () { host.textContent = "The map could not be loaded."; });
