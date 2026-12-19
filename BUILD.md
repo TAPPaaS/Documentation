@@ -135,10 +135,16 @@ Tests: `python3 scripts/test_roadmap_page.py [--file <roadmap file>]` (stdlib, n
   a page the site does not have fails the build;
 - the layout and its styles and scripts, from `lazysite-layout/`. Every stylesheet and
   script address carries the build's version (`?v=<hash>`), so a browser never pairs a new
-  page with files it kept from an older build.
+  page with files it kept from an older build;
+- `robots.txt` (everything allowed, names the sitemap) and `sitemap.xml` (every page,
+  under `https://tappaas.org`, or `TAPPAAS_SITE_URL`). lazysite answers both names from
+  its registry templates, never from a file at the site root, so the build writes them
+  as `lazysite/templates/registries/robots.txt.tt` and `sitemap.xml.tt`, with no
+  template code in them. The build fails if either is missing or lacks a page.
 
 Tests, stdlib only and without network: `python3 scripts/test_lazysite_map.py`,
-`scripts/test_lazysite_aliases.py`, `scripts/test_roadmap_page.py`.
+`scripts/test_lazysite_aliases.py`, `scripts/test_lazysite_crawl.py`,
+`scripts/test_roadmap_page.py`.
 
 ## Hosting
 

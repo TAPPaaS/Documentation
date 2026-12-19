@@ -15,7 +15,9 @@ SUMMARY.md files and the roadmap page). Writes a lazysite content tree to OUT:
   - assets/tappaas/nav.json (the whole navigation tree, from nav.yml
     and the SUMMARY.md files) and assets/tappaas/search.json (full text);
   - assets/tappaas/map.json (the information map at /map, from map.yml);
-  - the layout under lazysite/ (copied from lazysite-layout/).
+  - the layout under lazysite/ (copied from lazysite-layout/);
+  - robots.txt and sitemap.xml (every page), as lazysite registry templates
+    under lazysite/templates/registries/; the build fails if either is missing.
 
 Usage: python3 scripts/lazysite-site.py OUT
 """
@@ -479,6 +481,72 @@ def write_aliases(out_dir, pages):
         json.dump(section_aliases(pages), fh, indent=1, sort_keys=True)
 
 
+# robots.txt and sitemap.xml: lazysite answers both names itself, from a "registry"
+# template in lazysite/templates/registries/, and never from a file at the site root
+# (one there would make the answer 404). So the build writes the finished text as
+# those templates; it holds no template code, so lazysite serves it as it is.
+SITE_URL = os.environ.get("TAPPAAS_SITE_URL", "https://tappaas.org").rstrip("/")
+CRAWL_FILES = ("robots.txt", "sitemap.xml")
+
+
+def registry_dir(out_dir):
+    return os.path.join(out_dir, "lazysite", "templates", "registries")
+
+
+def robots_txt(site_url):
+    return "User-agent: *\nAllow: /\n\nSitemap: {}/sitemap.xml\n".format(site_url)
+
+
+def sitemap_xml(urls, site_url):
+    from xml.sax.saxutils import escape
+    lines = ['<?xml version="1.0" encoding="UTF-8"?>',
+             '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">']
+    for u in sorted(set(urls)):
+        lines.append("  <url><loc>{}</loc></url>".format(escape(site_url + u)))
+    lines.append("</urlset>")
+    return "\n".join(lines) + "\n"
+
+
+def write_crawl_files(out_dir, urls, site_url=SITE_URL):
+    """robots.txt (everything allowed, names the sitemap) and sitemap.xml (every page)."""
+    rdir = registry_dir(out_dir)
+    os.makedirs(rdir, exist_ok=True)
+    for name, text in (("robots.txt", robots_txt(site_url)), ("sitemap.xml", sitemap_xml(urls, site_url))):
+        with open(os.path.join(rdir, name + ".tt"), "w", encoding="utf-8") as fh:
+            fh.write(text)
+
+
+def check_crawl_files(out_dir, urls, site_url=SITE_URL):
+    """The build fails unless both files are there, complete and servable. Returns the errors."""
+    import xml.etree.ElementTree as ET
+    errors = []
+    rdir = registry_dir(out_dir)
+    for name in CRAWL_FILES:
+        path = os.path.join(rdir, name + ".tt")
+        if not os.path.isfile(path) or not os.path.getsize(path):
+            errors.append("{} is missing ({})".format(name, os.path.relpath(path, out_dir)))
+            continue
+        with open(path, encoding="utf-8") as fh:
+            text = fh.read()
+        if "[%" in text or "%]" in text:
+            errors.append("{} contains template markers lazysite would run".format(name))
+        if os.path.exists(os.path.join(out_dir, name)):
+            errors.append("{} at the site root would make lazysite answer 404".format(name))
+        if name == "robots.txt" and "Sitemap: {}/sitemap.xml".format(site_url) not in text:
+            errors.append("robots.txt does not name {}/sitemap.xml".format(site_url))
+        if name == "sitemap.xml":
+            try:
+                ns = "{http://www.sitemaps.org/schemas/sitemap/0.9}"
+                locs = {e.text for e in ET.fromstring(text.encode("utf-8")).iter(ns + "loc")}
+            except ET.ParseError as e:
+                errors.append("sitemap.xml is not XML: {}".format(e))
+                continue
+            missing = sorted(u for u in set(urls) if site_url + u not in locs)
+            if missing:
+                errors.append("sitemap.xml lacks {} page(s), e.g. {}".format(len(missing), missing[0]))
+    return errors
+
+
 def stamp_assets(out_dir, adir):
     """Every stylesheet and script the layout names gets ?v=<hash of this build's
     assets>: a browser that kept files from an older build fetches the new ones
@@ -586,6 +654,12 @@ def main():
         (shutil.copytree if os.path.isdir(src) else shutil.copy2)(src, os.path.join(adir, fn))
     write_aliases(out_dir, pages)
     stamp_assets(out_dir, adir)
+    urls = [p["u"] for p in search]
+    write_crawl_files(out_dir, urls)
+    errors = check_crawl_files(out_dir, urls)
+    if errors:
+        sys.exit("robots.txt / sitemap.xml:\n  " + "\n  ".join(errors))
+    STATS["sitemap_urls"] = len(set(urls))
 
     print(json.dumps(STATS, indent=1))
     if UNRESOLVED:
