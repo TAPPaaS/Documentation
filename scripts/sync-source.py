@@ -623,9 +623,10 @@ def main():
 
     # The Roadmap page is a view of the roadmap (scripts/roadmap_page.py): the published copy in
     # roadmap/, else ROADMAP.md; a file it cannot read fails the build rather than publishing a
-    # half-empty page.
+    # half-empty page. Parentheses that only cite a design record or an issue go, as on every
+    # synced page.
     try:
-        page = roadmap_page.build(roadmap_text, published=roadmap_published)
+        page = roadmap_page.build(strip_history(roadmap_text), published=roadmap_published)
     except ValueError as exc:
         sys.exit("WS0 sync FAILED: {}".format(exc))
     os.makedirs(os.path.join(DOCS_DIR, "roadmap"), exist_ok=True)

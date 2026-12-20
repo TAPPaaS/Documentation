@@ -7,22 +7,26 @@ Vikunja and its published copy is generated into this repository, roadmap/ROADMA
 layout. This page is a view of it, generated at every site build by scripts/sync-source.py —
 never edited by hand:
 
-  - one timeline card per wave and per release, in ROADMAP.md's order;
-  - a wave card says what the wave is for and how far along it is; a release card when it
-    shipped, its tag, and what it delivered;
-  - "+" on a card opens its groups: each group's headline and intent, and its issues — open,
-    done (ticked), or done and waiting for the next release.
+  - one timeline card per wave, one for Future, and one per release, in ROADMAP.md's order;
+  - a wave card says what the wave is for and how far along it is; the Future card how much
+    waits there, by theme; a release card when it shipped, its tag, and what it delivered;
+  - "+" on a card opens its issues — open, done (ticked), or done and waiting for the next
+    release — under their group or theme when the card has them.
 
-Issue links: `Roadmap#N` (the published copy's open rows) goes to the public list on the forge,
-ROADMAP_PUBLIC_REPO (TAPPAAS_ROADMAP_PUBLIC_REPO, default forgejo.tappaas.org's TAPPaaS/Roadmap);
-`#N` (released rows, and every row of ROADMAP.md) to Codeberg's TAPPaaS/TAPPaaS issue, and
-`<Repo>#N` to Codeberg's TAPPaaS/<Repo> — ROADMAP_ARCHIVE_ORG (TAPPAAS_ROADMAP_ARCHIVE_ORG,
-default codeberg.org/TAPPaaS). Codeberg's issues are read-only history after the cut-over.
+Two layouts are read. The sprint layout (the published copy since 2026-12-12): a wave's rows sit
+directly under `## Wave N — title · counts`, and `## Future · counts` holds themes as
+`### F.<id> title · counts`. The older one: a wave holds groups `### Gx.y title — … · counts`
+(`####` inside a release).
 
-The parser reads only what ROADMAP.md's own reading guide promises: `## Wave N — title`,
-`### Gx.y title — … · counts` (`####` inside a release), the group's first paragraph, and
-issue rows `| (✅ )?(FW )?(<Repo>)?#N | title | … |`. Anything it cannot read fails the build rather than
-publishing a half-empty page.
+Issue links: `#N` goes to the project's public issue list on the forge, ISSUES_REPO
+(TAPPAAS_ISSUES_REPO, default forgejo.tappaas.org's tappaas/issues), which keeps the numbers the
+issues had on Codeberg; `Roadmap#N` (copies from before 2026-12-12) to ROADMAP_PUBLIC_REPO
+(TAPPAAS_ROADMAP_PUBLIC_REPO), and `<Repo>#N` to Codeberg's TAPPaaS/<Repo>, ROADMAP_ARCHIVE_ORG
+(TAPPAAS_ROADMAP_ARCHIVE_ORG, default codeberg.org/TAPPaaS), read-only history.
+
+The parser reads only what ROADMAP.md's own reading guide promises: the headings above, a
+group's first paragraph, and issue rows `| (✅ )?(FW )?(<Repo>)?#N | title | … |`. Anything it
+cannot read fails the build rather than publishing a half-empty page.
 """
 
 import html
@@ -36,21 +40,27 @@ FORGE_REPO = "{}/{}".format(os.environ.get("TAPPAAS_LINK_FORGE", "https://codebe
                             os.environ.get("TAPPAAS_LINK_REPO", "TAPPaaS/TAPPaaS"))
 LINK_REF = os.environ.get("TAPPAAS_LINK_REF", os.environ.get("TAPPAAS_SOURCE_REF", "main"))
 ROADMAP_PUBLIC_REPO = os.environ.get("TAPPAAS_ROADMAP_PUBLIC_REPO", "https://forgejo.tappaas.org/TAPPaaS/Roadmap").rstrip("/")
+ISSUES_REPO = os.environ.get("TAPPAAS_ISSUES_REPO", "https://forgejo.tappaas.org/tappaas/issues").rstrip("/")
 ROADMAP_ARCHIVE_ORG = os.environ.get("TAPPAAS_ROADMAP_ARCHIVE_ORG", "https://codeberg.org/TAPPaaS").rstrip("/")
 PUBLIC_LIST = "Roadmap"            # the repo name a published row cites: Roadmap#N
 
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 ROW_RE = re.compile(r"^\| (✅ )?(?:FW )?([A-Za-z0-9_.-]+)?#(\d+) \| (.*?) \|")
-GROUP_RE = re.compile(r"^#{3,4} (✅ )?(G\d\.\d) (.*)$")
-WAVE_RE = re.compile(r"^## Wave (\d) — (.*)$")
+GROUP_RE = re.compile(r"^#{3,4} (✅ )?(G\d\.\d|F\.[\w-]+) (.*)$")
+WAVE_RE = re.compile(r"^## Wave (\d) — (.*?)(?: · (?:open|done)[^·]*)*$")
+FUTURE_RE = re.compile(r"^## Future\b")
+COUNTS_RE = re.compile(r"(?: · (?:open|done|released)[^·]*)+$")
 RELEASE_RE = re.compile(r"^## Release (\S+) — (.*)$")
 
 
 def issue_url(repo, num):
-    """Where an issue reference points: Roadmap#N the public list, #N and <Repo>#N Codeberg."""
+    """Where an issue reference points: #N the public issue list, Roadmap#N the old public
+    list, <Repo>#N Codeberg."""
     if repo == PUBLIC_LIST:
         return "{}/issues/{}".format(ROADMAP_PUBLIC_REPO, num)
+    if not repo:
+        return "{}/issues/{}".format(ISSUES_REPO, num)
     return "{}/{}/issues/{}".format(ROADMAP_ARCHIVE_ORG, repo or "TAPPaaS", num)
 
 
@@ -149,7 +159,10 @@ def groups(body):
         if m:
             done, gid, rest = m.groups()
             title, _, meta = rest.partition(" — ")
-            if not meta and " · " in title:          # `### G0.4 Merge trust · released in 2.1`
+            if not meta and gid.startswith("F."):    # `### F.security Security foundations · open: 1`
+                c = COUNTS_RE.search(title)
+                meta, title = (c.group(0)[3:] if c else ""), COUNTS_RE.sub("", title)
+            elif not meta and " · " in title:          # `### G0.4 Merge trust · released in 2.1`
                 title, _, meta = title.partition(" · ")
             cur = {"id": gid, "title": title.strip(), "meta": meta.strip(), "done": bool(done),
                    "lines": [], "issues": []}
@@ -170,14 +183,33 @@ def groups(body):
     return out
 
 
+def rows(body):
+    """Issue rows that sit directly in a section, before any group heading (the sprint layout)."""
+    out = []
+    for l in body:
+        if l.startswith("### "):
+            break
+        r = ROW_RE.match(l)
+        if r:
+            out.append({"done": bool(r.group(1)), "repo": r.group(2) or "", "num": r.group(3),
+                        "title": r.group(4)})
+    return out
+
+
 def parse(text):
+    """(waves, future, releases); future is None when the roadmap has no Future section."""
     lines = text.split("\n")
-    waves, releases = [], []
+    waves, releases, future = [], [], None
     for head, body in sections(lines):
         m = WAVE_RE.match(head)
         if m:
             waves.append({"n": int(m.group(1)), "title": m.group(2).strip(),
-                          "intent": first_paragraph(body), "groups": groups(body)})
+                          "intent": first_paragraph(body), "groups": groups(body), "issues": rows(body)})
+            continue
+        if FUTURE_RE.match(head):
+            future = {"intent": first_paragraph(body), "groups": groups(body)}
+            if not future["groups"]:
+                raise ValueError("ROADMAP.md: Future has no `### F.<id> …` theme")
             continue
         m = RELEASE_RE.match(head)
         if m:
@@ -188,10 +220,13 @@ def parse(text):
             releases.append({"version": version, "when": when, "groups": gs, "prose": prose})
     if not waves and not releases:
         raise ValueError("ROADMAP.md: no `## Wave N — …` or `## Release X — …` section found")
+    for w in waves:
+        if not w["groups"] and not w["issues"]:
+            raise ValueError("ROADMAP.md: wave {} has neither groups nor rows".format(w["n"]))
     for r in releases:
         if not r["groups"] and not r["prose"]:
             raise ValueError("ROADMAP.md: release {} has neither groups nor a summary".format(r["version"]))
-    return waves, releases
+    return waves, future, releases
 
 
 # ── Rendering ───────────────────────────────────────────────────────────────────────────
@@ -208,18 +243,25 @@ def group_html(g, next_release, in_wave):
         i["pending"] = in_wave and i["done"]
     issues = "".join(issue_li(i, next_release) for i in g["issues"])
     intent = '<p class="tap-rm__intent">{}</p>'.format(inline(g["intent"])) if g["intent"] else ""
-    return ('<div class="tap-rm__group"><p class="tap-rm__gtitle">{}{} {}</p>{}<ul class="tap-rm__issues">{}</ul></div>'
-            .format("✓ " if g["done"] else "", html.escape(g["id"]), inline(g["title"]), intent, issues))
+    gid = "" if g["id"].startswith("F.") else html.escape(g["id"]) + " "
+    return ('<div class="tap-rm__group"><p class="tap-rm__gtitle">{}{}{}</p>{}<ul class="tap-rm__issues">{}</ul></div>'
+            .format("✓ " if g["done"] else "", gid, inline(g["title"]), intent, issues))
 
 
-def counts(gs):
-    done = pending = open_ = 0
-    for g in gs:
-        for i in g["issues"]:
-            if not i["done"]:
-                open_ += 1
-            else:
-                pending += 1
+def issues_html(issues, next_release, in_wave):
+    for i in issues:
+        i["pending"] = in_wave and i["done"]
+    return '<ul class="tap-rm__issues">{}</ul>'.format("".join(issue_li(i, next_release) for i in issues))
+
+
+def counts(gs, issues=()):
+    """(done and waiting for the next release, open) over a card's rows and its groups' rows."""
+    pending = open_ = 0
+    for i in list(issues) + [i for g in gs for i in g["issues"]]:
+        if i["done"]:
+            pending += 1
+        else:
+            open_ += 1
     return pending, open_
 
 
@@ -235,7 +277,7 @@ def card(kind, when, title, text, tag_html, more_html, more_label):
 
 def build(text, published=False):
     """The page; published=True for the copy generated from Vikunja (the plan's wording)."""
-    waves, releases = parse(text)
+    waves, future, releases = parse(text)
     next_release = "next release"
     if releases:
         m = re.match(r"(\d+)\.(\d+)", releases[0]["version"])
@@ -243,22 +285,33 @@ def build(text, published=False):
             next_release = "{}.{}".format(m.group(1), int(m.group(2)) + 1)
     cards = []
     for w in waves:
-        pending, open_ = counts(w["groups"])
+        pending, open_ = counts(w["groups"], w["issues"])
         kind = "now" if pending else "soon"
         ng = len(w["groups"])
-        tags = '<span class="tap-rm__tag">{} group{}</span> <span class="tap-rm__tag">{} open</span>'.format(
-            ng, "" if ng == 1 else "s", open_)
+        tags = '<span class="tap-rm__tag">{} group{}</span> '.format(ng, "" if ng == 1 else "s") if ng else ""
+        tags += '<span class="tap-rm__tag">{} open</span>'.format(open_)
         if pending:
             tags += ' <span class="tap-rm__tag">{} done for {}</span>'.format(pending, next_release)
-        more = "".join(group_html(g, next_release, True) for g in w["groups"])
+        more = issues_html(w["issues"], next_release, True) if w["issues"] else ""
+        more += "".join(group_html(g, next_release, True) for g in w["groups"])
         cards.append(card(kind, "Wave {}".format(w["n"]), inline(w["title"][:1].upper() + w["title"][1:]),
-                          inline(w["intent"]), tags, more, "Groups and issues"))
+                          inline(w["intent"]), tags, more, "Groups and issues" if ng else "Issues"))
+    if future:
+        _, open_ = counts(future["groups"])
+        ng = len(future["groups"])
+        tags = '<span class="tap-rm__tag">{} theme{}</span> <span class="tap-rm__tag">{} open</span>'.format(
+            ng, "" if ng == 1 else "s", open_)
+        text = "Everything not yet in a wave, by theme: {}.".format("; ".join(g["title"] for g in future["groups"]))
+        more = "".join(group_html(g, next_release, True) for g in future["groups"])
+        cards.append(card("soon", "Future", "Later", inline(text), tags, more, "Themes and issues"))
     for r in releases:
         version = r["version"]
         tagname = "v" + version
-        tag = '<a class="tap-rm__tag" href="{}/src/tag/{}">{}</a>'.format(FORGE_REPO, tagname, tagname)
         if "production" in r["when"] and not re.search(r"production \d{4}-", r["when"]):
-            tag += ' <span class="tap-rm__tag">in staging</span>'
+            # The public repository gets the tag when the release reaches production.
+            tag = '<span class="tap-rm__tag">{}</span> <span class="tap-rm__tag">in staging</span>'.format(tagname)
+        else:
+            tag = '<a class="tap-rm__tag" href="{}/src/tag/{}">{}</a>'.format(FORGE_REPO, tagname, tagname)
         summary = r["prose"]
         # The card shows one sentence: the first of the first paragraph that is not the tag line.
         body = [p for p in summary if not p.startswith("Tag `")]
@@ -272,9 +325,9 @@ def build(text, published=False):
                           inline(lead), tag, more, label))
     return PAGE.format(cards="\n".join(cards), repo=FORGE_REPO, ref=LINK_REF,
                        source=SOURCE_PUBLISHED if published else SOURCE_FILE.format(repo=FORGE_REPO, ref=LINK_REF),
-                       plan=PLAN_PUBLISHED.format(public=ROADMAP_PUBLIC_REPO) if published
+                       plan=PLAN_PUBLISHED.format(issues=ISSUES_REPO) if published
                        else PLAN_FILE.format(repo=FORGE_REPO, ref=LINK_REF),
-                       details=DETAILS_PUBLISHED.format(public=ROADMAP_PUBLIC_REPO, archive=ROADMAP_ARCHIVE_ORG)
+                       details=DETAILS_PUBLISHED.format(issues=ISSUES_REPO)
                        if published else DETAILS_FILE.format(repo=FORGE_REPO))
 
 
@@ -285,12 +338,11 @@ PLAN_FILE = ("- **The order comes from one plan**, [ROADMAP.md]({repo}/src/branc
              "  source repository: every open issue in a wave and a group, why they come in that order, and what\n"
              "  each release carried. This page is built from it.")
 PLAN_PUBLISHED = ("- **The order comes from one plan**, kept in the project's backlog and published here: every open\n"
-                  "  item in a wave and a group, and what each release carried. Each open item is an issue in the\n"
-                  "  [public roadmap list]({public}/issues); security work is planned too, but not listed.")
+                  "  item in a wave or in Future, and what each release carried. Each item is an issue in the\n"
+                  "  [public issue list]({issues}); security work is planned too, but not listed.")
 DETAILS_FILE = ("- **The details live on Codeberg**: [milestones]({repo}/milestones) and\n"
                 "  [issues]({repo}/issues). To influence the direction, see [Contributing](../community/contributing.md).")
-DETAILS_PUBLISHED = ("- **The details**: open items link to the [public roadmap list]({public}/issues); released items\n"
-                     "  to their issues on [Codeberg]({archive}/TAPPaaS/issues), kept as history. To report something\n"
+DETAILS_PUBLISHED = ("- **The details** are on each issue in the [public issue list]({issues}). To report something\n"
                      "  or influence the direction, see [Contributing](../community/contributing.md).")
 
 
@@ -310,12 +362,12 @@ description: >
 What we are building, in the order we build it, and what each release has delivered — the open
 work at the top, the releases below it.
 
-**The current plan is security and stability.** It is built in waves: first make upgrades safe,
-then make the breaking changes while few sites depend on today's shapes, then harden the network,
-then stability, then new capabilities. A filled marker means work in the wave is done and waits
-for the next release; a hollow one, nothing in it is done yet. Every two weeks the next version is
-cut for staging and reaches production two weeks later. Press **+** on a card for its groups and
-their issues.
+The work is planned in **waves of two weeks**, one wave for each release: Wave 1 is being built
+now, and four more are planned after it. Everything else waits in **Future**, by theme, until a
+wave takes it. Every two weeks the next version is cut for staging and reaches production two
+weeks later; then the next wave starts. A filled marker means some of a wave's work is done and
+waits for the next release; a hollow one, nothing in it is done yet. Press **+** on a card for its
+issues.
 
 <div class="tap-roadmap">
 
