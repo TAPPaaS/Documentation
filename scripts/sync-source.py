@@ -12,7 +12,12 @@ pages under docs/generated/:
   - expands GLOB rules (e.g. every manager/controller README) and emits a
     SUMMARY.md per output directory for mkdocs-literate-nav, so new upstream
     managers/controllers appear in the nav with zero docs-repo changes,
-  - FAILS the build if an expected exact file is missing (drift guard).
+  - FAILS the build if an expected exact file is missing (drift guard), naming each
+    missing file, the page it is published as and where a file of that name now is.
+
+--check runs only the drift guard and writes nothing under docs/: the source repository's
+own tests can run it on a checkout (TAPPAAS_SOURCE_DIR=<checkout>) to catch a move that
+would orphan a page before it is merged.
 
 Run before `mkdocs build` (CI does; locally: python3 scripts/sync-source.py).
 Local checkout instead of a clone: TAPPAAS_SOURCE_DIR=<path> (for trying a source
@@ -415,6 +420,27 @@ def resolve_module_paths(paths):
     return out
 
 
+def missing_report(missing, wanted, paths):
+    """The build's failure text for allow-listed files the source no longer has: per file, the
+    page it is published as and where a file of the same name now is (a move), or that none is
+    (a delete or a rename), then what to change. One line per file, so a log shows them all."""
+    lines = ["WS0 sync FAILED: {} file(s) the site publishes are missing in {}@{}:".format(
+        len(missing), REPO, REF)]
+    for src in missing:
+        out, title = wanted[src]
+        name = posixpath.basename(src)
+        moved = sorted(p for p in paths if posixpath.basename(p) == name)
+        if len(moved) > 3:  # a common name (README.md, DESIGN.md): only those in a directory of the same name
+            parent = posixpath.basename(posixpath.dirname(src))
+            moved = [p for p in moved if posixpath.basename(posixpath.dirname(p)) == parent]
+        lines.append("  - {}  (the page \"{}\", docs/{})".format(src, title, out))
+        lines.append("      " + ("a file of that name is now at: " + ", ".join(moved[:5]) if moved
+                                 else "no file of that name anywhere in the source: deleted or renamed?"))
+    lines.append("Fix: point ALLOW_LIST in scripts/sync-source.py at the new path (or take the page out of "
+                 "the site), or restore the file in {}.".format(REPO))
+    return "\n".join(lines)
+
+
 def stack_title(readme_text, stack):
     """'# AI stack' -> 'AI Stack' (the site writes Stack with a capital)."""
     if stack in STACK_TITLES:
@@ -526,12 +552,7 @@ def main():
 
     missing = sorted(set(wanted) - set(found))
     if missing:
-        sys.exit(
-            "WS0 sync FAILED: expected file(s) missing in {}@{}: {} "
-            "(source moved? update the allow-list in scripts/sync-source.py)".format(
-                REPO, REF, ", ".join(missing)
-            )
-        )
+        sys.exit(missing_report(missing, wanted, paths))
 
     # Map every synced source path to its on-site output, so links between synced
     # pages resolve within the site instead of bouncing out to Codeberg.
@@ -616,4 +637,16 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["--check"]:
+        # Only the drift guard: every file the site reads is where the site expects it. Pages are
+        # built into a scratch directory and thrown away, docs/ is not touched. For the source
+        # repository's own tests: TAPPAAS_SOURCE_DIR=<checkout> sync-source.py --check
+        DOCS_DIR = tempfile.mkdtemp(prefix="tappaas-docs-check-")
+        try:
+            main()
+        finally:
+            shutil.rmtree(DOCS_DIR, ignore_errors=True)
+    elif sys.argv[1:]:
+        sys.exit("usage: sync-source.py [--check]")
+    else:
+        main()

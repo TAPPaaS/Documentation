@@ -61,7 +61,21 @@ transforms allow-listed files into pages under `docs/generated/`:
   navigation is built from.
 - **Drift guard:** if an allow-listed file is missing upstream, or a glob matches
   nothing, the script `exit`s non-zero and **fails the build**. Move a source file
-  → update the allow-list here.
+  → update the allow-list here. The failure lists every missing file with the page it
+  is published as and where a file of that name now is, if anywhere:
+
+  ```text
+  WS0 sync FAILED: 1 file(s) the site publishes are missing in TAPPaaS/TAPPaaS@main:
+    - src/foundation/cluster/DESIGN.md  (the page "Cluster Design", docs/generated/design/cluster.md)
+        a file of that name is now at: src/foundation/nodes/cluster/DESIGN.md
+  Fix: point ALLOW_LIST in scripts/sync-source.py at the new path (or take the page out of the site), or restore the file in TAPPaaS/TAPPaaS.
+  ```
+
+- **Checking a source checkout:** `TAPPAAS_SOURCE_DIR=<checkout> python3
+  scripts/sync-source.py --check` runs only the drift guard and writes nothing under
+  `docs/`. The source repository can run it in its own tests, so a move that would
+  orphan a page fails there, before it is merged. Tests of the report:
+  `python3 scripts/test_sync_source.py`.
 
 > Editing rule: never edit `docs/generated/**` — those pages are overwritten every
 > build. Change the file in the source repo instead. Everything else under `docs/`
