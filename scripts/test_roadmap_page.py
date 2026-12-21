@@ -97,6 +97,46 @@ Tag `v2.7`, cut into staging 2026-12-08 by a release-train boundary.
 11 issues done.
 """
 
+# A cut in the sprint layout: the release keeps the wave its rows came from as `### Wave N`, and
+# rows from before the recast under `### Old wave N` and its `#### G` groups.
+SPRINT_CUT = """# TAPPaaS Roadmap
+
+## Wave 1 — finish and fix (14–27 Dec) · open: 1
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #1042 | Hardware drift | M | M | |
+
+## Release 2.8 — staging 2026-12-21 · production at the next boundary
+
+Tag `v2.8`, cut into staging 2026-12-21 by a release-train boundary.
+
+4 issues done across wave 1, wave 3, G4.6.
+
+### Wave 1 — finish and fix (14–27 Dec)
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #1079 | Health: warn when a node is too full | M | L | |
+| ✅ #1050 | Console: node memory | – | – | |
+
+### Wave 3 — updates, backup and disks (11–24 Jan)
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #995 | update: a site build cache | M | M | |
+
+### Old wave 4 — additive capabilities
+
+#### G4.6 Backup operations & buddy health — Ease M · Risk M
+
+The backup server's own housekeeping.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #1029 | backup: off-site key copy | M | L | |
+"""
+
 fails = []
 
 
@@ -151,6 +191,14 @@ def main():
     check("a release still in staging names its tag without a link (the public repository has none yet)",
           '<span class="tap-rm__tag">v2.7</span> <span class="tap-rm__tag">in staging</span>' in page
           and "/src/tag/v2.7" not in page)
+
+    cut = SPRINT_CUT
+    _w, _f, rels = rp.parse(cut)
+    page = rp.build(cut, published=True)
+    check("a release's `### Wave N` rows are read, beside its old-wave groups",
+          [(g["id"], [i["num"] for i in g["issues"]]) for g in rels[0]["groups"]]
+          == [("Wave 1", ["1079", "1050"]), ("Wave 3", ["995"]), ("G4.6", ["1029"])]
+          and "#1079" in page and "#995" in page and "#1029" in page, rels[0]["groups"])
 
     rp = load(TAPPAAS_ROADMAP_PUBLIC_REPO="https://forge.example/TAPPaaS/Roadmap/",
               TAPPAAS_ROADMAP_ARCHIVE_ORG="https://archive.example/TAPPaaS",

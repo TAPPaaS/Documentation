@@ -48,6 +48,7 @@ MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", 
 
 ROW_RE = re.compile(r"^\| (✅ )?(?:FW )?([A-Za-z0-9_.-]+)?#(\d+) \| (.*?) \|")
 GROUP_RE = re.compile(r"^#{3,4} (✅ )?(G\d\.\d|F\.[\w-]+) (.*)$")
+RELEASE_WAVE_RE = re.compile(r"^### (Wave \d+) — (.*)$")
 WAVE_RE = re.compile(r"^## Wave (\d) — (.*?)(?: · (?:open|done)[^·]*)*$")
 FUTURE_RE = re.compile(r"^## Future\b")
 COUNTS_RE = re.compile(r"(?: · (?:open|done|released)[^·]*)+$")
@@ -168,7 +169,13 @@ def groups(body):
                    "lines": [], "issues": []}
             out.append(cur)
             continue
-        if l.startswith("### ") or l.startswith("## "):   # a release's `### Wave N` heading
+        w = RELEASE_WAVE_RE.match(l)
+        if w:                                        # a release's `### Wave N — title`: its rows
+            cur = {"id": w.group(1), "title": w.group(2).strip(), "meta": "", "done": False,
+                   "lines": [], "issues": []}
+            out.append(cur)
+            continue
+        if l.startswith("### ") or l.startswith("## "):   # `### Old wave N — …` holds groups
             cur = None
             continue
         if cur is None:
@@ -178,6 +185,8 @@ def groups(body):
             cur["issues"].append({"done": bool(r.group(1)), "repo": r.group(2) or "", "num": r.group(3),
                                   "title": r.group(4)})
         cur["lines"].append(l)
+    # In older cuts `### Wave N` only frames `####` groups: it has no rows of its own.
+    out = [g for g in out if g["issues"] or not g["id"].startswith("Wave ")]
     for g in out:
         g["intent"] = first_paragraph(g["lines"])
     return out
