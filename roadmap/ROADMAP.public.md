@@ -829,7 +829,7 @@ Tag `v2.3.3`, moved into staging 2026-10-26 as an urgent fix on top of 2.3.2 (`t
 
 The second round from makerfloss's updates. On a site without internal IPv6 networks CrowdSec writes no site whitelist — an empty one stopped the engine at start, while its service status still named a process — and "running" now means the engine's local API answers, in the network update and in its test. Updates say less every night: backup and logging confirm their wiring in one line each, backup:filesystem in one line per guest, a CPU change held for the next restart is left to its DEFERRED warning, and snapshot pruning, pinned fields, the journal wiring of every module, unpublished names, the self-check's list and a reboot pass with nothing to do are [Debug] or one line. module-manager's own steps stay as they were.
 
-## Release 2.3.2 — staging 2026-10-26 · production at the next boundary
+## Release 2.3.2 — staging 2026-10-26 · production 2026-11-09 as 2.3.3
 
 Tag `v2.3.2`, moved into staging 2026-10-26 as an urgent fix on top of 2.3.1 (`tappaas-train patch`, ADR-028 D12); production stays on 2.2.2 until the next boundary.
 
@@ -873,7 +873,7 @@ The rows below are what it carried, by the wave and group they came from.
 |---|-------|------|
 | ✅ #847 | switch-manager: MikroTik (RouterOS) support, including MLAG | **Closed 2026-10-26:** `mikrotik-controller` (ADR-035 P4) live on hrossen — two CRS317 as an MLAG pair under tappaas1's `lacp` uplink; failure tests, the console's MLAG view and the broadcast fix done |
 
-## Release 2.3.1 — staging 2026-10-26 · production at the next boundary
+## Release 2.3.1 — staging 2026-10-26 · production 2026-11-09 as 2.3.3
 
 Tag `v2.3.1`, moved into staging 2026-10-26 as an urgent fix on top of 2.3 (`tappaas-train patch`, ADR-028 D12); production stays on 2.2.2 until the next boundary.
 
@@ -914,7 +914,7 @@ The rows below are what it carried, by the wave and group they came from.
 |---|-------|:-:|:-:|------|
 | ✅ #882 | nomad: the Command Center behind the identity gate, fenced on the VM | M | M | **Done 2026-10-26** (`2ee3d4f8`): `nomad.<domain>`, members of `admin`; 8080 only from Caddy, no DMZ neighbour |
 
-## Release 2.3 — staging 2026-10-25 · production at the next boundary
+## Release 2.3 — staging 2026-10-25 · production 2026-11-09 as 2.3.3
 
 Tag `v2.3`, cut into staging 2026-10-25 by a release-train boundary.
 
@@ -1131,7 +1131,7 @@ The verbs operators otherwise do by hand: install a whole stack, suspend a modul
 | ✅ #26 | IPv6, opt-in per site after install | **Built 2026-10-12/13 (ADR-030, on `main`), live on hrossen:** `site.json` `ipv6` + `network.wan.ipv6`; each zone with an `ipv6Subnet` gets its `/64` (migration 0016); dnsmasq `ra-names` gives every VM an AAAA; dual-stack rules (#815); AAAA for published names and IPv6 in Caddy access lists; services listen on IPv6 and trust Caddy's IPv6 address; switch-off withdraws the route first; operator page `IPV6.md`. **Left:** inbound — public AAAA and a Caddy IPv6 pass on the WAN (with #383); IPv6 anti-spoofing; a static WAN proven live (hrossen when Netnørden switches); `network.wan.ipv4` applied; an automated IPv6 deep-test tier incl. a simulated prefix change; Euro-Office and Open WebUI stay IPv4 |
 | ✅ #849 | node network: USB NICs as bond members, and `set --wan-port` | **USB leg live on hrossen 2026-10-22** (`8c903a2c`): tappaas3 `lan` is `active-backup` over `eno1` + an RTL8156 2.5G USB dongle (`usblan0`, pinned by MAC, autosuspend off, a udev rule re-adds it after a replug — tested: both legs failed over, replug rejoined). Both legs on the UniFi switch for now (redundant ports); moving the dongle to a second switch makes it redundant switches. **`set --wan-port` + cold-boot fix live 2026-10-22** (`11364146`, `34e33a93`): `--no-wan` / `--wan-port enp3s0` round trip on tappaas3; a reboot found the pinning tool's staged `interfaces.new` replacing the bond — now dropped, and tappaas3 reboots back onto both legs unaided. Done |
 
-## Release 2.2 — staging 2026-10-10 · production at the next boundary
+## Release 2.2 — staging 2026-10-10 · production 2026-10-25 as 2.2.2
 
 Tag `v2.2`, cut into staging 2026-10-10 by a release-train boundary.
 
