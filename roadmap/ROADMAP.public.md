@@ -81,15 +81,16 @@ release is fixed forward.
 
 ## At a glance
 
-Per wave and Future group: *done for 2.8* = done on `main`, ships at the next boundary; *open* = still to do.
+Per wave and Future group: *done for 2.9* = done on `main`, ships at the next boundary; *open* = still to do.
 
-| Wave | Theme | done for 2.8 | open |
+| Wave | Theme | done for 2.9 | open |
 |------|-------|---:|---:|
-| 1 | finish and fix (14–27 Dec) | 3 | 17 |
+| 1 | finish and fix (14–27 Dec) | – | 8 |
 | 2 | access and identity (28 Dec – 10 Jan) | – | 12 |
-| 3 | updates, backup and disks (11–24 Jan) | 2 | 13 |
+| 3 | updates, backup and disks (11–24 Jan) | – | 13 |
 | 4 | network fabric (25 Jan – 7 Feb) | – | 16 |
 | 5 | modules and AI (8–21 Feb) | – | 15 |
+| Future | (no group) | – | 1 |
 | Future | Security foundations | – | 1 |
 | Future | Data model and architecture ADRs | – | 11 |
 | Future | Satellite and off-site | – | 6 |
@@ -101,7 +102,6 @@ Per wave and Future group: *done for 2.8* = done on `main`, ships at the next bo
 | Future | Console | – | 1 |
 | Future | Tests and governance | – | 6 |
 | Future | Bash into code | – | 4 |
-| old G4.6 | Backup operations & buddy health | 1 | – |
 
 ## Planning items still open
 
@@ -164,32 +164,20 @@ met gates are recorded in the releases that carried their waves.
 
 ---
 
-## Wave 1 — finish and fix (14–27 Dec) · done for 2.8: 3 · open: 17
+## Wave 1 — finish and fix (14–27 Dec) · open: 8
 
 Christmas, kept light: finish what is in flight, then the CMDB, cluster and DNS bugs, the module review bugs of 9 Dec, the docs build and the roadmap.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
 | #1042 | Hardware drift and spiral discovery: the CMDB finds swapped, removed and new hardware (disks, ports, switches, devices by MAC) by comparing the asset records with what discovery sees, exploring from servers to their parts, switches to their ports, ports to what is behind them, and every zone's ARP table | L | M | **Opened 2026-12-12.** ADR-058 **Accepted v1.0 2026-12-12**; implementation started the same day. Test case: hrossen tappaas3, whose backup disk swap of 20 Nov the CMDB never saw. |
-| ✅ #1014 | Node NIC names pinned by MAC, and node hand changes into code | – | – | |
-| #1015 | CMDB: disposing of a device leaves its ports live | – | – | |
 | #1006 | Replication freeze at the 02:00 nightly hung the mothership; a node upgrade was cut off; 5 days without DNS, backups or alerts | M | H | **Opened 2026-11-30** from the makerfloss outage (11-25 → 11-30). Four fixes: keep the nightly off the */15 replication slots and thaw a guest left frozen; no fsfreeze for the firewall; node upgrades detached on the node, with a dpkg check first; a heartbeat checked from outside the mothership |
 | #918 | A repository that fails to sync stops the nightly update with no alert that names it | M | L | **Waiting on @ErikDaniel007 (2026-11-06).** The failure mail already goes out every failed night, so it is open why none arrived on the reported site; the likeliest cause is that the notifier scripts were among the files a hard stop emptied (#920). Asked to check `~/config/update-tappaas.failures`. Still to do either way: the mail names the repository and the last git error |
 | #1002 | Inside-only DNS records use Unbound's 1-hour default TTL | L | M | **Opened 2026-11-29** (@AndreasJe; a phone leaving the Wi-Fi keeps the inside address for up to an hour). **Analysed 2026-11-30:** OPNsense has a per-record `ttl`, but the Ansible host module cannot set it, so `add` must write it through the API. The patch must also bring existing records to the TTL, plus the AAAA records and the per-name records that replaced the wildcard. Andreas offers the patch; NAT reflection for mail and public IPv6 noted as later steps |
-| #1026 | proxy-domain guard cannot fail under a wildcard DNS zone | – | – | |
 | #1017 | alfen:nat install-service.sh reports success without verifying apply | – | – | |
-| #1020 | unifi-os: install leaves controller auto-upgrade on and unmanaged | L | L | Moved from Community#36 (2026-11-23). install.sh never sets mgmt.auto_upgrade; fix: set it false at install and test it, then settings/firmware capabilities |
-| #1024 | unifi-os: module declares no tier, so validate warns on every run | – | – | |
-| #1025 | unifi-os: remote logging stays disabled, device events go nowhere | – | – | |
-| #1022 | smlight hardcodes one machine's checkout path in location | – | – | |
 | #1023 | install docs name a foundation script and one machine's path | – | – | |
-| #1028 | Console wizards start with the previous run's answers (user, name, e-mail) | – | – | |
-| #1019 | a file moved upstream breaks the docs build, in another repo | – | – | |
-| #1018 | Update the roadmap page to show release 2.1 and its waves | – | – | |
-| ✅ #1037 | Roadmap housekeeping: Merge pairs | – | – | |
-| ✅ #1038 | Roadmap housekeeping: Close or park | – | – | |
-| #1050 | Console: node memory and HA standby reporting | – | – | |
 | #1075 | Backup: tunable verification policy and less disk seeking on the PBS datastore | M | L | Opened 2026-12-18: nightly verify makes the single backup disk seek for ~1 h 45 min. Proposed default: verify-new off, guaranteed sequential verify of new backups at 06:00; record size and ARC size |
+| #1081 | A switch reboot must not cost the cluster its quorum | H | M | |
 
 ---
 
@@ -214,14 +202,12 @@ The Environment Console and identity: a second factor, roles, users and groups p
 
 ---
 
-## Wave 3 — updates, backup and disks (11–24 Jan) · done for 2.8: 2 · open: 13
+## Wave 3 — updates, backup and disks (11–24 Jan) · open: 13
 
 Faster, narrower updates and a weekly maintenance window; the backup buddy's health and idle backup disks; then disks and install fixes.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
-| ✅ #995 | update: a site build cache (ncps), parallel guest builds, systems in Attic | M | M | **Opened 2026-11-27**, planned for 2.7, split from #942: a pin move costs ~4½ min over a quiet update. Cross-site publishing stays with #931 |
-| ✅ #997 | update: foundation applies compare before writing; the pre-update test reused from the last update | M | M | **Opened 2026-11-27**, planned for 2.7: options 3 and 4 of `docs/plans/update-tests-and-foundation.md`; 4 changes what counts as a known failure, design note first |
 | #996 | Deep test speed: the site's deep suites side by side | M | M | **Opened 2026-11-27**, planned for 2.7. Landed: VM suite 3 at a time, offline suites alongside, step times; tappaas-cicd 66 → 52 min. `docs/plans/deep-test-speed.md` |
 | #988 | update-tappaas: a weekly maintenance window for deferred reboots and node kernel reboots | M | H | **Opened 2026-11-26:** `maintenanceWindow` in `site.json`: deferred guest reboots, nodes with a kernel gap rebooted one at a time, the weekly backup jobs, an alert window over it; the mothership never reboots itself |
 | #989 | backup: the pulling buddy reports its copy's health to the source operator | M | L | **Opened 2026-11-26:** no read or audit grant on a buddy's copy (a pinhole a 0-day could use); the puller prunes, and mails both operators on a failed sync or prune, a bad verify, or a copy older than `maxAge`. Alert rule for failed PBS tasks; the pulse reports down only after two consecutive failed polls |
@@ -287,9 +273,13 @@ The AI stack (LiteLLM, vllm-amd), Home Assistant, and other module fixes.
 
 ---
 
-## Future · open: 50
+## Future · open: 51
 
 Everything not in a sprint wave, by theme. At each boundary a new Wave 5 is filled from here.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| #1080 | IDS: scan rules on the internal zones | M | M | |
 
 ### F.security Security foundations · open: 1
 
@@ -398,21 +388,6 @@ Everything not in a sprint wave, by theme. At each boundary a new Wave 5 is fill
 
 ---
 
-## From the old waves
-
-Rows from before the recast (2026-12-12) that are still under an old group. A done one ships
-with the next release; an open one needs a wave: `release/roadmap-edit.py set #N --wave …`.
-
-### ✅ G4.6 Backup operations & buddy health — Ease M · Risk M · released: 8 · done for 2.8: 1
-
-The backup server's own housekeeping and the weekly window it runs in: garbage collection and re-verify weekly instead of every night, the backup disks idle in between, deferred reboots and node kernel reboots in a planned weekly run, and a buddy that pulls a site's backups owning its copy and telling that site's operator when something goes wrong, a changed encryption key included. Related backup rows stay where they are: the buddy tunnel and the outside heartbeat (#796, #776) in G5.1.
-
-| # | Issue | Ease | Risk | Note |
-|---|-------|:-:|:-:|------|
-| ✅ #1029 | backup: off-site key copy for cloud-hosted sites (console download and ssh) | M | L | |
-
----
-
 ## Parked — not now
 
 Known work that is deliberately not planned. Each row says what would bring it back into a wave.
@@ -445,7 +420,51 @@ summary (`release/roadmap-cut.py`) and leaves this block empty again.
 
 <!-- /next-release summary -->
 
-## Release 2.7 — staging 2026-12-08 · production at the next boundary
+## Release 2.8 — staging 2026-12-21 · production at the next boundary
+
+Tag `v2.8`, cut into staging 2026-12-21 by a release-train boundary.
+
+17 issues done across wave 1, wave 3, G4.6.
+
+The rows below are what it carried, by the wave and group they came from.
+
+### Wave 1 — finish and fix (14–27 Dec)
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #1014 | Node NIC names pinned by MAC, and node hand changes into code | – | – | |
+| ✅ #1015 | CMDB: disposing of a device leaves its ports live | – | – | |
+| ✅ #1026 | proxy-domain guard cannot fail under a wildcard DNS zone | – | – | |
+| ✅ #1020 | unifi-os: install leaves controller auto-upgrade on and unmanaged | L | L | Moved from Community#36 (2026-11-23). install.sh never sets mgmt.auto_upgrade; fix: set it false at install and test it, then settings/firmware capabilities |
+| ✅ #1024 | unifi-os: module declares no tier, so validate warns on every run | – | – | |
+| ✅ #1025 | unifi-os: remote logging stays disabled, device events go nowhere | – | – | |
+| ✅ #1022 | smlight hardcodes one machine's checkout path in location | – | – | |
+| ✅ #1028 | Console wizards start with the previous run's answers (user, name, e-mail) | – | – | |
+| ✅ #1019 | a file moved upstream breaks the docs build, in another repo | – | – | |
+| ✅ #1018 | Update the roadmap page to show release 2.1 and its waves | – | – | |
+| ✅ #1037 | Roadmap housekeeping: Merge pairs | – | – | |
+| ✅ #1038 | Roadmap housekeeping: Close or park | – | – | |
+| ✅ #1050 | Console: node memory and HA standby reporting | – | – | |
+| ✅ #1079 | Health: warn when a node is too full for new guests or for its HA failover | M | L | |
+
+### Wave 3 — updates, backup and disks (11–24 Jan)
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #995 | update: a site build cache (ncps), parallel guest builds, systems in Attic | M | M | **Opened 2026-11-27**, planned for 2.7, split from #942: a pin move costs ~4½ min over a quiet update. Cross-site publishing stays with #931 |
+| ✅ #997 | update: foundation applies compare before writing; the pre-update test reused from the last update | M | M | **Opened 2026-11-27**, planned for 2.7: options 3 and 4 of `docs/plans/update-tests-and-foundation.md`; 4 changes what counts as a known failure, design note first |
+
+### Old wave 4 — additive capabilities
+
+#### G4.6 Backup operations & buddy health — Ease M · Risk M
+
+The backup server's own housekeeping and the weekly window it runs in: garbage collection and re-verify weekly instead of every night, the backup disks idle in between, deferred reboots and node kernel reboots in a planned weekly run, and a buddy that pulls a site's backups owning its copy and telling that site's operator when something goes wrong, a changed encryption key included. Related backup rows stay where they are: the buddy tunnel and the outside heartbeat (#796, #776) in G5.1.
+
+| # | Issue | Ease | Risk | Note |
+|---|-------|:-:|:-:|------|
+| ✅ #1029 | backup: off-site key copy for cloud-hosted sites (console download and ssh) | M | L | |
+
+## Release 2.7 — staging 2026-12-08 · production 2026-12-21
 
 Tag `v2.7`, cut into staging 2026-12-08 by a release-train boundary.
 
