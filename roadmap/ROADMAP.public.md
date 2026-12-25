@@ -85,7 +85,7 @@ Per wave and Future group: *done for 2.9* = done on `main`, ships at the next bo
 
 | Wave | Theme | done for 2.9 | open |
 |------|-------|---:|---:|
-| 1 | finish and fix (14–27 Dec) | – | 8 |
+| 1 | finish and fix (14–27 Dec) | 6 | 3 |
 | 2 | access and identity (28 Dec – 10 Jan) | – | 12 |
 | 3 | updates, backup and disks (11–24 Jan) | – | 13 |
 | 4 | network fabric (25 Jan – 7 Feb) | – | 16 |
@@ -164,20 +164,21 @@ met gates are recorded in the releases that carried their waves.
 
 ---
 
-## Wave 1 — finish and fix (14–27 Dec) · open: 8
+## Wave 1 — finish and fix (14–27 Dec) · done for 2.9: 6 · open: 3
 
 Christmas, kept light: finish what is in flight, then the CMDB, cluster and DNS bugs, the module review bugs of 9 Dec, the docs build and the roadmap.
 
 | # | Issue | Ease | Risk | Note |
 |---|-------|:-:|:-:|------|
 | #1042 | Hardware drift and spiral discovery: the CMDB finds swapped, removed and new hardware (disks, ports, switches, devices by MAC) by comparing the asset records with what discovery sees, exploring from servers to their parts, switches to their ports, ports to what is behind them, and every zone's ARP table | L | M | **Opened 2026-12-12.** ADR-058 **Accepted v1.0 2026-12-12**; implementation started the same day. Test case: hrossen tappaas3, whose backup disk swap of 20 Nov the CMDB never saw. |
-| #1006 | Replication freeze at the 02:00 nightly hung the mothership; a node upgrade was cut off; 5 days without DNS, backups or alerts | M | H | **Opened 2026-11-30** from the makerfloss outage (11-25 → 11-30). Four fixes: keep the nightly off the */15 replication slots and thaw a guest left frozen; no fsfreeze for the firewall; node upgrades detached on the node, with a dpkg check first; a heartbeat checked from outside the mothership |
+| ✅ #1006 | Replication freeze at the 02:00 nightly hung the mothership; a node upgrade was cut off; 5 days without DNS, backups or alerts | M | H | **Opened 2026-11-30** from the makerfloss outage (11-25 → 11-30). Four fixes: keep the nightly off the */15 replication slots and thaw a guest left frozen; no fsfreeze for the firewall; node upgrades detached on the node, with a dpkg check first; a heartbeat checked from outside the mothership |
 | #918 | A repository that fails to sync stops the nightly update with no alert that names it | M | L | **Waiting on @ErikDaniel007 (2026-11-06).** The failure mail already goes out every failed night, so it is open why none arrived on the reported site; the likeliest cause is that the notifier scripts were among the files a hard stop emptied (#920). Asked to check `~/config/update-tappaas.failures`. Still to do either way: the mail names the repository and the last git error |
-| #1002 | Inside-only DNS records use Unbound's 1-hour default TTL | L | M | **Opened 2026-11-29** (@AndreasJe; a phone leaving the Wi-Fi keeps the inside address for up to an hour). **Analysed 2026-11-30:** OPNsense has a per-record `ttl`, but the Ansible host module cannot set it, so `add` must write it through the API. The patch must also bring existing records to the TTL, plus the AAAA records and the per-name records that replaced the wildcard. Andreas offers the patch; NAT reflection for mail and public IPv6 noted as later steps |
+| ✅ #1002 | Inside-only DNS records use Unbound's 1-hour default TTL | L | M | **Opened 2026-11-29** (@AndreasJe; a phone leaving the Wi-Fi keeps the inside address for up to an hour). **Analysed 2026-11-30:** OPNsense has a per-record `ttl`, but the Ansible host module cannot set it, so `add` must write it through the API. The patch must also bring existing records to the TTL, plus the AAAA records and the per-name records that replaced the wildcard. Andreas offers the patch; NAT reflection for mail and public IPv6 noted as later steps |
 | #1017 | alfen:nat install-service.sh reports success without verifying apply | – | – | |
-| #1023 | install docs name a foundation script and one machine's path | – | – | |
-| #1075 | Backup: tunable verification policy and less disk seeking on the PBS datastore | M | L | Opened 2026-12-18: nightly verify makes the single backup disk seek for ~1 h 45 min. Proposed default: verify-new off, guaranteed sequential verify of new backups at 06:00; record size and ARC size |
-| #1081 | A switch reboot must not cost the cluster its quorum | H | M | |
+| ✅ #1023 | install docs name a foundation script and one machine's path | – | – | |
+| ✅ #1075 | Backup: tunable verification policy and less disk seeking on the PBS datastore | M | L | Opened 2026-12-18: nightly verify makes the single backup disk seek for ~1 h 45 min. Proposed default: verify-new off, guaranteed sequential verify of new backups at 06:00; record size and ARC size |
+| ✅ #1081 | A switch reboot must not cost the cluster its quorum | H | M | |
+| ✅ #1082 | appVersion follows every pin move | M | L | appVersion follows the pin: derived from its source, moved in the same commit as every pin move, drift fails the check |
 
 ---
 
